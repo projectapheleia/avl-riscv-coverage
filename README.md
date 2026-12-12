@@ -10,24 +10,28 @@ the compiled test code and trace files. Coverage can be generated from higher le
 
 - Although a default instr_dict.json is provided, it can be overridden on the commandline.
 
-- An elf file and spike trace are required.
+- An elf file and spike trace are required. The elf file is read directly, no RISCV toolchain is needed.
+
+- Coverage of all instructions executed, and of all operands of each instruction, is provided for the base and extensions of the elf file.
 
 - Additional coverage packages can be added from the commandline.
 
 - Output is generated in AVL coverage.json and optionally rendered into html.
 
 ```sh
-usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
+usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
 
 options:
   -h, --help            show this help message and exit
   --ref REF             Pointer to instr_dict.json (generated from https://github.com/riscv/riscv-opcodes) (default: ./avl-riscv-coverage/avl_riscv_coverage/instr_dict.json)
-  --extensions [EXTENSIONS ...
-                        List of extensions
+  --extensions [EXTENSIONS ...]
+                        List of extensions to add to those of the elf file (e.g. the privileged extensions S H, which an elf file does not record)
   --packages [PACKAGES ...]
-                        List of python packages containing covergroups
+                        List of directories of python packages containing covergroups, in addition to those provided
+  --no-default-packages
+                        Do not load the coverage packages provided with the tool
   --elf ELF             Elf file for testcase
-  --trace TRACE         List of trace files
+  --trace TRACE         Trace file (spike -l)
   --output OUTPUT       Output directory for report
   --html                Generate HTML report
   --verbose             Verbose messages
@@ -60,7 +64,7 @@ pip install .[dev]
 
 Alternatively if you want to create a [virtual environment](https://docs.python.org/3/library/venv.html) rather than install globally a script is provided. This will install, with edit privileges to local virtual environment.
 
-This script assumes you have  [Verilator](https://www.veripool.org/verilator/), [GTKWave](https://gtkwave.sourceforge.net/) and [Graphviz](https://graphviz.org/download/) installed, so all examples and documentation will build out of the box.
+This script assumes you have [Graphviz](https://graphviz.org/download/) installed, so the documentation will build out of the box.
 
 
 ```sh
@@ -81,7 +85,8 @@ make html
 ```
 ## 🏃 Examples
 
-In order to run all the examples you must have installed the development build.
+In order to run all the examples you must have installed the development build, a RISCV GNU toolchain and [spike](https://github.com/riscv-software-src/riscv-isa-sim).
+See [examples](examples/README.md) for what each example shows.
 
 To run all examples:
 
@@ -109,6 +114,14 @@ make clean
 
 ---
 
+
+## 🧪 Tests
+
+In order to run the tests you must have installed the development build.
+
+```sh
+pytest
+```
 
 ## 🧹 Code Style & Linting
 

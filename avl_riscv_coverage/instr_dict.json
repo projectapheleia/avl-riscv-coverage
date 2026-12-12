@@ -74,8 +74,8 @@
     ],
     "extension": [
       "rv32_zknd",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x2a000033",
     "mask": "0x3e00707f"
@@ -90,8 +90,8 @@
     ],
     "extension": [
       "rv32_zknd",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x2e000033",
     "mask": "0x3e00707f"
@@ -106,8 +106,8 @@
     ],
     "extension": [
       "rv32_zkne",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x22000033",
     "mask": "0x3e00707f"
@@ -122,8 +122,8 @@
     ],
     "extension": [
       "rv32_zkne",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x26000033",
     "mask": "0x3e00707f"
@@ -211,8 +211,8 @@
     ],
     "extension": [
       "rv64_zknd",
-      "rv64_zkne",
       "rv64_zkn",
+      "rv64_zkne",
       "rv64_zk"
     ],
     "match": "0x31001013",
@@ -227,8 +227,8 @@
     ],
     "extension": [
       "rv64_zknd",
-      "rv64_zkne",
       "rv64_zkn",
+      "rv64_zkne",
       "rv64_zk"
     ],
     "match": "0x7e000033",
@@ -364,7 +364,7 @@
       "rl"
     ],
     "extension": [
-      "rv_zabha"
+      "rv_zabha_zacas"
     ],
     "match": "0x2800002f",
     "mask": "0xf800707f"
@@ -394,7 +394,7 @@
       "rl"
     ],
     "extension": [
-      "rv_zabha"
+      "rv_zabha_zacas"
     ],
     "match": "0x2800102f",
     "mask": "0xf800707f"
@@ -884,8 +884,8 @@
     ],
     "extension": [
       "rv_zbb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkb"
     ],
@@ -930,6 +930,19 @@
     "match": "0x48001013",
     "mask": "0xfc00707f"
   },
+  "bclri_rv32": {
+    "encoding": "0100100----------001-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_zbs"
+    ],
+    "match": "0x48001013",
+    "mask": "0xfe00707f"
+  },
   "beq": {
     "encoding": "-----------------000-----1100011",
     "variable_fields": [
@@ -942,19 +955,6 @@
       "rv_i"
     ],
     "match": "0x63",
-    "mask": "0x707f"
-  },
-  "beqi": {
-    "encoding": "-----------------010-----1100011",
-    "variable_fields": [
-      "imm12hi",
-      "imm5",
-      "imm12lo"
-    ],
-    "extension": [
-      "rv_zibi"
-    ],
-    "match": "0x2063",
     "mask": "0x707f"
   },
   "bext": {
@@ -982,6 +982,19 @@
     ],
     "match": "0x48005013",
     "mask": "0xfc00707f"
+  },
+  "bexti_rv32": {
+    "encoding": "0100100----------101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_zbs"
+    ],
+    "match": "0x48005013",
+    "mask": "0xfe00707f"
   },
   "bge": {
     "encoding": "-----------------101-----1100011",
@@ -1037,6 +1050,19 @@
     "match": "0x68001013",
     "mask": "0xfc00707f"
   },
+  "binvi_rv32": {
+    "encoding": "0110100----------001-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_zbs"
+    ],
+    "match": "0x68001013",
+    "mask": "0xfe00707f"
+  },
   "blt": {
     "encoding": "-----------------100-----1100011",
     "variable_fields": [
@@ -1079,18 +1105,17 @@
     "match": "0x1063",
     "mask": "0x707f"
   },
-  "bnei": {
-    "encoding": "-----------------011-----1100011",
+  "brev8": {
+    "encoding": "011010000111-----101-----0010011",
     "variable_fields": [
-      "imm12hi",
-      "imm5",
-      "imm12lo"
+      "rd",
+      "rs1"
     ],
     "extension": [
-      "rv_zibi"
+      "rv_zbkb"
     ],
-    "match": "0x3063",
-    "mask": "0x707f"
+    "match": "0x68705013",
+    "mask": "0xfff0707f"
   },
   "bset": {
     "encoding": "0010100----------001-----0110011",
@@ -1117,6 +1142,19 @@
     ],
     "match": "0x28001013",
     "mask": "0xfc00707f"
+  },
+  "bseti_rv32": {
+    "encoding": "0010100----------001-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_zbs"
+    ],
+    "match": "0x28001013",
+    "mask": "0xfe00707f"
   },
   "c_add": {
     "encoding": "----------------1001----------10",
@@ -1255,7 +1293,7 @@
   "c_fld": {
     "encoding": "----------------001-----------00",
     "variable_fields": [
-      "rd_p",
+      "fd_p",
       "rs1_p",
       "c_uimm8lo",
       "c_uimm8hi"
@@ -1269,7 +1307,7 @@
   "c_fldsp": {
     "encoding": "----------------001-----------10",
     "variable_fields": [
-      "rd",
+      "fd",
       "c_uimm9sphi",
       "c_uimm9splo"
     ],
@@ -1282,7 +1320,7 @@
   "c_flw": {
     "encoding": "----------------011-----------00",
     "variable_fields": [
-      "rd_p",
+      "fd_p",
       "rs1_p",
       "c_uimm7lo",
       "c_uimm7hi"
@@ -1296,7 +1334,7 @@
   "c_flwsp": {
     "encoding": "----------------011-----------10",
     "variable_fields": [
-      "rd",
+      "fd",
       "c_uimm8sphi",
       "c_uimm8splo"
     ],
@@ -1310,7 +1348,7 @@
     "encoding": "----------------101-----------00",
     "variable_fields": [
       "rs1_p",
-      "rs2_p",
+      "fs2_p",
       "c_uimm8lo",
       "c_uimm8hi"
     ],
@@ -1323,7 +1361,7 @@
   "c_fsdsp": {
     "encoding": "----------------101-----------10",
     "variable_fields": [
-      "c_rs2",
+      "c_fs2",
       "c_uimm9sp_s"
     ],
     "extension": [
@@ -1336,7 +1374,7 @@
     "encoding": "----------------111-----------00",
     "variable_fields": [
       "rs1_p",
-      "rs2_p",
+      "fs2_p",
       "c_uimm7lo",
       "c_uimm7hi"
     ],
@@ -1349,7 +1387,7 @@
   "c_fswsp": {
     "encoding": "----------------111-----------10",
     "variable_fields": [
-      "c_rs2",
+      "c_fs2",
       "c_uimm8sp_s"
     ],
     "extension": [
@@ -1678,6 +1716,18 @@
     "match": "0x2",
     "mask": "0xe003"
   },
+  "c_slli_rv32": {
+    "encoding": "----------------0000----------10",
+    "variable_fields": [
+      "rd_rs1_n0",
+      "c_nzuimm6lo"
+    ],
+    "extension": [
+      "rv32_c"
+    ],
+    "match": "0x2",
+    "mask": "0xf003"
+  },
   "c_srai": {
     "encoding": "----------------100-01--------01",
     "variable_fields": [
@@ -1691,6 +1741,18 @@
     "match": "0x8401",
     "mask": "0xec03"
   },
+  "c_srai_rv32": {
+    "encoding": "----------------100001--------01",
+    "variable_fields": [
+      "rd_rs1_p",
+      "c_nzuimm5"
+    ],
+    "extension": [
+      "rv32_c"
+    ],
+    "match": "0x8401",
+    "mask": "0xfc03"
+  },
   "c_srli": {
     "encoding": "----------------100-00--------01",
     "variable_fields": [
@@ -1703,6 +1765,18 @@
     ],
     "match": "0x8001",
     "mask": "0xec03"
+  },
+  "c_srli_rv32": {
+    "encoding": "----------------100000--------01",
+    "variable_fields": [
+      "rd_rs1_p",
+      "c_nzuimm5"
+    ],
+    "extension": [
+      "rv32_c"
+    ],
+    "match": "0x8001",
+    "mask": "0xfc03"
   },
   "c_sub": {
     "encoding": "----------------100011---00---01",
@@ -1852,8 +1926,8 @@
     ],
     "extension": [
       "rv_zbc",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkc"
     ],
@@ -1869,8 +1943,8 @@
     ],
     "extension": [
       "rv_zbc",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkc"
     ],
@@ -2231,9 +2305,9 @@
   "fadd_d": {
     "encoding": "0000001------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2245,9 +2319,9 @@
   "fadd_h": {
     "encoding": "0000010------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2259,9 +2333,9 @@
   "fadd_q": {
     "encoding": "0000011------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2273,9 +2347,9 @@
   "fadd_s": {
     "encoding": "0000000------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2288,7 +2362,7 @@
     "encoding": "111000100000-----001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_d"
@@ -2300,7 +2374,7 @@
     "encoding": "111001000000-----001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_zfh"
@@ -2312,7 +2386,7 @@
     "encoding": "111001100000-----001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_q"
@@ -2324,7 +2398,7 @@
     "encoding": "111000000000-----001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_f"
@@ -2335,8 +2409,8 @@
   "fcvt_bf16_s": {
     "encoding": "010001001000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2348,12 +2422,12 @@
   "fcvt_d_h": {
     "encoding": "010000100010-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_d_zfh"
+      "rv_d_zfhmin"
     ],
     "match": "0x42200053",
     "mask": "0xfff0007f"
@@ -2361,7 +2435,7 @@
   "fcvt_d_l": {
     "encoding": "110100100010-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2374,7 +2448,7 @@
   "fcvt_d_lu": {
     "encoding": "110100100011-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2387,8 +2461,8 @@
   "fcvt_d_q": {
     "encoding": "010000100011-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2400,8 +2474,8 @@
   "fcvt_d_s": {
     "encoding": "010000100000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2413,7 +2487,7 @@
   "fcvt_d_w": {
     "encoding": "110100100000-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2426,7 +2500,7 @@
   "fcvt_d_wu": {
     "encoding": "110100100001-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2439,12 +2513,12 @@
   "fcvt_h_d": {
     "encoding": "010001000001-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_d_zfh"
+      "rv_d_zfhmin"
     ],
     "match": "0x44100053",
     "mask": "0xfff0007f"
@@ -2452,7 +2526,7 @@
   "fcvt_h_l": {
     "encoding": "110101000010-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2465,7 +2539,7 @@
   "fcvt_h_lu": {
     "encoding": "110101000011-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2478,12 +2552,12 @@
   "fcvt_h_q": {
     "encoding": "010001000011-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_q_zfh"
+      "rv_q_zfhmin"
     ],
     "match": "0x44300053",
     "mask": "0xfff0007f"
@@ -2491,12 +2565,12 @@
   "fcvt_h_s": {
     "encoding": "010001000000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin"
     ],
     "match": "0x44000053",
     "mask": "0xfff0007f"
@@ -2504,7 +2578,7 @@
   "fcvt_h_w": {
     "encoding": "110101000000-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2517,7 +2591,7 @@
   "fcvt_h_wu": {
     "encoding": "110101000001-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2531,7 +2605,7 @@
     "encoding": "110000100010-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2544,7 +2618,7 @@
     "encoding": "110001000010-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2557,7 +2631,7 @@
     "encoding": "110001100010-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2570,7 +2644,7 @@
     "encoding": "110000000010-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2583,7 +2657,7 @@
     "encoding": "110000100011-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2596,7 +2670,7 @@
     "encoding": "110001000011-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2609,7 +2683,7 @@
     "encoding": "110001100011-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2622,7 +2696,7 @@
     "encoding": "110000000011-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2634,8 +2708,8 @@
   "fcvt_q_d": {
     "encoding": "010001100001-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2647,12 +2721,12 @@
   "fcvt_q_h": {
     "encoding": "010001100010-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_q_zfh"
+      "rv_q_zfhmin"
     ],
     "match": "0x46200053",
     "mask": "0xfff0007f"
@@ -2660,7 +2734,7 @@
   "fcvt_q_l": {
     "encoding": "110101100010-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2673,7 +2747,7 @@
   "fcvt_q_lu": {
     "encoding": "110101100011-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2686,8 +2760,8 @@
   "fcvt_q_s": {
     "encoding": "010001100000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2699,7 +2773,7 @@
   "fcvt_q_w": {
     "encoding": "110101100000-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2712,7 +2786,7 @@
   "fcvt_q_wu": {
     "encoding": "110101100001-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2725,8 +2799,8 @@
   "fcvt_s_bf16": {
     "encoding": "010000000110-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2738,8 +2812,8 @@
   "fcvt_s_d": {
     "encoding": "010000000001-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2751,12 +2825,12 @@
   "fcvt_s_h": {
     "encoding": "010000000010-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin"
     ],
     "match": "0x40200053",
     "mask": "0xfff0007f"
@@ -2764,7 +2838,7 @@
   "fcvt_s_l": {
     "encoding": "110100000010-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2777,7 +2851,7 @@
   "fcvt_s_lu": {
     "encoding": "110100000011-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2790,8 +2864,8 @@
   "fcvt_s_q": {
     "encoding": "010000000011-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2803,7 +2877,7 @@
   "fcvt_s_w": {
     "encoding": "110100000000-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2816,7 +2890,7 @@
   "fcvt_s_wu": {
     "encoding": "110100000001-------------1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rm"
     ],
@@ -2830,7 +2904,7 @@
     "encoding": "110000100000-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2843,7 +2917,7 @@
     "encoding": "110001000000-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2856,7 +2930,7 @@
     "encoding": "110001100000-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2869,7 +2943,7 @@
     "encoding": "110000000000-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2882,7 +2956,7 @@
     "encoding": "110000100001-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2895,7 +2969,7 @@
     "encoding": "110001000001-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2908,7 +2982,7 @@
     "encoding": "110001100001-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2921,7 +2995,7 @@
     "encoding": "110000000001-------------1010011",
     "variable_fields": [
       "rd",
-      "rs1",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -2934,7 +3008,7 @@
     "encoding": "110000101000-----001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_d_zfa"
@@ -2945,9 +3019,9 @@
   "fdiv_d": {
     "encoding": "0001101------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2959,9 +3033,9 @@
   "fdiv_h": {
     "encoding": "0001110------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2973,9 +3047,9 @@
   "fdiv_q": {
     "encoding": "0001111------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -2987,9 +3061,9 @@
   "fdiv_s": {
     "encoding": "0001100------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -3030,8 +3104,8 @@
     "encoding": "1010001----------010-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -3043,8 +3117,8 @@
     "encoding": "1010010----------010-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -3056,8 +3130,8 @@
     "encoding": "1010011----------010-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -3069,8 +3143,8 @@
     "encoding": "1010000----------010-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -3081,7 +3155,7 @@
   "fld": {
     "encoding": "-----------------011-----0000111",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "imm12"
     ],
@@ -3095,8 +3169,8 @@
     "encoding": "1010001----------000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -3108,8 +3182,8 @@
     "encoding": "1010010----------000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -3121,8 +3195,8 @@
     "encoding": "1010011----------000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -3134,8 +3208,8 @@
     "encoding": "1010000----------000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -3147,8 +3221,8 @@
     "encoding": "1010001----------100-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d_zfa"
@@ -3160,8 +3234,8 @@
     "encoding": "1010010----------100-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh_zfa"
@@ -3173,8 +3247,8 @@
     "encoding": "1010011----------100-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q_zfa"
@@ -3186,8 +3260,8 @@
     "encoding": "1010000----------100-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f_zfa"
@@ -3198,12 +3272,13 @@
   "flh": {
     "encoding": "-----------------001-----0000111",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "imm12"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin",
+      "rv_zfbfmin"
     ],
     "match": "0x1007",
     "mask": "0x707f"
@@ -3211,7 +3286,7 @@
   "fli_d": {
     "encoding": "111100100001-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3223,7 +3298,7 @@
   "fli_h": {
     "encoding": "111101000001-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3235,7 +3310,7 @@
   "fli_q": {
     "encoding": "111101100001-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3247,7 +3322,7 @@
   "fli_s": {
     "encoding": "111100000001-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3259,7 +3334,7 @@
   "flq": {
     "encoding": "-----------------100-----0000111",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "imm12"
     ],
@@ -3273,8 +3348,8 @@
     "encoding": "1010001----------001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -3286,8 +3361,8 @@
     "encoding": "1010010----------001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -3299,8 +3374,8 @@
     "encoding": "1010011----------001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -3312,8 +3387,8 @@
     "encoding": "1010000----------001-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -3325,8 +3400,8 @@
     "encoding": "1010001----------101-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d_zfa"
@@ -3338,8 +3413,8 @@
     "encoding": "1010010----------101-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh_zfa"
@@ -3351,8 +3426,8 @@
     "encoding": "1010011----------101-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q_zfa"
@@ -3364,8 +3439,8 @@
     "encoding": "1010000----------101-----1010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "rs2"
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f_zfa"
@@ -3376,7 +3451,7 @@
   "flw": {
     "encoding": "-----------------010-----0000111",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "imm12"
     ],
@@ -3389,10 +3464,10 @@
   "fmadd_d": {
     "encoding": "-----01------------------1000011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3404,10 +3479,10 @@
   "fmadd_h": {
     "encoding": "-----10------------------1000011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3419,10 +3494,10 @@
   "fmadd_q": {
     "encoding": "-----11------------------1000011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3434,10 +3509,10 @@
   "fmadd_s": {
     "encoding": "-----00------------------1000011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3449,9 +3524,9 @@
   "fmax_d": {
     "encoding": "0010101----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -3462,9 +3537,9 @@
   "fmax_h": {
     "encoding": "0010110----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -3475,9 +3550,9 @@
   "fmax_q": {
     "encoding": "0010111----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -3488,9 +3563,9 @@
   "fmax_s": {
     "encoding": "0010100----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -3501,9 +3576,9 @@
   "fmaxm_d": {
     "encoding": "0010101----------011-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d_zfa"
@@ -3514,9 +3589,9 @@
   "fmaxm_h": {
     "encoding": "0010110----------011-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh_zfa"
@@ -3527,9 +3602,9 @@
   "fmaxm_q": {
     "encoding": "0010111----------011-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q_zfa"
@@ -3540,9 +3615,9 @@
   "fmaxm_s": {
     "encoding": "0010100----------011-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f_zfa"
@@ -3553,9 +3628,9 @@
   "fmin_d": {
     "encoding": "0010101----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -3566,9 +3641,9 @@
   "fmin_h": {
     "encoding": "0010110----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -3579,9 +3654,9 @@
   "fmin_q": {
     "encoding": "0010111----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -3592,9 +3667,9 @@
   "fmin_s": {
     "encoding": "0010100----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -3605,9 +3680,9 @@
   "fminm_d": {
     "encoding": "0010101----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d_zfa"
@@ -3618,9 +3693,9 @@
   "fminm_h": {
     "encoding": "0010110----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh_zfa"
@@ -3631,9 +3706,9 @@
   "fminm_q": {
     "encoding": "0010111----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q_zfa"
@@ -3644,9 +3719,9 @@
   "fminm_s": {
     "encoding": "0010100----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f_zfa"
@@ -3657,10 +3732,10 @@
   "fmsub_d": {
     "encoding": "-----01------------------1000111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3672,10 +3747,10 @@
   "fmsub_h": {
     "encoding": "-----10------------------1000111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3687,10 +3762,10 @@
   "fmsub_q": {
     "encoding": "-----11------------------1000111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3702,10 +3777,10 @@
   "fmsub_s": {
     "encoding": "-----00------------------1000111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3717,9 +3792,9 @@
   "fmul_d": {
     "encoding": "0001001------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -3731,9 +3806,9 @@
   "fmul_h": {
     "encoding": "0001010------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -3745,9 +3820,9 @@
   "fmul_q": {
     "encoding": "0001011------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -3759,9 +3834,9 @@
   "fmul_s": {
     "encoding": "0001000------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -3773,7 +3848,7 @@
   "fmv_d_x": {
     "encoding": "111100100000-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3785,11 +3860,12 @@
   "fmv_h_x": {
     "encoding": "111101000000-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin",
+      "rv_zfbfmin"
     ],
     "match": "0xf4000053",
     "mask": "0xfff0707f"
@@ -3797,7 +3873,7 @@
   "fmv_w_x": {
     "encoding": "111100000000-----000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1"
     ],
     "extension": [
@@ -3810,7 +3886,7 @@
     "encoding": "111000100000-----000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv64_d"
@@ -3822,10 +3898,11 @@
     "encoding": "111001000000-----000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin",
+      "rv_zfbfmin"
     ],
     "match": "0xe4000053",
     "mask": "0xfff0707f"
@@ -3834,7 +3911,7 @@
     "encoding": "111000000000-----000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv_f"
@@ -3846,7 +3923,7 @@
     "encoding": "111000100001-----000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv32_d_zfa"
@@ -3858,7 +3935,7 @@
     "encoding": "111001100001-----000-----1010011",
     "variable_fields": [
       "rd",
-      "rs1"
+      "fs1"
     ],
     "extension": [
       "rv64_q_zfa"
@@ -3869,7 +3946,7 @@
   "fmvp_d_x": {
     "encoding": "1011001----------000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rs2"
     ],
@@ -3882,7 +3959,7 @@
   "fmvp_q_x": {
     "encoding": "1011011----------000-----1010011",
     "variable_fields": [
-      "rd",
+      "fd",
       "rs1",
       "rs2"
     ],
@@ -3895,10 +3972,10 @@
   "fnmadd_d": {
     "encoding": "-----01------------------1001111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3910,10 +3987,10 @@
   "fnmadd_h": {
     "encoding": "-----10------------------1001111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3925,10 +4002,10 @@
   "fnmadd_q": {
     "encoding": "-----11------------------1001111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3940,10 +4017,10 @@
   "fnmadd_s": {
     "encoding": "-----00------------------1001111",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3955,10 +4032,10 @@
   "fnmsub_d": {
     "encoding": "-----01------------------1001011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3970,10 +4047,10 @@
   "fnmsub_h": {
     "encoding": "-----10------------------1001011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -3985,10 +4062,10 @@
   "fnmsub_q": {
     "encoding": "-----11------------------1001011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -4000,10 +4077,10 @@
   "fnmsub_s": {
     "encoding": "-----00------------------1001011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
-      "rs3",
+      "fd",
+      "fs1",
+      "fs2",
+      "fs3",
       "rm"
     ],
     "extension": [
@@ -4015,8 +4092,8 @@
   "fround_d": {
     "encoding": "010000100100-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4028,8 +4105,8 @@
   "fround_h": {
     "encoding": "010001000100-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4041,8 +4118,8 @@
   "fround_q": {
     "encoding": "010001100100-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4054,8 +4131,8 @@
   "fround_s": {
     "encoding": "010000000100-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4067,8 +4144,8 @@
   "froundnx_d": {
     "encoding": "010000100101-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4080,8 +4157,8 @@
   "froundnx_h": {
     "encoding": "010001000101-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4093,8 +4170,8 @@
   "froundnx_q": {
     "encoding": "010001100101-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4106,8 +4183,8 @@
   "froundnx_s": {
     "encoding": "010000000101-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4121,7 +4198,7 @@
     "variable_fields": [
       "imm12hi",
       "rs1",
-      "rs2",
+      "fs2",
       "imm12lo"
     ],
     "extension": [
@@ -4133,9 +4210,9 @@
   "fsgnj_d": {
     "encoding": "0010001----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -4146,9 +4223,9 @@
   "fsgnj_h": {
     "encoding": "0010010----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -4159,9 +4236,9 @@
   "fsgnj_q": {
     "encoding": "0010011----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -4172,9 +4249,9 @@
   "fsgnj_s": {
     "encoding": "0010000----------000-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -4185,9 +4262,9 @@
   "fsgnjn_d": {
     "encoding": "0010001----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -4198,9 +4275,9 @@
   "fsgnjn_h": {
     "encoding": "0010010----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -4211,9 +4288,9 @@
   "fsgnjn_q": {
     "encoding": "0010011----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -4224,9 +4301,9 @@
   "fsgnjn_s": {
     "encoding": "0010000----------001-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -4237,9 +4314,9 @@
   "fsgnjx_d": {
     "encoding": "0010001----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_d"
@@ -4250,9 +4327,9 @@
   "fsgnjx_h": {
     "encoding": "0010010----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_zfh"
@@ -4263,9 +4340,9 @@
   "fsgnjx_q": {
     "encoding": "0010011----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_q"
@@ -4276,9 +4353,9 @@
   "fsgnjx_s": {
     "encoding": "0010000----------010-----1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
+      "fd",
+      "fs1",
+      "fs2"
     ],
     "extension": [
       "rv_f"
@@ -4291,11 +4368,12 @@
     "variable_fields": [
       "imm12hi",
       "rs1",
-      "rs2",
+      "fs2",
       "imm12lo"
     ],
     "extension": [
-      "rv_zfh"
+      "rv_zfhmin",
+      "rv_zfbfmin"
     ],
     "match": "0x1027",
     "mask": "0x707f"
@@ -4305,7 +4383,7 @@
     "variable_fields": [
       "imm12hi",
       "rs1",
-      "rs2",
+      "fs2",
       "imm12lo"
     ],
     "extension": [
@@ -4317,8 +4395,8 @@
   "fsqrt_d": {
     "encoding": "010110100000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4330,8 +4408,8 @@
   "fsqrt_h": {
     "encoding": "010111000000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4343,8 +4421,8 @@
   "fsqrt_q": {
     "encoding": "010111100000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4356,8 +4434,8 @@
   "fsqrt_s": {
     "encoding": "010110000000-------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
+      "fd",
+      "fs1",
       "rm"
     ],
     "extension": [
@@ -4369,9 +4447,9 @@
   "fsub_d": {
     "encoding": "0000101------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -4383,9 +4461,9 @@
   "fsub_h": {
     "encoding": "0000110------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -4397,9 +4475,9 @@
   "fsub_q": {
     "encoding": "0000111------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -4411,9 +4489,9 @@
   "fsub_s": {
     "encoding": "0000100------------------1010011",
     "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2",
+      "fd",
+      "fs1",
+      "fs2",
       "rm"
     ],
     "extension": [
@@ -4427,7 +4505,7 @@
     "variable_fields": [
       "imm12hi",
       "rs1",
-      "rs2",
+      "fs2",
       "imm12lo"
     ],
     "extension": [
@@ -4435,32 +4513,6 @@
     ],
     "match": "0x2027",
     "mask": "0x707f"
-  },
-  "gorci": {
-    "encoding": "001010-----------101-----0010011",
-    "variable_fields": [
-      "rd",
-      "rs1",
-      "shamtd"
-    ],
-    "extension": [
-      "rv64_zbp"
-    ],
-    "match": "0x28005013",
-    "mask": "0xfc00707f"
-  },
-  "grevi": {
-    "encoding": "011010-----------101-----0010011",
-    "variable_fields": [
-      "rd",
-      "rs1",
-      "shamtd"
-    ],
-    "extension": [
-      "rv64_zbp"
-    ],
-    "match": "0x68005013",
-    "mask": "0xfc00707f"
   },
   "hfence_gvma": {
     "encoding": "0110001----------000000001110011",
@@ -4751,7 +4803,7 @@
       "rl"
     ],
     "extension": [
-      "rv_zalasr"
+      "rv64_zalasr"
     ],
     "match": "0x3400302f",
     "mask": "0xfdf0707f"
@@ -5052,6 +5104,18 @@
     "match": "0x6033",
     "mask": "0xfe00707f"
   },
+  "orc_b": {
+    "encoding": "001010000111-----101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv_zbb"
+    ],
+    "match": "0x28705013",
+    "mask": "0xfff0707f"
+  },
   "ori": {
     "encoding": "-----------------110-----0010011",
     "variable_fields": [
@@ -5074,8 +5138,8 @@
     ],
     "extension": [
       "rv_zbb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkb"
     ],
@@ -5091,8 +5155,8 @@
     ],
     "extension": [
       "rv_zbkb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk"
     ],
     "match": "0x8004033",
@@ -5107,8 +5171,8 @@
     ],
     "extension": [
       "rv_zbkb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk"
     ],
     "match": "0x8007033",
@@ -5182,6 +5246,34 @@
     "match": "0x200603b",
     "mask": "0xfe00707f"
   },
+  "rev8": {
+    "encoding": "011010111000-----101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv64_zbb"
+    ],
+    "match": "0x6b805013",
+    "mask": "0xfff0707f"
+  },
+  "rev8_rv32": {
+    "encoding": "011010011000-----101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv32_zbkb",
+      "rv32_zk",
+      "rv32_zbb",
+      "rv32_zks",
+      "rv32_zkn"
+    ],
+    "match": "0x69805013",
+    "mask": "0xfff0707f"
+  },
   "rol": {
     "encoding": "0110000----------001-----0110011",
     "variable_fields": [
@@ -5191,8 +5283,8 @@
     ],
     "extension": [
       "rv_zbb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkb"
     ],
@@ -5225,8 +5317,8 @@
     ],
     "extension": [
       "rv_zbb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkb"
     ],
@@ -5249,6 +5341,23 @@
     ],
     "match": "0x60005013",
     "mask": "0xfc00707f"
+  },
+  "rori_rv32": {
+    "encoding": "0110000----------101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_zk",
+      "rv32_zbb",
+      "rv32_zks",
+      "rv32_zkn",
+      "rv32_zbkb"
+    ],
+    "match": "0x60005013",
+    "mask": "0xfe00707f"
   },
   "roriw": {
     "encoding": "0110000----------101-----0011011",
@@ -5372,7 +5481,7 @@
       "aq"
     ],
     "extension": [
-      "rv_zalasr"
+      "rv64_zalasr"
     ],
     "match": "0x3a00302f",
     "mask": "0xfa007fff"
@@ -5615,8 +5724,8 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x5c000033",
     "mask": "0xfe00707f"
@@ -5630,8 +5739,8 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x54000033",
     "mask": "0xfe00707f"
@@ -5659,8 +5768,8 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x5e000033",
     "mask": "0xfe00707f"
@@ -5674,8 +5783,8 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x56000033",
     "mask": "0xfe00707f"
@@ -5703,8 +5812,8 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x50000033",
     "mask": "0xfe00707f"
@@ -5732,23 +5841,10 @@
     ],
     "extension": [
       "rv32_zknh",
-      "rv32_zkn",
-      "rv32_zk"
+      "rv32_zk",
+      "rv32_zkn"
     ],
     "match": "0x52000033",
-    "mask": "0xfe00707f"
-  },
-  "shfli": {
-    "encoding": "0000100----------001-----0010011",
-    "variable_fields": [
-      "rd",
-      "rs1",
-      "shamtw"
-    ],
-    "extension": [
-      "rv64_zbp"
-    ],
-    "match": "0x8001013",
     "mask": "0xfe00707f"
   },
   "sinval_vma": {
@@ -5788,6 +5884,19 @@
     ],
     "match": "0x1013",
     "mask": "0xfc00707f"
+  },
+  "slli_rv32": {
+    "encoding": "0000000----------001-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_i"
+    ],
+    "match": "0x1013",
+    "mask": "0xfe00707f"
   },
   "slli_uw": {
     "encoding": "000010-----------001-----0011011",
@@ -5962,6 +6071,19 @@
     "match": "0x40005013",
     "mask": "0xfc00707f"
   },
+  "srai_rv32": {
+    "encoding": "0100000----------101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_i"
+    ],
+    "match": "0x40005013",
+    "mask": "0xfe00707f"
+  },
   "sraiw": {
     "encoding": "0100000----------101-----0011011",
     "variable_fields": [
@@ -6023,6 +6145,19 @@
     "match": "0x5013",
     "mask": "0xfc00707f"
   },
+  "srli_rv32": {
+    "encoding": "0000000----------101-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1",
+      "shamtw"
+    ],
+    "extension": [
+      "rv32_i"
+    ],
+    "match": "0x5013",
+    "mask": "0xfe00707f"
+  },
   "srliw": {
     "encoding": "0000000----------101-----0011011",
     "variable_fields": [
@@ -6059,7 +6194,7 @@
       "rl"
     ],
     "extension": [
-      "rv_zicfiss"
+      "rv64_zicfiss"
     ],
     "match": "0x4800302f",
     "mask": "0xf800707f"
@@ -6132,18 +6267,17 @@
     "match": "0x3a00202f",
     "mask": "0xfa007fff"
   },
-  "unshfli": {
-    "encoding": "0000100----------101-----0010011",
+  "unzip": {
+    "encoding": "000010001111-----101-----0010011",
     "variable_fields": [
       "rd",
-      "rs1",
-      "shamtw"
+      "rs1"
     ],
     "extension": [
-      "rv64_zbp"
+      "rv32_zbkb"
     ],
-    "match": "0x8005013",
-    "mask": "0xfe00707f"
+    "match": "0x8f05013",
+    "mask": "0xfff0707f"
   },
   "vaadd_vv": {
     "encoding": "001001-----------010-----1010111",
@@ -6767,7 +6901,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -6788,20 +6922,6 @@
       "rv_v"
     ],
     "match": "0x1057",
-    "mask": "0xfc00707f"
-  },
-  "vfbdot_vv": {
-    "encoding": "101011-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfbdot32f"
-    ],
-    "match": "0xac001077",
     "mask": "0xfc00707f"
   },
   "vfclass_v": {
@@ -6900,7 +7020,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -6941,7 +7061,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -6969,7 +7089,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -6997,7 +7117,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7038,7 +7158,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7066,7 +7186,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7094,7 +7214,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7122,7 +7242,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7285,19 +7405,6 @@
     "match": "0x48081057",
     "mask": "0xfc0ff07f"
   },
-  "vfncvtbf16_f_f_q": {
-    "encoding": "010010------11001001-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfofp8min"
-    ],
-    "match": "0x480c9057",
-    "mask": "0xfc0ff07f"
-  },
   "vfncvtbf16_f_f_w": {
     "encoding": "010010------11101001-----1010111",
     "variable_fields": [
@@ -7311,38 +7418,12 @@
     "match": "0x480e9057",
     "mask": "0xfc0ff07f"
   },
-  "vfncvtbf16_sat_f_f_q": {
-    "encoding": "010010------11011001-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfofp8min"
-    ],
-    "match": "0x480d9057",
-    "mask": "0xfc0ff07f"
-  },
-  "vfncvtbf16_sat_f_f_w": {
-    "encoding": "010010------11111001-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfofp8min"
-    ],
-    "match": "0x480f9057",
-    "mask": "0xfc0ff07f"
-  },
   "vfnmacc_vf": {
     "encoding": "101101-----------101-----1010111",
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7370,7 +7451,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7398,7 +7479,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7426,7 +7507,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7449,68 +7530,12 @@
     "match": "0xac001057",
     "mask": "0xfc00707f"
   },
-  "vfqbdot_alt_vv": {
-    "encoding": "101111-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfqbdot8f"
-    ],
-    "match": "0xbc001077",
-    "mask": "0xfc00707f"
-  },
-  "vfqbdot_vv": {
-    "encoding": "101110-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfqbdot8f"
-    ],
-    "match": "0xb8001077",
-    "mask": "0xfc00707f"
-  },
-  "vfqldot_alt_vv": {
-    "encoding": "100111-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfqldot8f"
-    ],
-    "match": "0x9c001077",
-    "mask": "0xfc00707f"
-  },
-  "vfqldot_vv": {
-    "encoding": "100110-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfqldot8f"
-    ],
-    "match": "0x98001077",
-    "mask": "0xfc00707f"
-  },
   "vfrdiv_vf": {
     "encoding": "100001-----------101-----1010111",
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7606,7 +7631,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7620,7 +7645,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7648,7 +7673,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7676,7 +7701,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7704,7 +7729,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7718,7 +7743,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7745,7 +7770,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7773,7 +7798,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7822,20 +7847,6 @@
       "rv_v"
     ],
     "match": "0xd0001057",
-    "mask": "0xfc00707f"
-  },
-  "vfwbdot_vv": {
-    "encoding": "101100-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfwbdot16bf"
-    ],
-    "match": "0xb0001077",
     "mask": "0xfc00707f"
   },
   "vfwcvt_f_f_v": {
@@ -7942,26 +7953,12 @@
     "match": "0x48069057",
     "mask": "0xfc0ff07f"
   },
-  "vfwldot_vv": {
-    "encoding": "100100-----------001-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvfwldot16bf"
-    ],
-    "match": "0x90001077",
-    "mask": "0xfc00707f"
-  },
   "vfwmacc_vf": {
     "encoding": "111100-----------101-----1010111",
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -7989,7 +7986,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8017,7 +8014,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8045,7 +8042,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8073,7 +8070,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8101,7 +8098,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8157,7 +8154,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -8463,97 +8460,6 @@
     "match": "0x5007",
     "mask": "0xfdf0707f"
   },
-  "vlseg2e16_v": {
-    "encoding": "001000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e16_v": {
-    "encoding": "010000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e16_v": {
-    "encoding": "011000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e16_v": {
-    "encoding": "100000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e16_v": {
-    "encoding": "101000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e16_v": {
-    "encoding": "110000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e16_v": {
-    "encoding": "111000-00000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0005007",
-    "mask": "0xfdf0707f"
-  },
   "vle16ff_v": {
     "encoding": "000000-10000-----101-----0000111",
     "variable_fields": [
@@ -8565,97 +8471,6 @@
       "rv_v"
     ],
     "match": "0x1005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg2e16ff_v": {
-    "encoding": "001000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x21005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e16ff_v": {
-    "encoding": "010000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x41005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e16ff_v": {
-    "encoding": "011000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x61005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e16ff_v": {
-    "encoding": "100000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x81005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e16ff_v": {
-    "encoding": "101000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa1005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e16ff_v": {
-    "encoding": "110000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc1005007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e16ff_v": {
-    "encoding": "111000-10000-----101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe1005007",
     "mask": "0xfdf0707f"
   },
   "vle32_v": {
@@ -8671,97 +8486,6 @@
     "match": "0x6007",
     "mask": "0xfdf0707f"
   },
-  "vlseg2e32_v": {
-    "encoding": "001000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e32_v": {
-    "encoding": "010000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e32_v": {
-    "encoding": "011000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e32_v": {
-    "encoding": "100000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e32_v": {
-    "encoding": "101000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e32_v": {
-    "encoding": "110000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e32_v": {
-    "encoding": "111000-00000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0006007",
-    "mask": "0xfdf0707f"
-  },
   "vle32ff_v": {
     "encoding": "000000-10000-----110-----0000111",
     "variable_fields": [
@@ -8773,97 +8497,6 @@
       "rv_v"
     ],
     "match": "0x1006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg2e32ff_v": {
-    "encoding": "001000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x21006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e32ff_v": {
-    "encoding": "010000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x41006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e32ff_v": {
-    "encoding": "011000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x61006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e32ff_v": {
-    "encoding": "100000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x81006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e32ff_v": {
-    "encoding": "101000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa1006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e32ff_v": {
-    "encoding": "110000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc1006007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e32ff_v": {
-    "encoding": "111000-10000-----110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe1006007",
     "mask": "0xfdf0707f"
   },
   "vle64_v": {
@@ -8879,97 +8512,6 @@
     "match": "0x7007",
     "mask": "0xfdf0707f"
   },
-  "vlseg2e64_v": {
-    "encoding": "001000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e64_v": {
-    "encoding": "010000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e64_v": {
-    "encoding": "011000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e64_v": {
-    "encoding": "100000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e64_v": {
-    "encoding": "101000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e64_v": {
-    "encoding": "110000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e64_v": {
-    "encoding": "111000-00000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0007007",
-    "mask": "0xfdf0707f"
-  },
   "vle64ff_v": {
     "encoding": "000000-10000-----111-----0000111",
     "variable_fields": [
@@ -8981,97 +8523,6 @@
       "rv_v"
     ],
     "match": "0x1007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg2e64ff_v": {
-    "encoding": "001000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x21007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e64ff_v": {
-    "encoding": "010000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x41007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e64ff_v": {
-    "encoding": "011000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x61007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e64ff_v": {
-    "encoding": "100000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x81007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e64ff_v": {
-    "encoding": "101000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa1007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e64ff_v": {
-    "encoding": "110000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc1007007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e64ff_v": {
-    "encoding": "111000-10000-----111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe1007007",
     "mask": "0xfdf0707f"
   },
   "vle8_v": {
@@ -9087,97 +8538,6 @@
     "match": "0x7",
     "mask": "0xfdf0707f"
   },
-  "vlseg2e8_v": {
-    "encoding": "001000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e8_v": {
-    "encoding": "010000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e8_v": {
-    "encoding": "011000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e8_v": {
-    "encoding": "100000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e8_v": {
-    "encoding": "101000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e8_v": {
-    "encoding": "110000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e8_v": {
-    "encoding": "111000-00000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0000007",
-    "mask": "0xfdf0707f"
-  },
   "vle8ff_v": {
     "encoding": "000000-10000-----000-----0000111",
     "variable_fields": [
@@ -9189,97 +8549,6 @@
       "rv_v"
     ],
     "match": "0x1000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg2e8ff_v": {
-    "encoding": "001000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x21000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg3e8ff_v": {
-    "encoding": "010000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x41000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg4e8ff_v": {
-    "encoding": "011000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x61000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg5e8ff_v": {
-    "encoding": "100000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x81000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg6e8ff_v": {
-    "encoding": "101000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa1000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg7e8ff_v": {
-    "encoding": "110000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc1000007",
-    "mask": "0xfdf0707f"
-  },
-  "vlseg8e8ff_v": {
-    "encoding": "111000-10000-----000-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe1000007",
     "mask": "0xfdf0707f"
   },
   "vlm_v": {
@@ -9308,104 +8577,6 @@
     "match": "0xc005007",
     "mask": "0xfc00707f"
   },
-  "vloxseg2ei16_v": {
-    "encoding": "001011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg3ei16_v": {
-    "encoding": "010011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg4ei16_v": {
-    "encoding": "011011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg5ei16_v": {
-    "encoding": "100011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg6ei16_v": {
-    "encoding": "101011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg7ei16_v": {
-    "encoding": "110011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc005007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg8ei16_v": {
-    "encoding": "111011-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec005007",
-    "mask": "0xfc00707f"
-  },
   "vloxei32_v": {
     "encoding": "000011-----------110-----0000111",
     "variable_fields": [
@@ -9418,104 +8589,6 @@
       "rv_v"
     ],
     "match": "0xc006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg2ei32_v": {
-    "encoding": "001011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg3ei32_v": {
-    "encoding": "010011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg4ei32_v": {
-    "encoding": "011011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg5ei32_v": {
-    "encoding": "100011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg6ei32_v": {
-    "encoding": "101011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg7ei32_v": {
-    "encoding": "110011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc006007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg8ei32_v": {
-    "encoding": "111011-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec006007",
     "mask": "0xfc00707f"
   },
   "vloxei64_v": {
@@ -9532,104 +8605,6 @@
     "match": "0xc007007",
     "mask": "0xfc00707f"
   },
-  "vloxseg2ei64_v": {
-    "encoding": "001011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg3ei64_v": {
-    "encoding": "010011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg4ei64_v": {
-    "encoding": "011011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg5ei64_v": {
-    "encoding": "100011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg6ei64_v": {
-    "encoding": "101011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg7ei64_v": {
-    "encoding": "110011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc007007",
-    "mask": "0xfc00707f"
-  },
-  "vloxseg8ei64_v": {
-    "encoding": "111011-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec007007",
-    "mask": "0xfc00707f"
-  },
   "vloxei8_v": {
     "encoding": "000011-----------000-----0000111",
     "variable_fields": [
@@ -9642,6 +8617,48 @@
       "rv_v"
     ],
     "match": "0xc000007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg2ei16_v": {
+    "encoding": "001011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg2ei32_v": {
+    "encoding": "001011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg2ei64_v": {
+    "encoding": "001011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c007007",
     "mask": "0xfc00707f"
   },
   "vloxseg2ei8_v": {
@@ -9658,6 +8675,48 @@
     "match": "0x2c000007",
     "mask": "0xfc00707f"
   },
+  "vloxseg3ei16_v": {
+    "encoding": "010011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg3ei32_v": {
+    "encoding": "010011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg3ei64_v": {
+    "encoding": "010011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c007007",
+    "mask": "0xfc00707f"
+  },
   "vloxseg3ei8_v": {
     "encoding": "010011-----------000-----0000111",
     "variable_fields": [
@@ -9670,6 +8729,48 @@
       "rv_v"
     ],
     "match": "0x4c000007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg4ei16_v": {
+    "encoding": "011011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg4ei32_v": {
+    "encoding": "011011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg4ei64_v": {
+    "encoding": "011011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c007007",
     "mask": "0xfc00707f"
   },
   "vloxseg4ei8_v": {
@@ -9686,6 +8787,48 @@
     "match": "0x6c000007",
     "mask": "0xfc00707f"
   },
+  "vloxseg5ei16_v": {
+    "encoding": "100011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg5ei32_v": {
+    "encoding": "100011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg5ei64_v": {
+    "encoding": "100011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c007007",
+    "mask": "0xfc00707f"
+  },
   "vloxseg5ei8_v": {
     "encoding": "100011-----------000-----0000111",
     "variable_fields": [
@@ -9698,6 +8841,48 @@
       "rv_v"
     ],
     "match": "0x8c000007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg6ei16_v": {
+    "encoding": "101011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg6ei32_v": {
+    "encoding": "101011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg6ei64_v": {
+    "encoding": "101011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac007007",
     "mask": "0xfc00707f"
   },
   "vloxseg6ei8_v": {
@@ -9714,6 +8899,48 @@
     "match": "0xac000007",
     "mask": "0xfc00707f"
   },
+  "vloxseg7ei16_v": {
+    "encoding": "110011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg7ei32_v": {
+    "encoding": "110011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg7ei64_v": {
+    "encoding": "110011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc007007",
+    "mask": "0xfc00707f"
+  },
   "vloxseg7ei8_v": {
     "encoding": "110011-----------000-----0000111",
     "variable_fields": [
@@ -9726,6 +8953,48 @@
       "rv_v"
     ],
     "match": "0xcc000007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg8ei16_v": {
+    "encoding": "111011-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec005007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg8ei32_v": {
+    "encoding": "111011-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec006007",
+    "mask": "0xfc00707f"
+  },
+  "vloxseg8ei64_v": {
+    "encoding": "111011-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec007007",
     "mask": "0xfc00707f"
   },
   "vloxseg8ei8_v": {
@@ -9756,104 +9025,6 @@
     "match": "0x8005007",
     "mask": "0xfc00707f"
   },
-  "vlsseg2e16_v": {
-    "encoding": "001010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg3e16_v": {
-    "encoding": "010010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg4e16_v": {
-    "encoding": "011010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg5e16_v": {
-    "encoding": "100010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg6e16_v": {
-    "encoding": "101010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg7e16_v": {
-    "encoding": "110010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8005007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg8e16_v": {
-    "encoding": "111010-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8005007",
-    "mask": "0xfc00707f"
-  },
   "vlse32_v": {
     "encoding": "000010-----------110-----0000111",
     "variable_fields": [
@@ -9866,104 +9037,6 @@
       "rv_v"
     ],
     "match": "0x8006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg2e32_v": {
-    "encoding": "001010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg3e32_v": {
-    "encoding": "010010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg4e32_v": {
-    "encoding": "011010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg5e32_v": {
-    "encoding": "100010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg6e32_v": {
-    "encoding": "101010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg7e32_v": {
-    "encoding": "110010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8006007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg8e32_v": {
-    "encoding": "111010-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8006007",
     "mask": "0xfc00707f"
   },
   "vlse64_v": {
@@ -9980,104 +9053,6 @@
     "match": "0x8007007",
     "mask": "0xfc00707f"
   },
-  "vlsseg2e64_v": {
-    "encoding": "001010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg3e64_v": {
-    "encoding": "010010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg4e64_v": {
-    "encoding": "011010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg5e64_v": {
-    "encoding": "100010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg6e64_v": {
-    "encoding": "101010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg7e64_v": {
-    "encoding": "110010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8007007",
-    "mask": "0xfc00707f"
-  },
-  "vlsseg8e64_v": {
-    "encoding": "111010-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8007007",
-    "mask": "0xfc00707f"
-  },
   "vlse8_v": {
     "encoding": "000010-----------000-----0000111",
     "variable_fields": [
@@ -10090,6 +9065,776 @@
       "rv_v"
     ],
     "match": "0x8000007",
+    "mask": "0xfc00707f"
+  },
+  "vlseg2e16_v": {
+    "encoding": "001000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x20005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e16ff_v": {
+    "encoding": "001000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x21005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e32_v": {
+    "encoding": "001000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x20006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e32ff_v": {
+    "encoding": "001000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x21006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e64_v": {
+    "encoding": "001000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x20007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e64ff_v": {
+    "encoding": "001000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x21007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e8_v": {
+    "encoding": "001000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x20000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg2e8ff_v": {
+    "encoding": "001000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x21000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e16_v": {
+    "encoding": "010000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x40005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e16ff_v": {
+    "encoding": "010000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x41005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e32_v": {
+    "encoding": "010000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x40006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e32ff_v": {
+    "encoding": "010000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x41006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e64_v": {
+    "encoding": "010000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x40007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e64ff_v": {
+    "encoding": "010000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x41007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e8_v": {
+    "encoding": "010000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x40000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg3e8ff_v": {
+    "encoding": "010000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x41000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e16_v": {
+    "encoding": "011000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e16ff_v": {
+    "encoding": "011000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x61005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e32_v": {
+    "encoding": "011000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e32ff_v": {
+    "encoding": "011000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x61006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e64_v": {
+    "encoding": "011000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e64ff_v": {
+    "encoding": "011000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x61007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e8_v": {
+    "encoding": "011000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg4e8ff_v": {
+    "encoding": "011000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x61000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e16_v": {
+    "encoding": "100000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e16ff_v": {
+    "encoding": "100000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x81005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e32_v": {
+    "encoding": "100000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e32ff_v": {
+    "encoding": "100000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x81006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e64_v": {
+    "encoding": "100000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e64ff_v": {
+    "encoding": "100000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x81007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e8_v": {
+    "encoding": "100000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg5e8ff_v": {
+    "encoding": "100000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x81000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e16_v": {
+    "encoding": "101000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e16ff_v": {
+    "encoding": "101000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa1005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e32_v": {
+    "encoding": "101000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e32ff_v": {
+    "encoding": "101000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa1006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e64_v": {
+    "encoding": "101000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e64ff_v": {
+    "encoding": "101000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa1007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e8_v": {
+    "encoding": "101000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg6e8ff_v": {
+    "encoding": "101000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa1000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e16_v": {
+    "encoding": "110000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e16ff_v": {
+    "encoding": "110000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc1005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e32_v": {
+    "encoding": "110000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e32ff_v": {
+    "encoding": "110000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc1006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e64_v": {
+    "encoding": "110000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e64ff_v": {
+    "encoding": "110000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc1007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e8_v": {
+    "encoding": "110000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg7e8ff_v": {
+    "encoding": "110000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc1000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e16_v": {
+    "encoding": "111000-00000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e16ff_v": {
+    "encoding": "111000-10000-----101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe1005007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e32_v": {
+    "encoding": "111000-00000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e32ff_v": {
+    "encoding": "111000-10000-----110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe1006007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e64_v": {
+    "encoding": "111000-00000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e64ff_v": {
+    "encoding": "111000-10000-----111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe1007007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e8_v": {
+    "encoding": "111000-00000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlseg8e8ff_v": {
+    "encoding": "111000-10000-----000-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe1000007",
+    "mask": "0xfdf0707f"
+  },
+  "vlsseg2e16_v": {
+    "encoding": "001010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg2e32_v": {
+    "encoding": "001010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg2e64_v": {
+    "encoding": "001010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28007007",
     "mask": "0xfc00707f"
   },
   "vlsseg2e8_v": {
@@ -10106,6 +9851,48 @@
     "match": "0x28000007",
     "mask": "0xfc00707f"
   },
+  "vlsseg3e16_v": {
+    "encoding": "010010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg3e32_v": {
+    "encoding": "010010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg3e64_v": {
+    "encoding": "010010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48007007",
+    "mask": "0xfc00707f"
+  },
   "vlsseg3e8_v": {
     "encoding": "010010-----------000-----0000111",
     "variable_fields": [
@@ -10118,6 +9905,48 @@
       "rv_v"
     ],
     "match": "0x48000007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg4e16_v": {
+    "encoding": "011010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg4e32_v": {
+    "encoding": "011010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg4e64_v": {
+    "encoding": "011010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68007007",
     "mask": "0xfc00707f"
   },
   "vlsseg4e8_v": {
@@ -10134,6 +9963,48 @@
     "match": "0x68000007",
     "mask": "0xfc00707f"
   },
+  "vlsseg5e16_v": {
+    "encoding": "100010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg5e32_v": {
+    "encoding": "100010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg5e64_v": {
+    "encoding": "100010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88007007",
+    "mask": "0xfc00707f"
+  },
   "vlsseg5e8_v": {
     "encoding": "100010-----------000-----0000111",
     "variable_fields": [
@@ -10146,6 +10017,48 @@
       "rv_v"
     ],
     "match": "0x88000007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg6e16_v": {
+    "encoding": "101010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg6e32_v": {
+    "encoding": "101010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg6e64_v": {
+    "encoding": "101010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8007007",
     "mask": "0xfc00707f"
   },
   "vlsseg6e8_v": {
@@ -10162,6 +10075,48 @@
     "match": "0xa8000007",
     "mask": "0xfc00707f"
   },
+  "vlsseg7e16_v": {
+    "encoding": "110010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg7e32_v": {
+    "encoding": "110010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg7e64_v": {
+    "encoding": "110010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8007007",
+    "mask": "0xfc00707f"
+  },
   "vlsseg7e8_v": {
     "encoding": "110010-----------000-----0000111",
     "variable_fields": [
@@ -10174,6 +10129,48 @@
       "rv_v"
     ],
     "match": "0xc8000007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg8e16_v": {
+    "encoding": "111010-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8005007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg8e32_v": {
+    "encoding": "111010-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8006007",
+    "mask": "0xfc00707f"
+  },
+  "vlsseg8e64_v": {
+    "encoding": "111010-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8007007",
     "mask": "0xfc00707f"
   },
   "vlsseg8e8_v": {
@@ -10204,104 +10201,6 @@
     "match": "0x4005007",
     "mask": "0xfc00707f"
   },
-  "vluxseg2ei16_v": {
-    "encoding": "001001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg3ei16_v": {
-    "encoding": "010001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg4ei16_v": {
-    "encoding": "011001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg5ei16_v": {
-    "encoding": "100001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg6ei16_v": {
-    "encoding": "101001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg7ei16_v": {
-    "encoding": "110001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4005007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg8ei16_v": {
-    "encoding": "111001-----------101-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4005007",
-    "mask": "0xfc00707f"
-  },
   "vluxei32_v": {
     "encoding": "000001-----------110-----0000111",
     "variable_fields": [
@@ -10314,104 +10213,6 @@
       "rv_v"
     ],
     "match": "0x4006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg2ei32_v": {
-    "encoding": "001001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg3ei32_v": {
-    "encoding": "010001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg4ei32_v": {
-    "encoding": "011001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg5ei32_v": {
-    "encoding": "100001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg6ei32_v": {
-    "encoding": "101001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg7ei32_v": {
-    "encoding": "110001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4006007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg8ei32_v": {
-    "encoding": "111001-----------110-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4006007",
     "mask": "0xfc00707f"
   },
   "vluxei64_v": {
@@ -10428,104 +10229,6 @@
     "match": "0x4007007",
     "mask": "0xfc00707f"
   },
-  "vluxseg2ei64_v": {
-    "encoding": "001001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg3ei64_v": {
-    "encoding": "010001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg4ei64_v": {
-    "encoding": "011001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg5ei64_v": {
-    "encoding": "100001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg6ei64_v": {
-    "encoding": "101001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg7ei64_v": {
-    "encoding": "110001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4007007",
-    "mask": "0xfc00707f"
-  },
-  "vluxseg8ei64_v": {
-    "encoding": "111001-----------111-----0000111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4007007",
-    "mask": "0xfc00707f"
-  },
   "vluxei8_v": {
     "encoding": "000001-----------000-----0000111",
     "variable_fields": [
@@ -10538,6 +10241,48 @@
       "rv_v"
     ],
     "match": "0x4000007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg2ei16_v": {
+    "encoding": "001001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg2ei32_v": {
+    "encoding": "001001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg2ei64_v": {
+    "encoding": "001001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24007007",
     "mask": "0xfc00707f"
   },
   "vluxseg2ei8_v": {
@@ -10554,6 +10299,48 @@
     "match": "0x24000007",
     "mask": "0xfc00707f"
   },
+  "vluxseg3ei16_v": {
+    "encoding": "010001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg3ei32_v": {
+    "encoding": "010001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg3ei64_v": {
+    "encoding": "010001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44007007",
+    "mask": "0xfc00707f"
+  },
   "vluxseg3ei8_v": {
     "encoding": "010001-----------000-----0000111",
     "variable_fields": [
@@ -10566,6 +10353,48 @@
       "rv_v"
     ],
     "match": "0x44000007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg4ei16_v": {
+    "encoding": "011001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg4ei32_v": {
+    "encoding": "011001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg4ei64_v": {
+    "encoding": "011001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64007007",
     "mask": "0xfc00707f"
   },
   "vluxseg4ei8_v": {
@@ -10582,6 +10411,48 @@
     "match": "0x64000007",
     "mask": "0xfc00707f"
   },
+  "vluxseg5ei16_v": {
+    "encoding": "100001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg5ei32_v": {
+    "encoding": "100001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg5ei64_v": {
+    "encoding": "100001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84007007",
+    "mask": "0xfc00707f"
+  },
   "vluxseg5ei8_v": {
     "encoding": "100001-----------000-----0000111",
     "variable_fields": [
@@ -10594,6 +10465,48 @@
       "rv_v"
     ],
     "match": "0x84000007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg6ei16_v": {
+    "encoding": "101001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg6ei32_v": {
+    "encoding": "101001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg6ei64_v": {
+    "encoding": "101001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4007007",
     "mask": "0xfc00707f"
   },
   "vluxseg6ei8_v": {
@@ -10610,6 +10523,48 @@
     "match": "0xa4000007",
     "mask": "0xfc00707f"
   },
+  "vluxseg7ei16_v": {
+    "encoding": "110001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg7ei32_v": {
+    "encoding": "110001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg7ei64_v": {
+    "encoding": "110001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4007007",
+    "mask": "0xfc00707f"
+  },
   "vluxseg7ei8_v": {
     "encoding": "110001-----------000-----0000111",
     "variable_fields": [
@@ -10622,6 +10577,48 @@
       "rv_v"
     ],
     "match": "0xc4000007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg8ei16_v": {
+    "encoding": "111001-----------101-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4005007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg8ei32_v": {
+    "encoding": "111001-----------110-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4006007",
+    "mask": "0xfc00707f"
+  },
+  "vluxseg8ei64_v": {
+    "encoding": "111001-----------111-----0000111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vd"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4007007",
     "mask": "0xfc00707f"
   },
   "vluxseg8ei8_v": {
@@ -10898,7 +10895,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -10926,7 +10923,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -10940,7 +10937,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -10954,7 +10951,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -10982,7 +10979,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -11010,7 +11007,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "rs1",
+      "fs1",
       "vd"
     ],
     "extension": [
@@ -11763,7 +11760,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -11805,7 +11802,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -11903,7 +11900,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -11945,7 +11942,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -12022,160 +12019,6 @@
       "rv_v"
     ],
     "match": "0x28004057",
-    "mask": "0xfc00707f"
-  },
-  "vqbdots_vv": {
-    "encoding": "101111-----------000-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqbdot8i"
-    ],
-    "match": "0xbc000077",
-    "mask": "0xfc00707f"
-  },
-  "vqbdotu_vv": {
-    "encoding": "101110-----------000-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqbdot8i"
-    ],
-    "match": "0xb8000077",
-    "mask": "0xfc00707f"
-  },
-  "vqdot_vv": {
-    "encoding": "101100-----------010-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xb0002057",
-    "mask": "0xfc00707f"
-  },
-  "vqdot_vx": {
-    "encoding": "101100-----------110-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xb0006057",
-    "mask": "0xfc00707f"
-  },
-  "vqdotsu_vv": {
-    "encoding": "101010-----------010-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xa8002057",
-    "mask": "0xfc00707f"
-  },
-  "vqdotsu_vx": {
-    "encoding": "101010-----------110-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xa8006057",
-    "mask": "0xfc00707f"
-  },
-  "vqdotu_vv": {
-    "encoding": "101000-----------010-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xa0002057",
-    "mask": "0xfc00707f"
-  },
-  "vqdotu_vx": {
-    "encoding": "101000-----------110-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xa0006057",
-    "mask": "0xfc00707f"
-  },
-  "vqdotus_vx": {
-    "encoding": "101110-----------110-----1010111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqdotq"
-    ],
-    "match": "0xb8006057",
-    "mask": "0xfc00707f"
-  },
-  "vqldots_vv": {
-    "encoding": "100111-----------000-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqldot8i"
-    ],
-    "match": "0x9c000077",
-    "mask": "0xfc00707f"
-  },
-  "vqldotu_vv": {
-    "encoding": "100110-----------000-----1110111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "vs1",
-      "vd"
-    ],
-    "extension": [
-      "rv_zvqldot8i"
-    ],
-    "match": "0x98000077",
     "mask": "0xfc00707f"
   },
   "vredand_vs": {
@@ -12366,7 +12209,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -12697,97 +12540,6 @@
     "match": "0x5027",
     "mask": "0xfdf0707f"
   },
-  "vsseg2e16_v": {
-    "encoding": "001000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg3e16_v": {
-    "encoding": "010000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg4e16_v": {
-    "encoding": "011000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg5e16_v": {
-    "encoding": "100000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg6e16_v": {
-    "encoding": "101000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg7e16_v": {
-    "encoding": "110000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0005027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg8e16_v": {
-    "encoding": "111000-00000-----101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0005027",
-    "mask": "0xfdf0707f"
-  },
   "vse32_v": {
     "encoding": "000000-00000-----110-----0100111",
     "variable_fields": [
@@ -12799,97 +12551,6 @@
       "rv_v"
     ],
     "match": "0x6027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg2e32_v": {
-    "encoding": "001000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg3e32_v": {
-    "encoding": "010000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg4e32_v": {
-    "encoding": "011000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg5e32_v": {
-    "encoding": "100000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg6e32_v": {
-    "encoding": "101000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg7e32_v": {
-    "encoding": "110000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0006027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg8e32_v": {
-    "encoding": "111000-00000-----110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0006027",
     "mask": "0xfdf0707f"
   },
   "vse64_v": {
@@ -12905,97 +12566,6 @@
     "match": "0x7027",
     "mask": "0xfdf0707f"
   },
-  "vsseg2e64_v": {
-    "encoding": "001000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg3e64_v": {
-    "encoding": "010000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg4e64_v": {
-    "encoding": "011000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg5e64_v": {
-    "encoding": "100000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg6e64_v": {
-    "encoding": "101000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg7e64_v": {
-    "encoding": "110000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0007027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg8e64_v": {
-    "encoding": "111000-00000-----111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0007027",
-    "mask": "0xfdf0707f"
-  },
   "vse8_v": {
     "encoding": "000000-00000-----000-----0100111",
     "variable_fields": [
@@ -13007,97 +12577,6 @@
       "rv_v"
     ],
     "match": "0x27",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg2e8_v": {
-    "encoding": "001000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x20000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg3e8_v": {
-    "encoding": "010000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x40000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg4e8_v": {
-    "encoding": "011000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x60000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg5e8_v": {
-    "encoding": "100000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x80000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg6e8_v": {
-    "encoding": "101000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa0000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg7e8_v": {
-    "encoding": "110000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc0000027",
-    "mask": "0xfdf0707f"
-  },
-  "vsseg8e8_v": {
-    "encoding": "111000-00000-----000-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe0000027",
     "mask": "0xfdf0707f"
   },
   "vsetivli": {
@@ -13256,7 +12735,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -13284,7 +12763,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -13312,7 +12791,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -13471,104 +12950,6 @@
     "match": "0xc005027",
     "mask": "0xfc00707f"
   },
-  "vsoxseg2ei16_v": {
-    "encoding": "001011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg3ei16_v": {
-    "encoding": "010011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg4ei16_v": {
-    "encoding": "011011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg5ei16_v": {
-    "encoding": "100011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg6ei16_v": {
-    "encoding": "101011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg7ei16_v": {
-    "encoding": "110011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc005027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg8ei16_v": {
-    "encoding": "111011-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec005027",
-    "mask": "0xfc00707f"
-  },
   "vsoxei32_v": {
     "encoding": "000011-----------110-----0100111",
     "variable_fields": [
@@ -13581,104 +12962,6 @@
       "rv_v"
     ],
     "match": "0xc006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg2ei32_v": {
-    "encoding": "001011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg3ei32_v": {
-    "encoding": "010011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg4ei32_v": {
-    "encoding": "011011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg5ei32_v": {
-    "encoding": "100011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg6ei32_v": {
-    "encoding": "101011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg7ei32_v": {
-    "encoding": "110011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc006027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg8ei32_v": {
-    "encoding": "111011-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec006027",
     "mask": "0xfc00707f"
   },
   "vsoxei64_v": {
@@ -13695,104 +12978,6 @@
     "match": "0xc007027",
     "mask": "0xfc00707f"
   },
-  "vsoxseg2ei64_v": {
-    "encoding": "001011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x2c007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg3ei64_v": {
-    "encoding": "010011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x4c007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg4ei64_v": {
-    "encoding": "011011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x6c007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg5ei64_v": {
-    "encoding": "100011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x8c007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg6ei64_v": {
-    "encoding": "101011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xac007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg7ei64_v": {
-    "encoding": "110011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xcc007027",
-    "mask": "0xfc00707f"
-  },
-  "vsoxseg8ei64_v": {
-    "encoding": "111011-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xec007027",
-    "mask": "0xfc00707f"
-  },
   "vsoxei8_v": {
     "encoding": "000011-----------000-----0100111",
     "variable_fields": [
@@ -13805,6 +12990,48 @@
       "rv_v"
     ],
     "match": "0xc000027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg2ei16_v": {
+    "encoding": "001011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg2ei32_v": {
+    "encoding": "001011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg2ei64_v": {
+    "encoding": "001011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x2c007027",
     "mask": "0xfc00707f"
   },
   "vsoxseg2ei8_v": {
@@ -13821,6 +13048,48 @@
     "match": "0x2c000027",
     "mask": "0xfc00707f"
   },
+  "vsoxseg3ei16_v": {
+    "encoding": "010011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg3ei32_v": {
+    "encoding": "010011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg3ei64_v": {
+    "encoding": "010011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x4c007027",
+    "mask": "0xfc00707f"
+  },
   "vsoxseg3ei8_v": {
     "encoding": "010011-----------000-----0100111",
     "variable_fields": [
@@ -13833,6 +13102,48 @@
       "rv_v"
     ],
     "match": "0x4c000027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg4ei16_v": {
+    "encoding": "011011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg4ei32_v": {
+    "encoding": "011011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg4ei64_v": {
+    "encoding": "011011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x6c007027",
     "mask": "0xfc00707f"
   },
   "vsoxseg4ei8_v": {
@@ -13849,6 +13160,48 @@
     "match": "0x6c000027",
     "mask": "0xfc00707f"
   },
+  "vsoxseg5ei16_v": {
+    "encoding": "100011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg5ei32_v": {
+    "encoding": "100011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg5ei64_v": {
+    "encoding": "100011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x8c007027",
+    "mask": "0xfc00707f"
+  },
   "vsoxseg5ei8_v": {
     "encoding": "100011-----------000-----0100111",
     "variable_fields": [
@@ -13861,6 +13214,48 @@
       "rv_v"
     ],
     "match": "0x8c000027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg6ei16_v": {
+    "encoding": "101011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg6ei32_v": {
+    "encoding": "101011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg6ei64_v": {
+    "encoding": "101011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xac007027",
     "mask": "0xfc00707f"
   },
   "vsoxseg6ei8_v": {
@@ -13877,6 +13272,48 @@
     "match": "0xac000027",
     "mask": "0xfc00707f"
   },
+  "vsoxseg7ei16_v": {
+    "encoding": "110011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg7ei32_v": {
+    "encoding": "110011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg7ei64_v": {
+    "encoding": "110011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xcc007027",
+    "mask": "0xfc00707f"
+  },
   "vsoxseg7ei8_v": {
     "encoding": "110011-----------000-----0100111",
     "variable_fields": [
@@ -13889,6 +13326,48 @@
       "rv_v"
     ],
     "match": "0xcc000027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg8ei16_v": {
+    "encoding": "111011-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec005027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg8ei32_v": {
+    "encoding": "111011-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec006027",
+    "mask": "0xfc00707f"
+  },
+  "vsoxseg8ei64_v": {
+    "encoding": "111011-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xec007027",
     "mask": "0xfc00707f"
   },
   "vsoxseg8ei8_v": {
@@ -13910,7 +13389,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -13952,7 +13431,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -14003,104 +13482,6 @@
     "match": "0x8005027",
     "mask": "0xfc00707f"
   },
-  "vssseg2e16_v": {
-    "encoding": "001010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg3e16_v": {
-    "encoding": "010010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg4e16_v": {
-    "encoding": "011010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg5e16_v": {
-    "encoding": "100010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg6e16_v": {
-    "encoding": "101010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg7e16_v": {
-    "encoding": "110010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8005027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg8e16_v": {
-    "encoding": "111010-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8005027",
-    "mask": "0xfc00707f"
-  },
   "vsse32_v": {
     "encoding": "000010-----------110-----0100111",
     "variable_fields": [
@@ -14113,104 +13494,6 @@
       "rv_v"
     ],
     "match": "0x8006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg2e32_v": {
-    "encoding": "001010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg3e32_v": {
-    "encoding": "010010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg4e32_v": {
-    "encoding": "011010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg5e32_v": {
-    "encoding": "100010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg6e32_v": {
-    "encoding": "101010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg7e32_v": {
-    "encoding": "110010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8006027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg8e32_v": {
-    "encoding": "111010-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8006027",
     "mask": "0xfc00707f"
   },
   "vsse64_v": {
@@ -14227,104 +13510,6 @@
     "match": "0x8007027",
     "mask": "0xfc00707f"
   },
-  "vssseg2e64_v": {
-    "encoding": "001010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x28007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg3e64_v": {
-    "encoding": "010010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x48007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg4e64_v": {
-    "encoding": "011010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x68007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg5e64_v": {
-    "encoding": "100010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x88007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg6e64_v": {
-    "encoding": "101010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa8007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg7e64_v": {
-    "encoding": "110010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc8007027",
-    "mask": "0xfc00707f"
-  },
-  "vssseg8e64_v": {
-    "encoding": "111010-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "rs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe8007027",
-    "mask": "0xfc00707f"
-  },
   "vsse8_v": {
     "encoding": "000010-----------000-----0100111",
     "variable_fields": [
@@ -14339,110 +13524,376 @@
     "match": "0x8000027",
     "mask": "0xfc00707f"
   },
-  "vssseg2e8_v": {
-    "encoding": "001010-----------000-----0100111",
+  "vsseg2e16_v": {
+    "encoding": "001000-00000-----101-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0x28000027",
-    "mask": "0xfc00707f"
+    "match": "0x20005027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg3e8_v": {
-    "encoding": "010010-----------000-----0100111",
+  "vsseg2e32_v": {
+    "encoding": "001000-00000-----110-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0x48000027",
-    "mask": "0xfc00707f"
+    "match": "0x20006027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg4e8_v": {
-    "encoding": "011010-----------000-----0100111",
+  "vsseg2e64_v": {
+    "encoding": "001000-00000-----111-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0x68000027",
-    "mask": "0xfc00707f"
+    "match": "0x20007027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg5e8_v": {
-    "encoding": "100010-----------000-----0100111",
+  "vsseg2e8_v": {
+    "encoding": "001000-00000-----000-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0x88000027",
-    "mask": "0xfc00707f"
+    "match": "0x20000027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg6e8_v": {
-    "encoding": "101010-----------000-----0100111",
+  "vsseg3e16_v": {
+    "encoding": "010000-00000-----101-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0xa8000027",
-    "mask": "0xfc00707f"
+    "match": "0x40005027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg7e8_v": {
-    "encoding": "110010-----------000-----0100111",
+  "vsseg3e32_v": {
+    "encoding": "010000-00000-----110-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0xc8000027",
-    "mask": "0xfc00707f"
+    "match": "0x40006027",
+    "mask": "0xfdf0707f"
   },
-  "vssseg8e8_v": {
-    "encoding": "111010-----------000-----0100111",
+  "vsseg3e64_v": {
+    "encoding": "010000-00000-----111-----0100111",
     "variable_fields": [
       "vm",
-      "rs2",
       "rs1",
       "vs3"
     ],
     "extension": [
       "rv_v"
     ],
-    "match": "0xe8000027",
-    "mask": "0xfc00707f"
+    "match": "0x40007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg3e8_v": {
+    "encoding": "010000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x40000027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg4e16_v": {
+    "encoding": "011000-00000-----101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60005027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg4e32_v": {
+    "encoding": "011000-00000-----110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60006027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg4e64_v": {
+    "encoding": "011000-00000-----111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg4e8_v": {
+    "encoding": "011000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x60000027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg5e16_v": {
+    "encoding": "100000-00000-----101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80005027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg5e32_v": {
+    "encoding": "100000-00000-----110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80006027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg5e64_v": {
+    "encoding": "100000-00000-----111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg5e8_v": {
+    "encoding": "100000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x80000027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg6e16_v": {
+    "encoding": "101000-00000-----101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0005027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg6e32_v": {
+    "encoding": "101000-00000-----110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0006027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg6e64_v": {
+    "encoding": "101000-00000-----111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg6e8_v": {
+    "encoding": "101000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa0000027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg7e16_v": {
+    "encoding": "110000-00000-----101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0005027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg7e32_v": {
+    "encoding": "110000-00000-----110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0006027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg7e64_v": {
+    "encoding": "110000-00000-----111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg7e8_v": {
+    "encoding": "110000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc0000027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg8e16_v": {
+    "encoding": "111000-00000-----101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0005027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg8e32_v": {
+    "encoding": "111000-00000-----110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0006027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg8e64_v": {
+    "encoding": "111000-00000-----111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0007027",
+    "mask": "0xfdf0707f"
+  },
+  "vsseg8e8_v": {
+    "encoding": "111000-00000-----000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe0000027",
+    "mask": "0xfdf0707f"
   },
   "vssra_vi": {
     "encoding": "101011-----------011-----1010111",
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -14484,7 +13935,7 @@
     "variable_fields": [
       "vm",
       "vs2",
-      "simm5",
+      "zimm5",
       "vd"
     ],
     "extension": [
@@ -14519,6 +13970,398 @@
       "rv_v"
     ],
     "match": "0xa8004057",
+    "mask": "0xfc00707f"
+  },
+  "vssseg2e16_v": {
+    "encoding": "001010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg2e32_v": {
+    "encoding": "001010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg2e64_v": {
+    "encoding": "001010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg2e8_v": {
+    "encoding": "001010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x28000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg3e16_v": {
+    "encoding": "010010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg3e32_v": {
+    "encoding": "010010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg3e64_v": {
+    "encoding": "010010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg3e8_v": {
+    "encoding": "010010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x48000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg4e16_v": {
+    "encoding": "011010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg4e32_v": {
+    "encoding": "011010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg4e64_v": {
+    "encoding": "011010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg4e8_v": {
+    "encoding": "011010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x68000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg5e16_v": {
+    "encoding": "100010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg5e32_v": {
+    "encoding": "100010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg5e64_v": {
+    "encoding": "100010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg5e8_v": {
+    "encoding": "100010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x88000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg6e16_v": {
+    "encoding": "101010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg6e32_v": {
+    "encoding": "101010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg6e64_v": {
+    "encoding": "101010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg6e8_v": {
+    "encoding": "101010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa8000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg7e16_v": {
+    "encoding": "110010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg7e32_v": {
+    "encoding": "110010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg7e64_v": {
+    "encoding": "110010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg7e8_v": {
+    "encoding": "110010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc8000027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg8e16_v": {
+    "encoding": "111010-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8005027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg8e32_v": {
+    "encoding": "111010-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8006027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg8e64_v": {
+    "encoding": "111010-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8007027",
+    "mask": "0xfc00707f"
+  },
+  "vssseg8e8_v": {
+    "encoding": "111010-----------000-----0100111",
+    "variable_fields": [
+      "vm",
+      "rs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe8000027",
     "mask": "0xfc00707f"
   },
   "vssub_vv": {
@@ -14619,104 +14462,6 @@
     "match": "0x4005027",
     "mask": "0xfc00707f"
   },
-  "vsuxseg2ei16_v": {
-    "encoding": "001001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg3ei16_v": {
-    "encoding": "010001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg4ei16_v": {
-    "encoding": "011001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg5ei16_v": {
-    "encoding": "100001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg6ei16_v": {
-    "encoding": "101001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg7ei16_v": {
-    "encoding": "110001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4005027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg8ei16_v": {
-    "encoding": "111001-----------101-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4005027",
-    "mask": "0xfc00707f"
-  },
   "vsuxei32_v": {
     "encoding": "000001-----------110-----0100111",
     "variable_fields": [
@@ -14729,104 +14474,6 @@
       "rv_v"
     ],
     "match": "0x4006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg2ei32_v": {
-    "encoding": "001001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg3ei32_v": {
-    "encoding": "010001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg4ei32_v": {
-    "encoding": "011001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg5ei32_v": {
-    "encoding": "100001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg6ei32_v": {
-    "encoding": "101001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg7ei32_v": {
-    "encoding": "110001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4006027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg8ei32_v": {
-    "encoding": "111001-----------110-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4006027",
     "mask": "0xfc00707f"
   },
   "vsuxei64_v": {
@@ -14843,104 +14490,6 @@
     "match": "0x4007027",
     "mask": "0xfc00707f"
   },
-  "vsuxseg2ei64_v": {
-    "encoding": "001001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x24007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg3ei64_v": {
-    "encoding": "010001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x44007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg4ei64_v": {
-    "encoding": "011001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x64007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg5ei64_v": {
-    "encoding": "100001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0x84007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg6ei64_v": {
-    "encoding": "101001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xa4007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg7ei64_v": {
-    "encoding": "110001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xc4007027",
-    "mask": "0xfc00707f"
-  },
-  "vsuxseg8ei64_v": {
-    "encoding": "111001-----------111-----0100111",
-    "variable_fields": [
-      "vm",
-      "vs2",
-      "rs1",
-      "vs3"
-    ],
-    "extension": [
-      "rv_v"
-    ],
-    "match": "0xe4007027",
-    "mask": "0xfc00707f"
-  },
   "vsuxei8_v": {
     "encoding": "000001-----------000-----0100111",
     "variable_fields": [
@@ -14953,6 +14502,48 @@
       "rv_v"
     ],
     "match": "0x4000027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg2ei16_v": {
+    "encoding": "001001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg2ei32_v": {
+    "encoding": "001001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg2ei64_v": {
+    "encoding": "001001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x24007027",
     "mask": "0xfc00707f"
   },
   "vsuxseg2ei8_v": {
@@ -14969,6 +14560,48 @@
     "match": "0x24000027",
     "mask": "0xfc00707f"
   },
+  "vsuxseg3ei16_v": {
+    "encoding": "010001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg3ei32_v": {
+    "encoding": "010001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg3ei64_v": {
+    "encoding": "010001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x44007027",
+    "mask": "0xfc00707f"
+  },
   "vsuxseg3ei8_v": {
     "encoding": "010001-----------000-----0100111",
     "variable_fields": [
@@ -14981,6 +14614,48 @@
       "rv_v"
     ],
     "match": "0x44000027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg4ei16_v": {
+    "encoding": "011001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg4ei32_v": {
+    "encoding": "011001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg4ei64_v": {
+    "encoding": "011001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x64007027",
     "mask": "0xfc00707f"
   },
   "vsuxseg4ei8_v": {
@@ -14997,6 +14672,48 @@
     "match": "0x64000027",
     "mask": "0xfc00707f"
   },
+  "vsuxseg5ei16_v": {
+    "encoding": "100001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg5ei32_v": {
+    "encoding": "100001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg5ei64_v": {
+    "encoding": "100001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0x84007027",
+    "mask": "0xfc00707f"
+  },
   "vsuxseg5ei8_v": {
     "encoding": "100001-----------000-----0100111",
     "variable_fields": [
@@ -15009,6 +14726,48 @@
       "rv_v"
     ],
     "match": "0x84000027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg6ei16_v": {
+    "encoding": "101001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg6ei32_v": {
+    "encoding": "101001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg6ei64_v": {
+    "encoding": "101001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xa4007027",
     "mask": "0xfc00707f"
   },
   "vsuxseg6ei8_v": {
@@ -15025,6 +14784,48 @@
     "match": "0xa4000027",
     "mask": "0xfc00707f"
   },
+  "vsuxseg7ei16_v": {
+    "encoding": "110001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg7ei32_v": {
+    "encoding": "110001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg7ei64_v": {
+    "encoding": "110001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xc4007027",
+    "mask": "0xfc00707f"
+  },
   "vsuxseg7ei8_v": {
     "encoding": "110001-----------000-----0100111",
     "variable_fields": [
@@ -15037,6 +14838,48 @@
       "rv_v"
     ],
     "match": "0xc4000027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg8ei16_v": {
+    "encoding": "111001-----------101-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4005027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg8ei32_v": {
+    "encoding": "111001-----------110-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4006027",
+    "mask": "0xfc00707f"
+  },
+  "vsuxseg8ei64_v": {
+    "encoding": "111001-----------111-----0100111",
+    "variable_fields": [
+      "vm",
+      "vs2",
+      "rs1",
+      "vs3"
+    ],
+    "extension": [
+      "rv_v"
+    ],
+    "match": "0xe4007027",
     "mask": "0xfc00707f"
   },
   "vsuxseg8ei8_v": {
@@ -15646,8 +15489,8 @@
     ],
     "extension": [
       "rv_zbb",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk",
       "rv_zbkb"
     ],
@@ -15680,32 +15523,6 @@
     "match": "0x4013",
     "mask": "0x707f"
   },
-  "xperm16": {
-    "encoding": "0010100----------110-----0110011",
-    "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
-    ],
-    "extension": [
-      "rv_zbp"
-    ],
-    "match": "0x28006033",
-    "mask": "0xfe00707f"
-  },
-  "xperm32": {
-    "encoding": "0010100----------000-----0110011",
-    "variable_fields": [
-      "rd",
-      "rs1",
-      "rs2"
-    ],
-    "extension": [
-      "rv64_zbp"
-    ],
-    "match": "0x28000033",
-    "mask": "0xfe00707f"
-  },
   "xperm4": {
     "encoding": "0010100----------010-----0110011",
     "variable_fields": [
@@ -15715,8 +15532,8 @@
     ],
     "extension": [
       "rv_zbkx",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk"
     ],
     "match": "0x28002033",
@@ -15731,11 +15548,47 @@
     ],
     "extension": [
       "rv_zbkx",
-      "rv_zks",
       "rv_zkn",
+      "rv_zks",
       "rv_zk"
     ],
     "match": "0x28004033",
     "mask": "0xfe00707f"
+  },
+  "zext_h": {
+    "encoding": "000010000000-----100-----0111011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv64_zbb"
+    ],
+    "match": "0x800403b",
+    "mask": "0xfff0707f"
+  },
+  "zext_h_rv32": {
+    "encoding": "000010000000-----100-----0110011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv32_zbb"
+    ],
+    "match": "0x8004033",
+    "mask": "0xfff0707f"
+  },
+  "zip": {
+    "encoding": "000010001111-----001-----0010011",
+    "variable_fields": [
+      "rd",
+      "rs1"
+    ],
+    "extension": [
+      "rv32_zbkb"
+    ],
+    "match": "0x8f01013",
+    "mask": "0xfff0707f"
   }
 }

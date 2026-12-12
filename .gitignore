@@ -26,3 +26,9 @@ venv/
 # Output
 output/
 temp/
+
+# Examples
+examples/**/*.elf
+examples/**/*.log
+examples/regression/coverage/
+examples/regression/html/

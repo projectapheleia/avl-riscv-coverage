@@ -1,8 +1,11 @@
 Trace File
 ==========
 
-Currently only SPIKE traces are supported. However, as only the PC and encoding is required to generate the trace supporting other formats \
+Currently only SPIKE traces (spike -l) are supported. However, as only the PC and encoding is required to generate the trace supporting other formats \
 should be trivial.
+
+Only instructions executed from the elf file are traced, so the boot rom of the simulator is ignored. If the encoding in the trace is not that \
+of the elf file (self modifying code) the encoding of the trace is used.
 
 After parsing (:any:`_spike.parse_spike_log`) a doubly-linked-list of all instructions observed in the given application is available (:any:`_trace.TRACE`) for \
 each processor ID.

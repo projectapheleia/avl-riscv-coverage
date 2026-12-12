@@ -1,6 +1,6 @@
 import avl
 from avl_riscv_coverage._coverage import COVERPACKAGES, CoverPackage
-from avl_riscv_coverage._elf import EXTENSIONS
+from avl_riscv_coverage._isa import ISA
 from avl_riscv_coverage._trace import Trace
 
 
@@ -11,8 +11,8 @@ class Jump(CoverPackage):
 
         self.mnemonics = ["jal", "jalr"]
 
-        if "C" in EXTENSIONS:
-            self.mnemonics.extend(["c_jal", "c_jalr"])
+        # c.jal is RV32 only
+        self.mnemonics.extend(m for m in ["c.j", "c.jal", "c.jr", "c.jalr"] if m in ISA)
 
         self.mnemonic = None
         self.distance = 0
@@ -31,7 +31,8 @@ class Jump(CoverPackage):
         self.cg.add_covercross("mnemonicXdistance", cp_mnemonic, cp_distance)
 
     def sample(self, trace : Trace) -> None:
-        if trace.instr.encoding.mnemonic not in self.mnemonics:
+        # The last instruction of the trace has no destination
+        if trace.instr.encoding.mnemonic not in self.mnemonics or trace.next is None:
             return
         self.mnemonic = trace.instr.encoding.mnemonic
         self.distance = trace.next.instr.pc - trace.instr.pc

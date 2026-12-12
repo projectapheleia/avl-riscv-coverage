@@ -14,3 +14,4 @@ All Modules
    avl_riscv_coverage.coverage_packages._compression
    avl_riscv_coverage.coverage_packages._jump
    avl_riscv_coverage.coverage_packages._opcodes
+   avl_riscv_coverage.coverage_packages._operands

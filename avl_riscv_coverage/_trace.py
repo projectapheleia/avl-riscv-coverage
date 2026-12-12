@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from ._instr import Instruction
 
 TRACE = {}
@@ -34,7 +36,7 @@ class Trace:
 
         return s
 
-    def link(self, next : Instruction | None) -> None:
+    def link(self, next : Trace | None) -> None:
         """
         Create 2 way link to next instruction (if you can)
 
@@ -42,7 +44,7 @@ class Trace:
         not location in program
 
         :param next: Next executed instruction
-        :type next: Instruction
+        :type next: Trace
         """
         if next is not None:
             self.next = next

@@ -1,22 +1,34 @@
 import re
-import subprocess
-import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
+from elftools.elf.sections import SymbolTableSection
 
 from ._instr import Instruction
+from ._isa import prune_isa, resolve_extensions
 
-INSTRUCTIONS: dict[str, Instruction]= {}
-"""Dictionary of all instructions based on contents of elf file"""
+INSTRUCTIONS: dict[int, Instruction]= {}
+"""Dictionary of all instructions based on contents of elf file, indexed by address"""
 
 EXTENSIONS: dict[str, str] = {}
-"""Dictionary of all available extensions and their version based on properties of elf file"""
+"""
+Dictionary of all available extensions and their version based on properties of elf file.
+
+Names are upper case. The base (RV32 / RV64) is held under the key 'base'. Extensions which are
+implied by another, or which were added by the user, have the version None.
+"""
+
+# Prefixes of extensions with a multi-letter name
+_MULTI_LETTER_ = "zsx"
 
 
 def _parse_arch_string_(arch_string : str) -> dict[str, str]:
     """
     Parse RISC-V architecture string like 'rv64i2p1_m2p0_a2p1...'
+
+    Versions are optional, and the single letter extensions may be written without separators
+    (rv64imac_zba, rv32i2p1m2p0).
 
     :param arch_string: Architectural definition string extracted from elf
     :type arch_string: str
@@ -25,82 +37,122 @@ def _parse_arch_string_(arch_string : str) -> dict[str, str]:
     """
 
     extensions = {}
+    arch_string = arch_string.strip().lower()
 
-    if not arch_string.startswith('rv'):
+    match = re.match(r'^rv(32|64)', arch_string)
+    if not match:
         return extensions
 
-    # Extract base (rv32/rv64)
-    if arch_string.startswith('rv64'):
-        base = 'RV64'
-        rest = arch_string[4:]
-    elif arch_string.startswith('rv32'):
-        base = 'RV32'
-        rest = arch_string[4:]
-    else:
-        return extensions
-
-    extensions['base'] = base
+    extensions['base'] = f"RV{match.group(1)}"
 
     # Split by underscore
-    parts = rest.split('_')
+    for part in arch_string[4:].split('_'):
+        # Single letter extensions, each with an optional version, may be run together
+        while part and part[0] not in _MULTI_LETTER_:
+            match = re.match(r'^([a-z])(\d+(?:p\d+)?)?', part)
+            if not match:
+                break
+            extensions[match.group(1).upper()] = match.group(2)
+            part = part[match.end():]
 
-    # Parse each extension with version
-    # Format: extension_name + version (e.g., i2p1, m2p0, zicsr2p0)
-    for part in parts:
         if not part:
             continue
 
-        # Match pattern: letters followed by optional version (digit+p+digit)
-        match = re.match(r'^([a-z]+)(\d+p\d+)?$', part, re.IGNORECASE)
+        # Multi-letter extension. The name may contain digits (zve32x, zvl128b), so the
+        # version is only what follows the name
+        match = re.match(r'^([a-z][a-z0-9]*?)(\d+p\d+)?$', part)
         if match:
-            ext_name = match.group(1).upper()
-            version = match.group(2) if match.group(2) else None
-
-            # Handle special case: 'g' expands to imafd + zicsr + zifencei
-            if ext_name == 'G':
-                extensions['I'] = version
-                extensions['M'] = version
-                extensions['A'] = version
-                extensions['F'] = version
-                extensions['D'] = version
-                extensions['Zicsr'] = version
-                extensions['Zifencei'] = version
-            else:
-                extensions[ext_name] = version
+            extensions[match.group(1).upper()] = match.group(2)
 
     return extensions
 
-def _parse_riscv_attribes_(data : str) -> dict[str, str]:
+def _parse_riscv_attributes_(section) -> dict[str, str]:
     """
-    Quick parser specifically for your data format
+    Extract the extensions from the .riscv.attributes section (Tag_RISCV_arch)
 
-    :param data: Attributes data extracted from elf file
-    :type data: str
+    :param section: .riscv.attributes section
+    :type section: elftools.elf.sections.RISCVAttributesSection
     :returns Dictionary of extensions and versions
     :rtype : dict[str, str]
     """
+    try:
+        for subsection in section.iter_subsections():
+            for subsubsection in subsection.iter_subsubsections():
+                for attribute in subsubsection.iter_attributes("TAG_ARCH"):
+                    return _parse_arch_string_(attribute.value)
+    except Exception:
+        pass
 
-    # Find the architecture string (starts with 'rv')
-    arch_start = data.find(b'rv')
-    if arch_start == -1:
-        return None
+    # Not a well formed attributes section - look for the string
+    match = re.search(rb'rv(32|64)[a-z0-9_]+', section.data())
+    if match:
+        return _parse_arch_string_(match.group(0).decode('ascii'))
 
-    # Find the null terminator after the arch string
-    arch_end = data.find(b'\x00', arch_start)
-    if arch_end == -1:
-        arch_end = len(data)
+    return {}
 
-    arch_string = data[arch_start:arch_end].decode('ascii')
+def _code_ranges_(elf : ELFFile) -> list[tuple[int, bytes]]:
+    """
+    Find the code in the elf file.
 
-    return _parse_arch_string_(arch_string)
+    Code is the contents of the executable sections, without anything the mapping symbols
+    ($d) mark as data (literal pools, jump tables).
 
-def parse_elf(elfpath : Path) -> None:
+    :param elf: Elf file
+    :type elf: ELFFile
+    :return: List of (address, bytes)
+    :rtype: list[tuple[int, bytes]]
+    """
+    SHF_EXECINSTR = 0x4
+
+    sections = []
+    for index, section in enumerate(elf.iter_sections()):
+        if section['sh_type'] == 'SHT_PROGBITS' and section['sh_flags'] & SHF_EXECINSTR and section['sh_size'] > 0:
+            sections.append((index, section['sh_addr'], section.data()))
+
+    # No section headers (stripped) : use the executable segments
+    if not sections:
+        PF_X = 0x1
+        return [(s['p_vaddr'], s.data()) for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD' and s['p_flags'] & PF_X]
+
+    # Mapping symbols : $x<isa> starts code, $d starts data
+    mapping = {}
+    for section in elf.iter_sections():
+        if isinstance(section, SymbolTableSection):
+            for symbol in section.iter_symbols():
+                if symbol.name.startswith(("$x", "$d")) and isinstance(symbol['st_shndx'], int):
+                    mapping.setdefault(symbol['st_shndx'], {})[symbol['st_value']] = symbol.name.startswith("$x")
+
+    ranges = []
+    for index, addr, data in sections:
+        marks = sorted(mapping.get(index, {}).items())
+        if not marks:
+            ranges.append((addr, data))
+            continue
+
+        # Anything before the first mapping symbol is code
+        if marks[0][0] > addr:
+            marks.insert(0, (addr, True))
+        ends = [m[0] for m in marks[1:]] + [addr + len(data)]
+        for (start, is_code), end in zip(marks, ends, strict=True):
+            if is_code and end > start:
+                ranges.append((start, data[start - addr:end - addr]))
+
+    return ranges
+
+def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
     """
     Parse given elf file.
-    Extract class and instructions
+    Extract class and instructions.
+
+    The ISA is pruned (:any:`prune_isa`) to the base and extensions of the elf file before
+    its instructions are decoded, as the same encoding is a different instruction in RV32
+    and RV64 (c.jal / c.addiw) or with different extensions (c.fsdsp / cm.push).
 
     :param elfpath: path to elf file
     :type elfpath: path
+    :param extensions: Extensions to add to those of the elf file. The privileged extensions
+                       (S, H, Svinval, Sdext, Smrnmi ...) are not recorded in an elf file.
+    :type extensions: Iterable[str]
     """
 
     with open(elfpath, "rb") as f:
@@ -115,32 +167,50 @@ def parse_elf(elfpath : Path) -> None:
 
         if not attrs_section:
             raise ValueError("No .riscv.attributes section found")
-        else:
-            EXTENSIONS.update(_parse_riscv_attribes_(attrs_section.data()))
+
+        EXTENSIONS.clear()
+        EXTENSIONS.update(_parse_riscv_attributes_(attrs_section))
 
         # Discover mode
-        if EXTENSIONS["base"] not in ["RV64", "RV32"]:
-            raise ValueError(f"Unknown base architecture {EXTENSIONS['base']}")
+        base = EXTENSIONS.get("base", None)
+        if base not in ["RV64", "RV32"]:
+            raise ValueError(f"Unknown base architecture {base}")
 
-        # Run objdump to extract instructions
-        try:
-            result = subprocess.run(
-                ['riscv64-unknown-elf-objdump', '-d', elfpath],
-                capture_output=True, text=True, check=True
-            )
+        if (base == "RV64") != (elf.elfclass == 64):
+            raise ValueError(f"Architecture {base} does not match the {elf.elfclass} bit elf class")
 
-            for line in result.stdout.split('\n'):
-                # Parse: "  2000000342:	0d0075d7          	vsetvli	a1,zero,e32,m1,ta,ma"
-                match = re.match(r'\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(.+)', line)
-                if match:
-                    addr = int(match.group(1), 16)
-                    bytes_hex = int(match.group(2), 16)
+        # Add the user and implied extensions
+        for e in extensions or []:
+            EXTENSIONS.setdefault(e.upper(), None)
+        for e in sorted(resolve_extensions(base, [k for k in EXTENSIONS if k != "base"])):
+            EXTENSIONS.setdefault(e, None)
 
-                    INSTRUCTIONS[addr] = Instruction(addr, bytes_hex)
+        # Reduce the ISA to that of the elf, so the instructions decode without ambiguity
+        prune_isa(base, [k for k in EXTENSIONS if k != "base"])
 
-        except (subprocess.CalledProcessError, FileNotFoundError) as e:
-            print(f"Could not run objdump: {e}")
-            sys.exit(1)
+        # Extract instructions
+        INSTRUCTIONS.clear()
+        for addr, data in _code_ranges_(elf):
+            offset = 0
+            while offset + 2 <= len(data):
+                parcel = int.from_bytes(data[offset:offset + 2], "little")
+
+                if (parcel & 0b11) != 0b11:
+                    size = 2
+                elif (parcel & 0b11111) != 0b11111:
+                    size = 4
+                else:
+                    # Longer encodings are not defined by any standard extension : step over them
+                    size = 6 if (parcel & 0b111111) == 0b011111 else 8
+
+                if offset + size > len(data):
+                    break
+
+                if size <= 4:
+                    encoding = int.from_bytes(data[offset:offset + size], "little")
+                    INSTRUCTIONS[addr + offset] = Instruction(addr + offset, encoding)
+
+                offset += size
 
         # Link instructions to prev / next
         for instr in INSTRUCTIONS.values():

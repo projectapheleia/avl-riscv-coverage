@@ -1,0 +1,89 @@
+Examples
+========
+
+The examples directory holds a suite of small bare metal programs. Each is compiled, run on spike with instruction logging and \
+has coverage generated from the elf and the log.
+
+In order to run the examples you will need to have installed:
+
+- The development build of avl-riscv-coverage
+
+- A `riscv GNU toolchain <https://github.com/riscv-collab/riscv-gnu-toolchain>`_. The programs are bare metal and link no libraries, so any will do
+
+- `spike <https://github.com/riscv-software-src/riscv-isa-sim>`_
+
+.. code-block:: bash
+
+    cd examples
+
+    # All examples
+    make -j 8 sim
+
+    # One example
+    cd basic
+    make sim
+
+The toolchain is found on the PATH under any of the usual prefixes (riscv64-unknown-elf-, riscv64-elf-, riscv-none-elf- ...) and spike as spike. To use others:
+
+.. code-block:: bash
+
+    make sim RISCV_PREFIX=/opt/riscv/bin/riscv64-unknown-elf- SPIKE=/opt/riscv/bin/spike
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Example
+     - Shows
+   * - basic
+     - The default flow: an RV64GC C program, the coverage provided with the tool, the html report.
+   * - rv32
+     - An RV32 program. The base is read from the elf, so the coverage is that of RV32. The test closes the operand coverage of the \
+       immediate shifts by executing every shift amount.
+   * - extensions
+     - Extensions beyond GC (Zba, Zbb, Zbs, Zicond). They are taken from the architecture the elf was compiled for.
+   * - privileged
+     - Supervisor mode instructions, which an elf does not record, added with --extensions.
+   * - multicore
+     - Two harts in one trace.
+   * - custom_package
+     - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
+   * - regression
+     - Several tests, merged and ranked with avl-coverage-analysis.
+   * - api
+     - Using the library from python, without collecting coverage.
+
+Common Flow
+-----------
+
+The examples share their make rules, startup code and linker script (examples/common). A program provides main, and returns 0 to pass.
+
+.. literalinclude:: ../../../examples/common/common.mk
+    :language: make
+
+An example then only states what is different about it:
+
+.. literalinclude:: ../../../examples/privileged/Makefile
+    :language: make
+
+Custom Coverage
+---------------
+
+The custom_package example adds two packages. The first finds whether a branch was taken from the instruction executed after it:
+
+.. literalinclude:: ../../../examples/custom_package/packages/_branch.py
+    :language: python
+
+The second finds an instruction which reads the register written by the instruction executed before it:
+
+.. literalinclude:: ../../../examples/custom_package/packages/_dependency.py
+    :language: python
+
+Library
+-------
+
+The api example uses the parsed elf and trace directly, to report the code which was never executed and how much of each extension \
+the program uses:
+
+.. literalinclude:: ../../../examples/api/report.py
+    :language: python

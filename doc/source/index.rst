@@ -19,21 +19,24 @@ Apheleia Verification Library Documentation
    overview/elf
    overview/trace
    packages/packages
+   examples/examples
    modules/all_modules
 
 .. code-block:: bash
 
-    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
+    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
 
     options:
       -h, --help            show this help message and exit
       --ref REF             Pointer to instr_dict.json (generated from https://github.com/riscv/riscv-opcodes) (default: ./avl-riscv-coverage/avl_riscv_coverage/instr_dict.json)
-      --extensions [EXTENSIONS ...
-                            List of extensions
+      --extensions [EXTENSIONS ...]
+                            List of extensions to add to those of the elf file (e.g. the privileged extensions S H, which an elf file does not record)
       --packages [PACKAGES ...]
-                            List of python packages containing covergroups
+                            List of directories of python packages containing covergroups, in addition to those provided
+      --no-default-packages
+                            Do not load the coverage packages provided with the tool
       --elf ELF             Elf file for testcase
-      --trace TRACE         List of trace files
+      --trace TRACE         Trace file (spike -l)
       --output OUTPUT       Output directory for report
       --html                Generate HTML report
       --verbose             Verbose messages

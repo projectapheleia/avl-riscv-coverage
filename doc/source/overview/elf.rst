@@ -1,8 +1,8 @@
 Elf File
 ========
 
-After parsing (:any:`_elf.parse_elf`) the list of all instruction encodings the provided elf file is parsed to generate the dictionary of \
-the specific instructions compiled for this application.
+After parsing the list of all instruction encodings the provided elf file is parsed (:any:`_elf.parse_elf`) to generate the dictionary of \
+the specific instructions compiled for this application. The elf file is read directly, so no RISCV toolchain is required.
 
 Header and Attributes
 ---------------------
@@ -10,16 +10,21 @@ Header and Attributes
 From the elf file the header and attribute sections are read. This provides details of:
 
 1. The machine type - this must match RISCV, otherwise an error is generated.
-2. The base and extensions provided to the compiler.
+2. The base and extensions provided to the compiler (Tag_RISCV_arch of the .riscv.attributes section).
 
-As mentioned previously, the base and extensions are used to prune the dict of available instruction encodings.
+As mentioned previously, the base and extensions are used to prune the dict of available instruction encodings. This is done before the \
+instructions are decoded.
 
-Details of supported base and extensions (with versions) are available in :any:`_elf.EXTENSIONS`.
+Details of supported base and extensions (with versions) are available in :any:`_elf.EXTENSIONS`. Names are upper case, and extensions which \
+are implied or were added with --extensions have no version.
 
 Instructions
 ------------
 
 All instructions (:any:`_instr.Instruction`), indexed by program counter are extracted into :any:`_elf.INSTRUCTIONS`.
+
+Instructions are read from the executable sections. Data placed among the code (literal pools, jump tables) is skipped where the toolchain \
+has marked it with mapping symbols ($d). Anything which is not an instruction of the ISA is kept with the mnemonic None.
 
 This class provides the details of the pc, instruction encoding, operand values and previous / next instruction in programmatic order.
 

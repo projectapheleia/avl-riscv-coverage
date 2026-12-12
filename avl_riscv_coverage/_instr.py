@@ -56,22 +56,24 @@ class Instruction:
 
     def decode(self) -> None:
         """
-        Decode instruction to get mnemonic and operands
+        Decode instruction to get mnemonic and operands.
+
+        The mnemonic of an encoding which is not an instruction of the ISA is None, and it has no operands.
+        Operand values are those of :any:`Operand.decode` : register numbers and reconstructed immediates.
         """
 
         # Determine size (compressed or standard)
         if (self.encoding_bytes & 0b11) != 0b11:
             self.size = 2
-            instr_code = self.encoding_bytes & 0xFFFF
+            self.encoding_bytes &= 0xFFFF
         else:
             self.size = 4
-            instr_code = self.encoding_bytes & 0xFFFFFFFF
+            self.encoding_bytes &= 0xFFFFFFFF
 
-        self.encoding = Encoding.get_encoding(instr_code)
+        self.encoding = Encoding.get_encoding(self.encoding_bytes)
 
         # Extract Operand Values
-        for k in self.encoding.operands.keys():
-            self.operands[k] = Encoding.get_operand(instr_code, k)
+        self.operands = self.encoding.decode(self.encoding_bytes)
 
 __all__ = [
     "Instruction"

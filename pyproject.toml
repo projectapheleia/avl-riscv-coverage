@@ -14,6 +14,7 @@ classifiers = [
 ]
 dependencies = [
     "avl-core>=0.4.1",
+    "pyelftools>=0.30",
 ]
 
 [project.optional-dependencies]
@@ -49,6 +50,9 @@ fix = false
 
 [tool.ruff.mccabe]
 max-complexity = 40
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [project.scripts]
 avl-riscv-coverage = "avl_riscv_coverage.__main__:main"

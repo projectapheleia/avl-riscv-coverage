@@ -16,8 +16,9 @@ class Compression(CoverPackage):
         cp.add_bin("not compressed", False)
 
     def sample(self, trace : Trace) -> None:
-        self.compressed = trace.instr.encoding.size == 2
+        self.compressed = trace.instr.size == 2
         self.cg.sample()
 
-if "C" in EXTENSIONS:
+# C implies Zca
+if "ZCA" in EXTENSIONS:
     COVERPACKAGES.append(Compression())
