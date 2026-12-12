@@ -1,0 +1,7 @@
+# Two harts in one trace : both are sampled
+
+# Each hart adds 1 to the counter 100 times
+ISA/A/atomic_memory_operation/amoadd.w : ordering : aqrl : 200
+ISA/A/atomic_memory_operation/amoadd.w : rs2_value : one : 200
+ISA/A/atomic_memory_operation/amoadd.w : exception : none : 200
+ISA/A/instructions : any_mode : amoadd.w : 200

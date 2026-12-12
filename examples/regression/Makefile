@@ -1,12 +1,15 @@
 # A regression : coverage merged over several tests
 #
-# Each test is run on its own, giving output/<test>/coverage.json. avl-coverage-analysis then
-# reports every coverage.json in a directory together:
+# Each test is run on its own, giving output/<test>/coverage.json. Two reports are made of them
+# together:
 #
-#   --merge   The coverage of all the tests combined
-#   --rank    The order of tests which reaches that coverage soonest, and the tests which add nothing
+#   html/index.html   avl-riscv-coverage-report : the hierarchy of the coverage, of all the tests
+#                     merged and of each test alone (chosen at the top of the page)
+#   rank/index.html   avl-coverage-analysis --merge --rank : the order of tests which reaches the
+#                     merged coverage soonest, and the tests which add nothing
 #
-# Open html/index.html. No test covers much of the I extension on its own; the merged coverage is that of all three.
+# No test covers much of the I extension on its own; the merged coverage is that of all three,
+# which expected.txt checks.
 
 TESTS := arith logic memory
 
@@ -17,12 +20,15 @@ sim: html/index.html
 
 # One run of the common flow for each test, without its own html report
 coverage/%.json: %.S
-	$(MAKE) -f ../common/common.mk TEST=$* SRCS=$*.S OUTPUT=output/$* COVERAGE_FLAGS=--verbose sim
+	$(MAKE) -f ../common/common.mk TEST=$* SRCS=$*.S OUTPUT=output/$* COVERAGE_FLAGS=--verbose EXPECTED= sim
 	mkdir -p coverage
 	cp output/$*/coverage.json $@
+	cp output/$*/coverage.descriptions coverage/$*.descriptions
 
 html/index.html: $(TESTS:%=coverage/%.json)
-	avl-coverage-analysis --path coverage --output html --merge --rank
+	avl-riscv-coverage-report coverage --output html --title "Regression coverage"
+	avl-coverage-analysis --path coverage --output rank --merge --rank
+	python3 ../common/check.py expected.txt $^
 
 clean:
-	rm -rf $(TESTS:%=%.elf) $(TESTS:%=%.log) output coverage html
+	rm -rf $(TESTS:%=%.elf) $(TESTS:%=%.log) output coverage html rank

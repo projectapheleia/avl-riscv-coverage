@@ -6,12 +6,20 @@ All Modules
    :caption: API Modules
 
    avl_riscv_coverage._coverage
+   avl_riscv_coverage._describe
    avl_riscv_coverage._elf
    avl_riscv_coverage._instr
    avl_riscv_coverage._isa
+   avl_riscv_coverage._report
+   avl_riscv_coverage._semantics
    avl_riscv_coverage._spike
    avl_riscv_coverage._trace
-   avl_riscv_coverage.coverage_packages._compression
-   avl_riscv_coverage.coverage_packages._jump
-   avl_riscv_coverage.coverage_packages._opcodes
-   avl_riscv_coverage.coverage_packages._operands
+   avl_riscv_coverage.coverage_packages.isa._a
+   avl_riscv_coverage.coverage_packages.isa._c
+   avl_riscv_coverage.coverage_packages.isa._f_d
+   avl_riscv_coverage.coverage_packages.isa._instructions
+   avl_riscv_coverage.coverage_packages.isa._m
+   avl_riscv_coverage.coverage_packages.isa._operands
+   avl_riscv_coverage.coverage_packages.isa._privileged
+   avl_riscv_coverage.coverage_packages.isa._rv_i
+   avl_riscv_coverage.coverage_packages.isa._zicsr

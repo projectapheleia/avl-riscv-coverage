@@ -1,0 +1,12 @@
+# Coverage added with --packages, beside the coverage provided
+
+# A compiled C program : the counts depend on the compiler
+branch : taken : taken : >0
+branch : taken : not taken : >0
+branch : direction : forwards : >0
+branch : direction : backwards : >0
+dependency : source : rs1 : >0
+dependency : source : rs2 : >0
+
+# The provided coverage is still collected
+ISA/I/instructions : any_mode : covered : >10%

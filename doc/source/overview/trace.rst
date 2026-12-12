@@ -1,8 +1,31 @@
 Trace File
 ==========
 
-Currently only SPIKE traces (spike -l) are supported. However, as only the PC and encoding is required to generate the trace supporting other formats \
-should be trivial.
+Currently only SPIKE traces are supported.
+
+.. code-block:: bash
+
+    spike -l --log-commits --log=test.log --isa=rv64gc test.elf
+
+``-l`` logs the address and encoding of each instruction about to be executed. This is all that is needed for the coverage of instructions \
+and their operands.
+
+``--log-commits`` adds what each instruction did, and is needed for the coverage of values, modes and exceptions:
+
+.. code-block:: text
+
+    core   0: 0x0000000080000080 (0x02b54633) div     a2, a0, a1
+    core   0: 3 0x0000000080000080 (0x02b54633) x12 0xfffffffffffffffd
+    core   0: 0x00000000800003ae (0x00151583) lh      a1, 1(a0)
+    core   0: exception trap_load_address_misaligned, epc 0x00000000800003ae
+    core   0:           tval 0x0000000080002001
+
+- the privilege mode the instruction was executed in (3 : M, 1 : S, 0 : U)
+- the registers and CSRs it wrote, and the memory it accessed. The values of its source registers are followed from the writes of the \
+  instructions before it
+- an instruction which trapped has an exception in place of a commit
+
+A log of commits alone (``--log-commits`` without ``-l``) is also accepted, but has no record of the instructions which trapped.
 
 Only instructions executed from the elf file are traced, so the boot rom of the simulator is ignored. If the encoding in the trace is not that \
 of the elf file (self modifying code) the encoding of the trace is used.
@@ -33,6 +56,35 @@ Trace Object
 
 The :any:`_trace.Trace` class is a linked list element that contains all information regarding the current, \
 previous, and next executed instruction.
+
+With the commit log it also holds what the instruction did:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Attribute
+     - Value
+   * - mode
+     - Privilege mode the instruction was executed in: 'M', 'S' or 'U'
+   * - committed
+     - True if the instruction completed, False if it trapped
+   * - trap, tval
+     - The exception raised ('illegal_instruction', 'load_page_fault' ...) and its trap value
+   * - src
+     - Value of each source register operand before the instruction, by operand name
+   * - dst
+     - Value written to each destination register operand, by operand name
+   * - writes
+     - Every register written, by register ('x5', 'f10')
+   * - mem
+     - Memory accesses, as (address, data, size). Data and size are None for a load
+   * - csr
+     - CSRs written, by name
+   * - frm, fflags
+     - Rounding mode held in frm before the instruction; accrued exception flags it newly set
+
+Without the commit log these are None or empty.
 
 By having reference to the previous and next instruction the user can inspect the application for sequences, for example:
 

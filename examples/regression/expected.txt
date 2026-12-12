@@ -1,0 +1,15 @@
+# The coverage of the three tests merged : each instruction comes from one of them
+
+# arith
+ISA/I/instructions : any_mode : slt : 1
+ISA/I/instructions : any_mode : addw : 1
+# logic
+ISA/I/instructions : any_mode : sraiw : 1
+ISA/I/instructions : any_mode : xor : 1
+# memory
+ISA/I/instructions : any_mode : lbu : 1
+ISA/I/instructions : any_mode : ld : 2
+
+# Loads sign and zero extend a negative value
+ISA/I/load_store/lb : value : negative : 1
+ISA/I/load_store/lbu : value : top_bit_set : 1

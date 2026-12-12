@@ -7,9 +7,11 @@ In the constructor the user must declare the variables to be sampled and create 
 
 The user can use the global :any:`_isa.ISA` dictionary and :any:`_isa.Encoding` class to declare the bins.
 
-Once delcared an instance of the class must be added to the :any:`_coverage.COVERPACKAGES` list. As this is called later, Extensions can be used to filter.
+Once declared an instance of the class must be added to the :any:`_coverage.COVERPACKAGES` list. As this is called later, Extensions can be used to filter.
 
-.. literalinclude:: ../../../avl_riscv_coverage/coverage_packages/_opcodes.py
+The name of a covergroup is its place in the hierarchy of the report (:doc:`../overview/report`), levels separated by ``/``: ``ISA/M/division/div``.
+
+.. literalinclude:: ../../../avl_riscv_coverage/coverage_packages/isa/_instructions.py
     :language: python
 
 Provided Coverage
@@ -17,20 +19,41 @@ Provided Coverage
 
 The following packages are provided, and are loaded unless --no-default-packages is given.
 
+The ISA coverage is described in :doc:`../coverage/isa_plan`. Its packages are in ``coverage_packages/isa``, one file for each chapter of the specification.
+
+Coverage of Instructions
+------------------------
+
+Most coverage is of one instruction at a time. :any:`_coverage.InstructionCoverPackage` creates a covergroup for each of a list of instructions
+which the ISA has, and calls ``build`` to add its coverpoints. It provides the coverpoints which are asked of many instructions, each
+taking a function of the trace element being sampled:
+
 .. list-table::
    :header-rows: 1
    :widths: 20 80
 
-   * - Covergroup
-     - Coverage
-   * - opcodes
-     - All instructions executed. A coverpoint for each extension, with a bin for each of its instructions.
-   * - operands.<mnemonic>
-     - All operands of each instruction. A covergroup for each instruction, with a coverpoint for each operand.
-   * - compression
-     - Compressed and not compressed instructions executed.
-   * - jump
-     - The distance of each type of jump.
+   * - Method
+     - Coverpoint
+   * - point
+     - A bin for each of a list of names. The function returns the name of the bin hit, or None for none
+   * - value
+     - The class of an integer value (:any:`_coverage.value_class`), signed or unsigned
+   * - flags
+     - A bin for each bit of a value, any number of which can be hit
+   * - registers
+     - Which of two or three register operands are the same register
+   * - alignment
+     - The alignment of the address of a load or store
+   * - exception
+     - none, or the exception the instruction raised
+
+A function returns None when what it needs is not in the trace (there is no commit log, or the instruction trapped), and no bin is hit.
+
+.. literalinclude:: ../../../avl_riscv_coverage/coverage_packages/isa/_m.py
+    :language: python
+
+Operands
+--------
 
 The bins of an operand are added by :any:`_coverage.add_operand_bins`, which can be used in any package:
 
@@ -53,7 +76,7 @@ The bins of an operand are added by :any:`_coverage.add_operand_bins`, which can
 
 Only values the specification defines have a bin, and fields the specification reserves (rd and rs1 of fence) have no coverpoint.
 
-.. literalinclude:: ../../../avl_riscv_coverage/coverage_packages/_operands.py
+.. literalinclude:: ../../../avl_riscv_coverage/coverage_packages/isa/_operands.py
     :language: python
 
 Adding Coverage
@@ -65,4 +88,53 @@ The user can add --packages to the command line to add directories to the list o
 
     avl_riscv_coverage --packages dir1 dir2
 
-All python files in the provided directories will be included.
+All python files in the provided directories will be included, searched for recursively.
+
+Covergroups are reported in the order they are created, which is the order the files are loaded in: alphabetical, unless the directory
+holds an ``order.txt`` naming files or directories one to a line, which are then loaded first in that order.
+
+Every package must be documented so that its documentation is both the plan of its coverage and the reference to it: the sections of the
+specification it covers, what it requires, and for every coverpoint its bins and why they are there. See any file of ``coverage_packages/isa``.
+
+Describing Coverage
+-------------------
+
+The report describes every level, covergroup and coverpoint (:doc:`../overview/report`). The descriptions are read from the
+documentation of the package - the docstring of its file - when it is written in the form of the provided packages:
+
+.. code-block:: rst
+
+    Coverage
+    --------
+
+    ``pipeline/forwarding/<mnemonic>``
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    What the covergroup is for, in a paragraph.
+
+    :Section: The section of the specification
+
+    .. list-table::
+
+       * - Coverpoint
+         - Applies to
+         - Bins
+         - Purpose
+       * - distance
+         - All
+         - 1, 2, 3
+         - The number of instructions between the write of a register and its read
+
+The paragraph describes each covergroup the heading names and the level above it, and the Purpose of a row its coverpoint.
+``<...>`` in a name stands for any one level, and a heading can name several covergroups separated by commas.
+
+A description can also be given directly, which takes precedence:
+
+.. code-block:: python
+
+    from avl_riscv_coverage import describe
+
+    describe("pipeline", "Coverage of the pipeline : what one instruction does to the next.")
+    describe("pipeline/forwarding/add", "The number of instructions between the write and the read.", coverpoint="distance")
+
+Coverage with no description is reported without one.

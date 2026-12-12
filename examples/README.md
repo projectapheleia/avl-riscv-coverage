@@ -39,6 +39,19 @@ make clean
 
 The report is `output/html/index.html` in the example directory.
 
+## Self checking
+
+The examples are also the tests of the tool. A program returns 0 to pass, and its coverage is checked against
+the `expected.txt` of the example (`common/check.py`): `make sim` fails if a bin was not hit the number of times
+expected, or a level of the hierarchy is not covered as expected.
+
+```
+# <covergroup> : <coverpoint> : <bin> : <hits>
+ISA/M/division/div : case : divide_by_zero : 1
+ISA/I/load_store/lw : exception : covered : 100%
+ISA/I/instructions : supervisor_mode : absent
+```
+
 ## Examples
 
 | Example | Shows |
@@ -47,10 +60,11 @@ The report is `output/html/index.html` in the example directory.
 | [rv32](rv32) | An RV32 program. The base is read from the elf; a test which closes the operand coverage of the shifts |
 | [extensions](extensions) | Extensions beyond GC (Zba, Zbb, Zbs, Zicond), taken from the architecture the elf was compiled for |
 | [privileged](privileged) | Supervisor mode instructions, which an elf does not record, added with `--extensions` |
+| [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [multicore](multicore) | Two harts in one trace |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
-| [regression](regression) | Several tests, merged and ranked with `avl-coverage-analysis` |
+| [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
 | [api](api) | Using the library from python, without collecting coverage |
 
-`common` holds what the examples share: the make rules (`common.mk`), the startup code
+`common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the startup code
 (`crt0.S`) and the linker script (`link.ld`). A program provides `main`, and returns 0 to pass.

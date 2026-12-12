@@ -1,6 +1,6 @@
 # Every instruction of Zba, Zbb, Zbs and Zicond, once
 #
-# opcodes.ZBA / ZBB / ZBS / ZICOND are 100% covered. The operand coverage of each instruction
+# The instructions of ISA/Zba, ISA/Zbb, ISA/Zbs and ISA/Zicond are 100% covered (any_mode). The operand coverage of each instruction
 # has a single register hit for each operand.
 
     .text

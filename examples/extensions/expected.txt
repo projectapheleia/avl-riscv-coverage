@@ -1,0 +1,13 @@
+# Extensions beyond GC come from the architecture the elf was compiled for
+
+# Every instruction of each extension is executed
+ISA/Zba/instructions : any_mode : covered : 100%
+ISA/Zbb/instructions : any_mode : covered : 100%
+ISA/Zbs/instructions : any_mode : covered : 100%
+ISA/Zicond/instructions : any_mode : covered : 100%
+
+# And each has operand coverage
+ISA/Zba/operands : covered : >0%
+ISA/Zbb/operands : covered : >0%
+ISA/Zbs/operands : covered : >0%
+ISA/Zicond/operands : covered : >0%

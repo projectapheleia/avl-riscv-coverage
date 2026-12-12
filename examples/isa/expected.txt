@@ -1,0 +1,92 @@
+# The directed test of the ISA coverage plan. Every check is of something the test does on purpose
+
+# --- M : each row of the table of division by zero and overflow
+ISA/M/division/div : case : covered : 100%
+ISA/M/division/div : case : divide_by_zero : 1
+ISA/M/division/div : case : overflow : 1
+ISA/M/division/divw : case : overflow : 1
+ISA/M/division/divu : case : overflow : absent
+ISA/M/division/div : signs : covered : 100%
+ISA/M/division/rem : remainder : covered : 100%
+ISA/M/multiplication/mul : product : covered : 100%
+ISA/M/multiplication/mulhsu : signs : rs2 : absent
+
+# --- D : flags, classes and the special cases of min / max
+ISA/D/computational/fdiv.d : flags : DZ : 1
+ISA/D/computational/fdiv.d : flags : NV : 3
+ISA/D/computational/fdiv.d : flags : NX : 1
+ISA/D/computational/fmul.d : flags : OF : >=1
+ISA/D/computational/fmul.d : flags : UF : >=1
+ISA/D/computational/fmin.d : special : covered : 100%
+ISA/D/compare/feq.d : result : covered : 100%
+ISA/D/compare/feq.d : flags : NV : 1
+ISA/D/classify/fclass.d : class : signaling_nan : 1
+ISA/D/classify/fclass.d : class : positive_subnormal : 1
+ISA/D/conversion_move/fcvt.w.d : flags : NV : 4
+ISA/D/conversion_move/fsgnj.d : signs : covered : 100%
+
+# --- F : every rounding mode, an invalid one, and a value which is not NaN boxed
+ISA/F/computational/fdiv.s : rounding_mode : covered : 100%
+ISA/F/computational/fdiv.s : dynamic_rounding_mode : covered : 100%
+ISA/F/computational/fdiv.s : dynamic_rounding_mode : invalid : 1
+ISA/F/computational/fadd.s : fs1_class : not_nan_boxed : 1
+ISA/F/computational/fadd.s : result_class : quiet_nan : 1
+
+# --- A : store conditional succeeds and fails, each ordering, a misaligned address
+ISA/A/load_reserved_store_conditional/sc.w : result : success : 2
+ISA/A/load_reserved_store_conditional/sc.w : result : failure : 1
+ISA/A/load_reserved_store_conditional/lr.d : exception : address_misaligned : 1
+ISA/A/atomic_memory_operation/amoadd.w : exception : address_misaligned : 1
+ISA/A/atomic_memory_operation/amoadd.d : ordering : aqrl : 1
+ISA/A/atomic_memory_operation/amomax.d : ordering : aq : 1
+ISA/A/atomic_memory_operation/amomaxu.d : ordering : rl : 1
+
+# --- Zicsr : each row of the table of when a CSR is read and written, and the illegal accesses
+ISA/Zicsr/csr_instructions/csrrw : access : covered : 100%
+ISA/Zicsr/csr_instructions/csrrs : access : covered : 100%
+ISA/Zicsr/csr_instructions/csrrci : access : covered : 100%
+ISA/Zicsr/csr_instructions/csrrw : legality : write_read_only : 1
+ISA/Zicsr/csr_instructions/csrrs : legality : write_read_only : 1
+ISA/Zicsr/csr_instructions/csrrs : legality : higher_privilege : 1
+ISA/Zicsr/csr_instructions/csrrs : privilegeXmode : user, U : 1
+ISA/Zicsr/csr_instructions/csrrs : privilegeXmode : machine, U : 1
+
+# --- I : loads and stores which are misaligned or have no memory, the jalr hints, fences
+ISA/I/load_store/lh : exception : address_misaligned : 1
+ISA/I/load_store/lw : exception : covered : 100%
+ISA/I/load_store/lw : alignment : offset_2 : 1
+ISA/I/load_store/sd : alignment : offset_4 : 1
+ISA/I/load_store/sw : exception : access_fault : 1
+ISA/I/control_transfer/jalr : return_address_stack : covered : 100%
+ISA/I/control_transfer/jalr : target_lsb : set : 1
+ISA/I/computational/addi : idiom : nop : 1
+ISA/I/computational/addi : overflow : covered : 100%
+ISA/I/memory_ordering/fence : ordering : covered : 100%
+ISA/I/environment : covered : 100%
+
+# --- C : hints complete, reserved encodings are illegal
+ISA/C/encoding/c.li : encoding : hint : 1
+ISA/C/encoding/c.nop : encoding : hint : 1
+ISA/C/encoding/c.lui : encoding : covered : 100%
+ISA/C/encoding/c.lui : exception : illegal_instruction : 1
+ISA/C/encoding/c.lwsp : encoding : reserved : 1
+ISA/C/encoding/c.lwsp : exception : illegal_instruction : 1
+ISA/C/encoding/c.jr : encoding : reserved : 1
+ISA/C/encoding/c.mv : exception : illegal_instruction : 0
+ISA/C/control_transfer/c.beqz : taken : covered : 100%
+ISA/C/control_transfer/c.bnez : takenXdirection : taken, backwards : 1
+ISA/C/breakpoint/c.ebreak : mode : covered : 100%
+
+# --- Privileged : to user mode and back, and every exception in both modes
+# Into user mode once, and back to it after each of the 9 traps there which are not the ecall
+ISA/Machine/trap_return/mret : transition : M_to_U : 10
+ISA/Machine/trap_return/mret : transition : M_to_M : 25
+ISA/Machine/trap_return/mret : mode : U : 1
+ISA/Machine/trap_return/mret : exception : illegal_instruction : 1
+ISA/Machine/exceptions : covered : 100%
+ISA/Machine/exceptions : U : ecall : 1
+ISA/Machine/exceptions : M : ecall : 1
+ISA/Machine/exceptions : U : illegal_instruction : 3
+ISA/I/instructions : user_mode : ecall : 1
+ISA/I/instructions : supervisor_mode : absent
+ISA/S : absent

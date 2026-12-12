@@ -4,65 +4,270 @@ from ._elf import INSTRUCTIONS
 from ._instr import Instruction
 from ._trace import TRACE, Trace
 
+# core   0: 0x0000000080000000 (0x00000297) auipc   t0, 0x0
 _pattern_ = re.compile(
     r"core\s+(\d+):\s*0x([0-9a-fA-F]+)\s*\(0x([0-9a-fA-F]+)\)"
 )
 
+# core   0: 3 0x0000000080000000 (0x00000297) x5  0x0000000080000000 mem 0x0000000080002008 0xd3dc167e
+_commit_ = re.compile(
+    r"core\s+(\d+):\s*(\d)\s+0x([0-9a-fA-F]+)\s*\(0x([0-9a-fA-F]+)\)(.*)"
+)
+
+# core   0: exception trap_supervisor_ecall, epc 0x000000008000009c
+_exception_ = re.compile(
+    r"core\s+(\d+):\s*exception\s+trap_(\w+),\s*epc\s+0x([0-9a-fA-F]+)"
+)
+
+# core   0:           tval 0x0000000080002001
+_tval_ = re.compile(
+    r"core\s+(\d+):\s*tval\s+0x([0-9a-fA-F]+)"
+)
+
+_MODES_ = {0: "U", 1: "S", 3: "M"}
+
+# Mode an environment call was made from
+_ECALL_ = {"user_ecall": "U", "supervisor_ecall": "S", "virtual_supervisor_ecall": "S", "machine_ecall": "M"}
+
+
+class _Core_:
+    """State of a core, followed from the register writes of the commit log (spike resets registers to 0)"""
+
+    def __init__(self) -> None:
+        self.regs = {}                  # 'x5' -> value
+        self.csrs = {}                  # name -> value
+        self.last = None                # Last trace element
+        self.pending = None             # Trace element which has not committed or trapped yet
+        self.fetched = None             # pc of the instruction about to be executed
+        self.mode = None                # Mode of the next instruction, when it can be told
+        self.trapped = False            # The last instruction trapped
+        self.trap_from = None           # Mode it trapped from, when it can be told
+        self.trap_trace = None          # Trace element which trapped, until its trap value is seen
+
+
+def _lookup_(pc : int, encoding : int, stats : dict[str, int]) -> Instruction | None:
+    """
+    Find the instruction of the elf at a pc
+
+    :param pc: Program counter
+    :param encoding: Encoding executed
+    :param stats: Statistics to update
+    :return: Instruction, None if the pc is outside the elf
+    """
+    instr = INSTRUCTIONS.get(pc, None)
+
+    if instr is None:
+        stats["ignored"] += 1
+        return None
+
+    # The instruction is not that of the elf
+    size = 4 if (encoding & 0b11) == 0b11 else 2
+    if size != instr.size or (encoding & ((1 << (8 * size)) - 1)) != instr.encoding_bytes:
+        instr = Instruction(pc, encoding)
+        stats["modified"] += 1
+
+    return instr
+
+
+def _fetch_(state : _Core_, core : int, instr : Instruction, stats : dict[str, int]) -> Trace:
+    """
+    Add an instruction to the trace of a core
+
+    :param state: State of the core
+    :param core: Core number
+    :param instr: Instruction
+    :param stats: Statistics to update
+    :return: Trace element
+    """
+    trace = Trace(instr)
+    stats["traced"] += 1
+
+    # Values of the source registers, before the instruction
+    for name, operand in instr.encoding.operands.items():
+        if operand.role in ("src", "both") and operand.kind in "xf":
+            trace.src[name] = state.regs.get(f"{operand.kind}{instr.operands[name]}", 0)
+
+    trace.frm = state.csrs.get("frm", 0)
+    trace.mode = state.mode
+
+    if core not in TRACE:
+        TRACE[core] = trace
+    if state.last is not None:
+        state.last.link(trace)
+    state.last = trace
+
+    return trace
+
+
+def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) -> None:
+    """
+    Apply the commit log of an instruction to the state of the core, and to its trace element
+
+    :param state: State of the core
+    :param trace: Trace element, None if the instruction is not traced
+    :param mode: Privilege mode the instruction executed in
+    :param log: Register, CSR and memory accesses
+    """
+    writes, csrs, mem = {}, {}, []
+
+    # The first instruction of a trap handler. A trap is not a commit, so what it did to mstatus is
+    # not logged : the mode trapped from is held in MPP (handler in M) or SPP (handler in S)
+    if state.trapped:
+        if state.trap_from is not None and mode in (1, 3):
+            previous = {v: k for k, v in _MODES_.items()}[state.trap_from]
+            mstatus = state.csrs.get("mstatus", 0)
+            if mode == 3:
+                mstatus = (mstatus & ~(0x3 << 11)) | (previous << 11)
+            else:
+                mstatus = (mstatus & ~(0x1 << 8)) | ((previous & 1) << 8)
+            state.csrs["mstatus"] = mstatus
+        state.trapped = False
+
+    tokens = log.split()
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        value = tokens[i + 1] if i + 1 < len(tokens) else ""
+
+        if token == "mem" and value.startswith("0x"):
+            # A store is followed by its data
+            data = tokens[i + 2] if i + 2 < len(tokens) and tokens[i + 2].startswith("0x") else None
+            if data is None:
+                mem.append((int(value, 16), None, None))
+                i += 2
+            else:
+                mem.append((int(value, 16), int(data, 16), (len(data) - 2) // 2))
+                i += 3
+        elif re.fullmatch(r"[xfv]\d+", token) and value.startswith("0x"):
+            writes[token] = int(value, 16)
+            i += 2
+        elif re.fullmatch(r"c\d+_\w+", token) and value.startswith("0x"):
+            csrs[token.split("_", 1)[1]] = int(value, 16)
+            i += 2
+        else:
+            i += 1
+
+    old = dict(state.csrs)
+    state.regs.update(writes)
+    state.csrs.update(csrs)
+    if "fcsr" in csrs:
+        state.csrs["frm"] = (csrs["fcsr"] >> 5) & 0x7
+        state.csrs["fflags"] = csrs["fcsr"] & 0x1f
+
+    # Mode of the next instruction. A trap return goes to the mode held in mstatus
+    state.mode = _MODES_.get(mode, None)
+    mnemonic = trace.instr.encoding.mnemonic if trace is not None else None
+    if mnemonic in ("mret", "sret"):
+        state.mode = None
+        if "mstatus" in old:
+            previous = (old["mstatus"] >> 11) & 0x3 if mnemonic == "mret" else (old["mstatus"] >> 8) & 0x1
+            state.mode = _MODES_.get(previous, None)
+
+    if trace is None:
+        return
+
+    trace.mode = _MODES_.get(mode, None)
+    trace.committed = True
+    trace.writes = writes
+    trace.csr = csrs
+    trace.mem = mem
+    trace.fflags = state.csrs.get("fflags", 0) & ~old.get("fflags", 0) if "fflags" in csrs or "fcsr" in csrs else 0
+
+    for name, operand in trace.instr.encoding.operands.items():
+        if operand.role in ("dst", "both") and operand.kind in "xf":
+            register = f"{operand.kind}{trace.instr.operands[name]}"
+            if register in writes:
+                trace.dst[name] = writes[register]
+
+
 def parse_spike_log(fname : str) -> dict[str, int]:
     """
-    Parse spike log (spike -l) to generate linked list of Trace
+    Parse spike log to generate linked list of Trace
     elements
 
     Only instructions executed from the elf file are traced, so the boot rom of the
     simulator is ignored. Where the trace holds a different encoding to the elf file
     (self modifying code) the encoding of the trace is used.
 
+    The log of ``spike -l`` gives the instructions executed. With ``spike -l --log-commits``
+    the privilege mode, traps, register values and memory accesses of each instruction
+    are also traced (see :any:`Trace`).
+
     :param fname: Filename of trace to parse
     :type fname: str
-    :return: Number of instructions which were traced, ignored (outside the elf file)
-             and modified (differ from the elf file)
+    :return: Number of instructions which were traced, ignored (outside the elf file),
+             modified (differ from the elf file), committed and trapped
     :rtype: dict[str, int]
     """
-    prev = {}
-    stats = {"traced": 0, "ignored": 0, "modified": 0}
+    cores = {}
+    stats = {"traced": 0, "ignored": 0, "modified": 0, "committed": 0, "trapped": 0}
 
     with open(fname) as f:
         for line in f:
+            # Instruction about to be executed
             m = _pattern_.search(line)
             if m:
-                core, pc, encoding = m.groups()
+                core, pc, encoding = int(m.group(1)), int(m.group(2), 16), int(m.group(3), 16)
+                state = cores.setdefault(core, _Core_())
 
-                core = int(core)
-                pc = int(pc, 16)
-                encoding = int(encoding, 16)
+                instr = _lookup_(pc, encoding, stats)
+                state.pending = _fetch_(state, core, instr, stats) if instr is not None else None
+                state.fetched = pc
+                continue
 
-                # Find instruction (based on pc)
-                instr = INSTRUCTIONS.get(pc, None)
+            # Instruction completed
+            m = _commit_.search(line)
+            if m:
+                core, mode, pc, encoding = int(m.group(1)), int(m.group(2)), int(m.group(3), 16), int(m.group(4), 16)
+                state = cores.setdefault(core, _Core_())
 
-                if instr is None:
-                    stats["ignored"] += 1
-                    continue
+                if state.fetched == pc:
+                    trace = state.pending
+                else:
+                    # A log of commits only : there was no line for the instruction about to be executed
+                    instr = _lookup_(pc, encoding, stats)
+                    trace = _fetch_(state, core, instr, stats) if instr is not None else None
 
-                # The instruction is not that of the elf
-                size = 4 if (encoding & 0b11) == 0b11 else 2
-                if size != instr.size or (encoding & ((1 << (8 * size)) - 1)) != instr.encoding_bytes:
-                    instr = Instruction(pc, encoding)
-                    stats["modified"] += 1
+                if trace is not None:
+                    stats["committed"] += 1
+                _commit_log_(state, trace, mode, m.group(5))
+                state.pending = None
+                state.fetched = None
+                continue
 
-                # Create Trace (instructions in execution order)
-                trace = Trace(instr)
-                stats["traced"] += 1
+            # Instruction trapped
+            m = _exception_.search(line)
+            if m:
+                core, trap, pc = int(m.group(1)), m.group(2), int(m.group(3), 16)
+                state = cores.setdefault(core, _Core_())
 
-                # Create the Linked list
-                if core not in TRACE:
-                    TRACE[core] = trace
+                trace = state.pending
+                state.trapped = True
+                state.trap_from = _ECALL_.get(trap, state.mode)
+                if trace is not None and trace.instr.pc == pc:
+                    trace.committed = False
+                    trace.trap = trap
+                    trace.mode = state.trap_from
+                    stats["trapped"] += 1
+                    state.trap_trace = trace
 
-                # Link
-                if core in prev:
-                    prev[core].link(trace)
-                prev[core] = trace
+                # The mode of the handler is that of its first instruction to commit
+                state.mode = None
+                state.pending = None
+                state.fetched = None
+                continue
+
+            # Trap value of the instruction which trapped : the address of a memory access, the
+            # encoding of an illegal instruction
+            m = _tval_.search(line)
+            if m:
+                state = cores.setdefault(int(m.group(1)), _Core_())
+                if state.trap_trace is not None:
+                    state.trap_trace.tval = int(m.group(2), 16)
+                    state.trap_trace = None
 
     return stats
+
 
 __all__ = [
     "parse_spike_log",

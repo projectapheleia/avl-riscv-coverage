@@ -200,6 +200,9 @@ class Operand:
         :type fields: list[str]
         :param mnemonic: Instruction the operand belongs to
         :type mnemonic: str
+
+        A register operand has a role : 'src' if the instruction reads it, 'dst' if it writes it and
+        'both' for the combined rd / rs1 of the compressed instructions.
         """
         self.name = name
         self.kind = kind
@@ -207,6 +210,11 @@ class Operand:
         self.signed = kind == "imm" and name in _SIGNED_
         self.reserved = (mnemonic, name) in _RESERVED_
         self._nonzero_ = False
+
+        # Is the register read (src), written (dst) or both by the instruction
+        self.role = None
+        if kind in _REG_NAMES_:
+            self.role = "both" if name.startswith("rd_rs1") else "dst" if name[:2] in ("rd", "fd", "vd") else "src"
 
         # (lsb in encoding, mask, lsb in value) of each contiguous run of bits
         self._slices_ = []
@@ -653,7 +661,7 @@ _IMPLIES_ = {
     'ZICBOM': ['ZICBO'],                        # riscv-opcodes has one file for the cbo.* instructions
     'ZICBOZ': ['ZICBO'],
     'H': ['S'],
-    'S': ['ZICSR'],
+    'S': ['U', 'ZICSR'],
 }
 
 

@@ -12,6 +12,23 @@ class Trace:
         """
         Constructor
 
+        The instruction, and its place in the order of execution, are always known. Everything else
+        is only known if the trace format reports it (spike --log-commits), and is otherwise None
+        or empty:
+
+        - mode : privilege mode the instruction was executed in ('M', 'S' or 'U')
+        - committed : True if the instruction completed, False if it trapped
+        - trap : exception the instruction raised (e.g. 'illegal_instruction', 'load_page_fault')
+        - tval : trap value of an instruction which trapped - the address of a memory access, the
+          encoding of an illegal instruction
+        - src : value of each source register operand before the instruction, indexed by operand name
+        - dst : value written to each destination register operand, indexed by operand name
+        - writes : every register written, indexed by register ('x5', 'f10')
+        - mem : memory accesses, as (address, data, size in bytes). Data and size are None for a load
+        - csr : CSRs written, indexed by name ('mstatus', 'fflags')
+        - frm : rounding mode held in the frm CSR before the instruction
+        - fflags : accrued exception flags which the instruction newly set
+
         :param instr: Executed Instruction
         :type instr: Instruction
         """
@@ -19,6 +36,18 @@ class Trace:
         self.instr = instr
         self.prev = None
         self.next = None
+
+        self.mode = None
+        self.committed = None
+        self.trap = None
+        self.tval = None
+        self.src = {}
+        self.dst = {}
+        self.writes = {}
+        self.mem = []
+        self.csr = {}
+        self.frm = None
+        self.fflags = None
 
     def __str__(self) -> str:
         """

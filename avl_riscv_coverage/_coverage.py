@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable, Iterable
+from typing import Any
 
-from ._isa import Operand
+import avl
+
+from ._isa import ISA, Encoding, Operand
 from ._trace import Trace
-
-if TYPE_CHECKING:
-    from avl import Coverpoint
 
 COVERPACKAGES = []
 """
@@ -34,9 +34,190 @@ class CoverPackage:
         raise ValueError(f"Unimplemented sample function: {self.name}")
 
 
+# ---------------------------------------------------------------------------
+# Values
+# ---------------------------------------------------------------------------
+
+SIGNED_CLASSES = ["min", "negative", "minus_one", "zero", "one", "positive", "max"]
+"""Classes of a signed value : the most negative and most positive values, -1, 0, 1 and the values between"""
+
+UNSIGNED_CLASSES = ["zero", "one", "other", "max"]
+"""Classes of an unsigned value : 0, 1, all ones and the values between"""
+
+FP_CLASSES = [
+    "negative_infinity", "negative_normal", "negative_subnormal", "negative_zero",
+    "positive_zero", "positive_subnormal", "positive_normal", "positive_infinity",
+    "signaling_nan", "quiet_nan",
+]
+"""Classes of a floating point value, in the order of the result bits of the classify instructions"""
+
+FP_FLAGS = ["NX", "UF", "OF", "DZ", "NV"]
+"""Accrued exception flags, from bit 0 of fflags : inexact, underflow, overflow, divide by zero, invalid operation"""
+
+ROUNDING_MODES = ["rne", "rtz", "rdn", "rup", "rmm"]
+"""Rounding modes, from encoding 0"""
+
+
+def sext(value : int, width : int) -> int:
+    """
+    Sign extend the low bits of a value
+
+    :param value: Value
+    :param width: Number of bits to keep
+    :return: Signed value
+    """
+    value &= (1 << width) - 1
+    return value - (1 << width) if value >> (width - 1) else value
+
+
+def zext(value : int, width : int) -> int:
+    """
+    Zero extend the low bits of a value
+
+    :param value: Value
+    :param width: Number of bits to keep
+    :return: Unsigned value
+    """
+    return value & ((1 << width) - 1)
+
+
+def value_class(value : int | None, width : int, signed : bool = True) -> str | None:
+    """
+    Class of the low bits of an integer value (:any:`SIGNED_CLASSES` / :any:`UNSIGNED_CLASSES`)
+
+    :param value: Value, None if it is not known
+    :param width: Number of bits to consider
+    :param signed: Treat as a two's complement value
+    :return: Class, None if the value is not known
+    """
+    if value is None:
+        return None
+
+    if not signed:
+        value = zext(value, width)
+        return "zero" if value == 0 else "one" if value == 1 else "max" if value == (1 << width) - 1 else "other"
+
+    value = sext(value, width)
+    if value in (-1, 0, 1):
+        return ("minus_one", "zero", "one")[value + 1]
+    if value == -(1 << (width - 1)):
+        return "min"
+    if value == (1 << (width - 1)) - 1:
+        return "max"
+    return "negative" if value < 0 else "positive"
+
+
+# Order of the extensions in the hierarchy : the base, then the standard extensions in the order of
+# the specification, then the rest by name, then the privileged architecture
+_EXTENSION_ORDER_ = ["I", "E", "M", "A", "F", "D", "Q", "C", "B", "V"]
+_PRIVILEGED_ = ("Machine", "S", "H", "Sv", "Ss", "Sm", "Sd")
+
+
+def extension_name(extension : str) -> str:
+    """
+    Name of an extension in the hierarchy of the coverage, from the extension of an encoding
+    (``Encoding.extension``)
+
+    Written as the specification writes it (Zicsr, Zba). The machine mode instructions, which belong
+    to no extension, are Machine. An instruction which needs two extensions is under the one which
+    defines it : the last, or C for a compressed instruction (c.fld is under C, not D).
+
+    :param extension: Extension of an encoding (ZICSR, C_D, SYSTEM)
+    :type extension: str
+    :return: Name (Zicsr, C, Machine)
+    :rtype: str
+    """
+    parts = extension.split("_")
+    name = "C" if parts[0] == "C" else parts[-1]
+    if name == "SYSTEM":
+        return "Machine"
+    return name if len(name) == 1 else name[0] + name[1:].lower()
+
+
+def extension_order(name : str) -> tuple:
+    """
+    Sort key of an extension (:any:`extension_name`), for the order of the hierarchy
+
+    :param name: Name of the extension
+    :type name: str
+    :return: Key
+    :rtype: tuple
+    """
+    if name in _EXTENSION_ORDER_:
+        return (0, _EXTENSION_ORDER_.index(name), name)
+    return (2 if name.startswith(_PRIVILEGED_) else 1, 0, name)
+
+
+def address(trace : Trace) -> int | None:
+    """
+    Address of the memory access of a load or store
+
+    That of the access made or, for one which raised a memory exception, of the access attempted
+    (the trap value).
+
+    :param trace: Trace element
+    :type trace: Trace
+    :return: Address, None if it is not known
+    :rtype: int | None
+    """
+    if trace.mem:
+        return trace.mem[0][0]
+    if trace.trap is not None and trace.trap.startswith(("load_", "store_")):
+        return trace.tval
+    return None
+
+
+def relation(a : int | None, b : int | None) -> str | None:
+    """
+    Order of two values
+
+    :param a: First value, None if it is not known
+    :param b: Second value, None if it is not known
+    :return: less, equal or greater. None if either value is not known
+    """
+    if a is None or b is None:
+        return None
+    return "less" if a < b else "equal" if a == b else "greater"
+
+
+def fp_class(value : int | None, width : int, flen : int | None = None) -> str | None:
+    """
+    Class of a floating point value (:any:`FP_CLASSES`)
+
+    :param value: Bits of the floating point register, None if it is not known
+    :param width: Precision of the value : 32 or 64
+    :param flen: Width of the register. If it is wider than the value, the value must be NaN boxed (all
+                 upper bits set), otherwise it is not_nan_boxed.
+    :return: Class, None if the value is not known
+    """
+    if value is None:
+        return None
+
+    if flen is not None and flen > width and (value >> width) != (1 << (flen - width)) - 1:
+        return "not_nan_boxed"
+
+    exponent_bits, fraction_bits = (8, 23) if width == 32 else (11, 52)
+    value &= (1 << width) - 1
+    sign = value >> (width - 1)
+    exponent = (value >> fraction_bits) & ((1 << exponent_bits) - 1)
+    fraction = value & ((1 << fraction_bits) - 1)
+
+    if exponent == (1 << exponent_bits) - 1:
+        if fraction == 0:
+            return "negative_infinity" if sign else "positive_infinity"
+        return "quiet_nan" if fraction >> (fraction_bits - 1) else "signaling_nan"
+
+    kind = "zero" if (exponent, fraction) == (0, 0) else "subnormal" if exponent == 0 else "normal"
+    return f"{'negative' if sign else 'positive'}_{kind}"
+
+
+# ---------------------------------------------------------------------------
+# Bins
+# ---------------------------------------------------------------------------
+
 _CSR_PRIVILEGE_ = ["user", "supervisor", "hypervisor", "machine"]
 
-def add_operand_bins(cp : Coverpoint, operand : Operand, max_bins : int = 64) -> None:
+def add_operand_bins(cp : avl.Coverpoint, operand : Operand, max_bins : int = 64) -> None:
     """
     Add the bins for the legal values of an operand to a coverpoint.
 
@@ -78,8 +259,236 @@ def add_operand_bins(cp : Coverpoint, operand : Operand, max_bins : int = 64) ->
         cp.add_bin("max", hi)
 
 
+# ---------------------------------------------------------------------------
+# Instruction coverage
+# ---------------------------------------------------------------------------
+
+class InstructionCoverPackage(CoverPackage):
+
+    def __init__(self, name : str, mnemonics : Iterable[str]) -> None:
+        """
+        Coverage of a section of the specification : a covergroup for each instruction, named
+        ISA/<extension>/<name>/<mnemonic> - beneath the extension the instruction belongs to
+
+        Only the instructions which are part of the ISA have a covergroup. A subclass adds the
+        coverpoints of an instruction in :any:`build`, with the methods below. Each takes a function of
+        the trace element being sampled, which returns None when the value is not known (the trace has
+        no commit log, or the instruction trapped) - then no bin is hit.
+
+        :param name: Name of the section
+        :type name: str
+        :param mnemonics: Instructions of the group
+        :type mnemonics: Iterable[str]
+        """
+        super().__init__(name)
+
+        self.trace = None
+        self.cgs = {}
+
+        for mnemonic in mnemonics:
+            if mnemonic in ISA:
+                self.cgs[mnemonic] = avl.Covergroup(self.path(mnemonic), None)
+                self.build(mnemonic, ISA[mnemonic], self.cgs[mnemonic])
+
+    def path(self, mnemonic : str) -> str:
+        """
+        Name of the covergroup of an instruction : its place in the hierarchy of the coverage,
+        levels separated by / (a mnemonic can contain a dot)
+
+        :param mnemonic: Instruction
+        :return: ISA/<extension>/<name>/<mnemonic>
+        """
+        return f"ISA/{extension_name(ISA[mnemonic].extension)}/{self.name}/{mnemonic}"
+
+    def build(self, mnemonic : str, enc : Encoding, cg : avl.Covergroup) -> None:
+        """
+        Add the coverpoints of an instruction
+
+        :param mnemonic: Instruction
+        :param enc: Encoding of the instruction
+        :param cg: Covergroup of the instruction
+        """
+        raise ValueError(f"Unimplemented build function: {self.name}")
+
+    def sample(self, trace : Trace) -> None:
+        cg = self.cgs.get(trace.instr.encoding.mnemonic, None)
+        if cg is not None:
+            self.trace = trace
+            cg.sample()
+
+    def point(self, cg : avl.Covergroup, name : str, bins : list[str], fn : Callable[[Trace], Any]) -> avl.Coverpoint:
+        """
+        Add a coverpoint with a bin for each of a list of names
+
+        :param cg: Covergroup
+        :param name: Coverpoint name
+        :param bins: Bin names
+        :param fn: Function of the trace element returning the name of the bin hit, or None
+        :return: Coverpoint
+        """
+        index = {b: i for i, b in enumerate(bins)}
+        cp = cg.add_coverpoint(name, lambda: index.get(fn(self.trace), None))
+        for b, i in index.items():
+            cp.add_bin(b, i)
+        return cp
+
+    def flags(self, cg : avl.Covergroup, name : str, bins : list[str], fn : Callable[[Trace], Any], none : str | None = "none") -> avl.Coverpoint:
+        """
+        Add a coverpoint with a bin for each bit of a value. More than one bin can be hit by a sample.
+
+        :param cg: Covergroup
+        :param name: Coverpoint name
+        :param bins: Bin name of each bit, from bit 0. A bit without a bin is named None
+        :param fn: Function of the trace element returning the value, or None
+        :param none: Name of the bin hit when no bit is set, None for no such bin
+        :return: Coverpoint
+        """
+        mask = sum(1 << i for i, b in enumerate(bins) if b is not None)
+        cp = cg.add_coverpoint(name, lambda: fn(self.trace))
+        if none is not None:
+            cp.add_bin(none, lambda x: (x & mask) == 0)
+        for i, b in enumerate(bins):
+            if b is not None:
+                cp.add_bin(b, lambda x, i=i: (x >> i) & 1 == 1)
+        return cp
+
+    def value(self, cg : avl.Covergroup, name : str, width : int, fn : Callable[[Trace], Any], signed : bool = True) -> avl.Coverpoint:
+        """
+        Add a coverpoint for the class of an integer value (:any:`value_class`)
+
+        :param cg: Covergroup
+        :param name: Coverpoint name
+        :param width: Width of the value in bits
+        :param fn: Function of the trace element returning the value, or None
+        :param signed: Treat as a two's complement value
+        :return: Coverpoint
+        """
+        return self.point(cg, name, SIGNED_CLASSES if signed else UNSIGNED_CLASSES, lambda t: value_class(fn(t), width, signed))
+
+    def alignment(self, cg : avl.Covergroup, size : int, name : str = "alignment") -> avl.Coverpoint:
+        """
+        Add a coverpoint for the alignment of the address of a load or store (:any:`address`) :
+        aligned, or its offset from a multiple of the size of the access
+
+        :param cg: Covergroup
+        :param size: Size of the access in bytes
+        :param name: Coverpoint name
+        :return: Coverpoint
+        """
+        def fn(t : Trace) -> str | None:
+            a = address(t)
+            return None if a is None else "aligned" if a % size == 0 else f"offset_{a % size}"
+
+        return self.point(cg, name, ["aligned"] + [f"offset_{i}" for i in range(1, size)], fn)
+
+    def registers(self, cg : avl.Covergroup, enc : Encoding, names : list[str], name : str = "registers") -> avl.Coverpoint | None:
+        """
+        Add a coverpoint for which of the register operands of an instruction are the same register.
+
+        Two operands are same or different. Three (a, b, c) are all_different, all_same or have one
+        pair the same (a_b, a_c, b_c).
+
+        :param cg: Covergroup
+        :param enc: Encoding
+        :param names: Two or three operands. Those the instruction does not have are ignored
+        :param name: Coverpoint name
+        :return: Coverpoint, None if the instruction has fewer than two of the operands
+        """
+        names = [n for n in names if n in enc.operands]
+
+        if len(names) == 2:
+            a, b = names
+            return self.point(cg, name, ["different", "same"], lambda t: "same" if t.instr.operands[a] == t.instr.operands[b] else "different")
+
+        if len(names) == 3:
+            a, b, c = names
+
+            def fn(t : Trace) -> str:
+                x, y, z = (t.instr.operands[n] for n in names)
+                if x == y == z:
+                    return "all_same"
+                return f"{a}_{b}" if x == y else f"{a}_{c}" if x == z else f"{b}_{c}" if y == z else "all_different"
+
+            return self.point(cg, name, ["all_different", f"{a}_{b}", f"{a}_{c}", f"{b}_{c}", "all_same"], fn)
+
+        return None
+
+    def exception(self, cg : avl.Covergroup, causes : list[str], name : str = "exception") -> avl.Coverpoint:
+        """
+        Add a coverpoint for the outcome of an instruction : none if it completed, otherwise the
+        exception it raised
+
+        :param cg: Covergroup
+        :param causes: Exceptions the instruction can raise. The load\\_ / store\\_ prefix of the memory
+                       exceptions is not given (address_misaligned, access_fault, page_fault)
+        :param name: Coverpoint name
+        :return: Coverpoint
+        """
+        def fn(t : Trace) -> str | None:
+            if t.committed:
+                return "none"
+            return None if t.trap is None else t.trap.removeprefix("load_").removeprefix("store_")
+
+        return self.point(cg, name, ["none"] + causes, fn)
+
+
+def modes() -> list[str]:
+    """
+    Privilege modes of the processor : M, S if the S extension is present and U if S or U is.
+
+    As an elf file does not record them, S and U are given with --extensions.
+
+    :return: Modes, most privileged first
+    :rtype: list[str]
+    """
+    from ._elf import EXTENSIONS
+
+    return ["M"] + (["S"] if "S" in EXTENSIONS else []) + (["U"] if "U" in EXTENSIONS or "S" in EXTENSIONS else [])
+
+
+def xlen() -> int:
+    """
+    Width of the integer registers
+
+    :return: 32 or 64
+    :rtype: int
+    """
+    from ._elf import EXTENSIONS
+
+    return 64 if EXTENSIONS.get("base", None) == "RV64" else 32
+
+
+def flen() -> int | None:
+    """
+    Width of the floating point registers
+
+    :return: 64 with D, 32 with F only, None without floating point
+    :rtype: int
+    """
+    from ._elf import EXTENSIONS
+
+    return 64 if "D" in EXTENSIONS else 32 if "F" in EXTENSIONS else None
+
+
 __all__ = [
     "COVERPACKAGES",
     "CoverPackage",
+    "InstructionCoverPackage",
+    "SIGNED_CLASSES",
+    "UNSIGNED_CLASSES",
+    "FP_CLASSES",
+    "FP_FLAGS",
+    "ROUNDING_MODES",
     "add_operand_bins",
+    "sext",
+    "zext",
+    "value_class",
+    "relation",
+    "address",
+    "extension_name",
+    "extension_order",
+    "fp_class",
+    "modes",
+    "xlen",
+    "flen",
 ]

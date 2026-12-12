@@ -1,0 +1,19 @@
+# The base is read from the elf : the coverage is that of RV32IMC
+
+# No RV64 instructions, no floating point, no supervisor mode
+ISA/I/operands/addw : absent
+ISA/I/computational/addiw : absent
+ISA/C/computational/c.addiw : absent
+ISA/F : absent
+ISA/D : absent
+ISA/A : absent
+ISA/S : absent
+
+# c.jal is an RV32 instruction (the same encoding is c.addiw in RV64)
+ISA/C/control_transfer/c.jal : direction : forwards : >=0
+ISA/C/operands/c.jal : covered : >=0%
+
+# The test executes every shift amount of the immediate shifts
+ISA/I/operands/slli : shamtw : covered : 100%
+ISA/I/operands/srli : shamtw : covered : 100%
+ISA/I/operands/srai : shamtw : covered : 100%

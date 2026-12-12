@@ -5,8 +5,9 @@
 # mode is added with --extensions S. Without it sret and sfence.vma are not instructions of
 # the ISA : they are reported as not decoded, and have no bins.
 #
-# The csr coverpoint of operands.csrrw / csrrs / csrrc shows which privilege levels of CSR
-# were accessed.
+# The modes come from the commit log : the machine_mode and supervisor_mode coverpoints of
+# ISA/<extension>/instructions show what was executed in each mode, ISA/Machine/trap_return where mret and sret returned to, and ISA/Zicsr which
+# privilege levels of CSR were accessed from which mode.
 
 EXTENSIONS := S
 

@@ -16,7 +16,7 @@ the compiled test code and trace files. Coverage can be generated from higher le
 
 - Additional coverage packages can be added from the commandline.
 
-- Output is generated in AVL coverage.json and optionally rendered into html.
+- Output is generated in AVL coverage.json and optionally rendered into a hierarchical html report, with the coverage of every level.
 
 ```sh
 usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
@@ -31,9 +31,9 @@ options:
   --no-default-packages
                         Do not load the coverage packages provided with the tool
   --elf ELF             Elf file for testcase
-  --trace TRACE         Trace file (spike -l)
+  --trace TRACE         Trace file (spike -l, with --log-commits for the coverage of values, modes and exceptions)
   --output OUTPUT       Output directory for report
-  --html                Generate HTML report
+  --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
 ```
 
@@ -117,10 +117,11 @@ make clean
 
 ## 🧪 Tests
 
-In order to run the tests you must have installed the development build.
+The examples are the tests. Each checks the coverage of its program against its `expected.txt`, and `make sim` fails if it differs.
 
 ```sh
-pytest
+cd examples
+make -j 8 sim
 ```
 
 ## 🧹 Code Style & Linting

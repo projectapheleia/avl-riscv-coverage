@@ -1,0 +1,10 @@
+# Order of the report : the instructions and their operands, then the chapters in the order of the specification
+_instructions.py
+_operands.py
+_rv_i.py
+_m.py
+_a.py
+_f_d.py
+_c.py
+_zicsr.py
+_privileged.py

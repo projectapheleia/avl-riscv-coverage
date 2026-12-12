@@ -1,7 +1,7 @@
 Examples
 ========
 
-The examples directory holds a suite of small bare metal programs. Each is compiled, run on spike with instruction logging and \
+The examples directory holds a suite of small bare metal programs. Each is compiled, run on spike with instruction and commit logging (spike -l --log-commits) and \
 has coverage generated from the elf and the log.
 
 In order to run the examples you will need to have installed:
@@ -44,14 +44,30 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Extensions beyond GC (Zba, Zbb, Zbs, Zicond). They are taken from the architecture the elf was compiled for.
    * - privileged
      - Supervisor mode instructions, which an elf does not record, added with --extensions.
+   * - isa
+     - The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode.
    * - multicore
      - Two harts in one trace.
    * - custom_package
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression
-     - Several tests, merged and ranked with avl-coverage-analysis.
+     - Several tests: one hierarchical report of them merged (avl-riscv-coverage-report), and ranked with avl-coverage-analysis.
    * - api
      - Using the library from python, without collecting coverage.
+
+Self Checking
+-------------
+
+The examples are also the tests of the tool. A program returns 0 to pass, and its coverage is checked against the expected.txt of the \
+example (common/check.py): ``make sim`` fails if a bin was not hit the number of times expected, or a level of the hierarchy is not covered \
+as expected.
+
+.. code-block:: text
+
+    # <covergroup> : <coverpoint> : <bin> : <hits>
+    ISA/M/division/div : case : divide_by_zero : 1
+    ISA/I/load_store/lw : exception : covered : 100%
+    ISA/I/instructions : supervisor_mode : absent
 
 Common Flow
 -----------

@@ -18,6 +18,8 @@ Apheleia Verification Library Documentation
    overview/isa
    overview/elf
    overview/trace
+   overview/report
+   coverage/isa_plan
    packages/packages
    examples/examples
    modules/all_modules
@@ -36,9 +38,9 @@ Apheleia Verification Library Documentation
       --no-default-packages
                             Do not load the coverage packages provided with the tool
       --elf ELF             Elf file for testcase
-      --trace TRACE         Trace file (spike -l)
+      --trace TRACE         Trace file (spike -l, with --log-commits for the coverage of values, modes and exceptions)
       --output OUTPUT       Output directory for report
-      --html                Generate HTML report
+      --html                Generate the hierarchical HTML report (<output>/html/index.html)
       --verbose             Verbose messages
 
 

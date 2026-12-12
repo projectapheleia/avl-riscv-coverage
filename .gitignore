@@ -32,3 +32,4 @@ examples/**/*.elf
 examples/**/*.log
 examples/regression/coverage/
 examples/regression/html/
+examples/regression/rank/

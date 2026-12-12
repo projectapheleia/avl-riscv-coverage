@@ -1,0 +1,39 @@
+# Machine mode -> supervisor mode -> machine mode. The modes come from the commit log
+
+# mret from M to S, sret from S to S
+ISA/Machine/trap_return/mret : mode : M : 1
+ISA/Machine/trap_return/mret : transition : M_to_S : 1
+ISA/Machine/trap_return/mret : transition : M_to_M : 0
+ISA/Machine/trap_return/mret : exception : none : 1
+ISA/S/trap_return/sret : mode : S : 1
+ISA/S/trap_return/sret : transition : S_to_S : 1
+ISA/S/trap_return/sret : exception : illegal_instruction : 0
+
+# sfence.vma of everything, in S
+ISA/S/memory_management_fence/sfence.vma : mode : S : 1
+ISA/S/memory_management_fence/sfence.vma : scope : all : 1
+
+# The ecall from S is the only trap
+ISA/I/environment/ecall : mode : S : 1
+ISA/I/environment/ecall : mode : M : 0
+ISA/Machine/exceptions : S : ecall : 1
+ISA/Machine/exceptions : M : covered : 0%
+
+# What was executed in supervisor mode
+ISA/S/instructions : supervisor_mode : sret : 1
+ISA/S/instructions : supervisor_mode : sfence.vma : 1
+ISA/I/instructions : supervisor_mode : ecall : 1
+ISA/Zicsr/instructions : supervisor_mode : csrrs : 2
+ISA/Zicsr/instructions : supervisor_mode : csrrw : 1
+ISA/Machine/instructions : machine_mode : mret : 1
+
+# mret cannot complete below M, so has no bin there, and no supervisor instruction can complete in U.
+# S implies U, in which nothing was executed
+ISA/Machine/instructions : supervisor_mode : mret : absent
+ISA/I/instructions : user_mode : covered : 0%
+ISA/S/instructions : user_mode : absent
+
+# A supervisor CSR accessed from S, machine CSRs from M
+ISA/Zicsr/csr_instructions/csrrw : privilegeXmode : supervisor, S : 1
+ISA/Zicsr/csr_instructions/csrrw : privilegeXmode : machine, M : >=1
+ISA/Zicsr/csr_instructions/csrrw : legality : higher_privilege : 0

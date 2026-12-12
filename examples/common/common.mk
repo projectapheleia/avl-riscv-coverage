@@ -1,6 +1,7 @@
 # Common rules for the examples : compile, run on spike, collect coverage
 #
-#   make sim      Build the elf, run it on spike and generate the coverage report
+#   make sim      Build the elf, run it on spike, generate the coverage report and check the
+#                 coverage against expected.txt
 #   make clean    Remove everything generated
 #
 # Requires a RISCV GNU toolchain and spike. Override the tools from the command line or the
@@ -13,6 +14,7 @@ RISCV_PREFIXES := riscv64-unknown-elf- riscv64-elf- riscv-none-elf- riscv32-unkn
 RISCV_PREFIX   ?= $(firstword $(foreach p,$(RISCV_PREFIXES),$(if $(shell command -v $(p)gcc 2>/dev/null),$(p))) $(firstword $(RISCV_PREFIXES)))
 CC             := $(RISCV_PREFIX)gcc
 SPIKE          ?= spike
+SPIKE_FLAGS    ?=
 COVERAGE       ?= avl-riscv-coverage
 
 # Test
@@ -34,6 +36,9 @@ COVERAGE_FLAGS ?= --html --verbose
 # What 'make sim' builds
 SIM_TARGET ?= $(OUTPUT)/coverage.json
 
+# What the coverage must be : the examples check themselves, and are the tests of the tool
+EXPECTED ?= $(wildcard expected.txt)
+
 COMMON := $(dir $(lastword $(MAKEFILE_LIST)))
 
 # -mriscv-attribute / -march-attr : record the architecture in the elf (.riscv.attributes),
@@ -45,7 +50,12 @@ CFLAGS += -static -nostdlib -nostartfiles -ffreestanding -I$(COMMON) -T$(COMMON)
 .PHONY: sim clean
 .DEFAULT_GOAL := sim
 
-sim: $(SIM_TARGET)
+sim: $(SIM_TARGET) check
+
+# Fails if the coverage is not what the example expects (common/check.py)
+.PHONY: check
+check: $(SIM_TARGET)
+	$(if $(EXPECTED),python3 $(COMMON)check.py $(EXPECTED) $(OUTPUT)/coverage.json,@true)
 
 # Say what is missing, not just that a command was not found
 .PHONY: check-toolchain check-spike check-coverage
@@ -71,8 +81,10 @@ $(TEST).elf: $(SRCS) $(COMMON)crt0.S $(COMMON)link.ld | check-toolchain
 	$(CC) $(CFLAGS) -o $@ $(COMMON)crt0.S $(SRCS)
 
 # -l logs every instruction executed : core, pc and encoding
+# --log-commits adds what each did : privilege mode, register, CSR and memory writes. The coverage
+# of values, modes and exceptions needs it
 $(TEST).log: $(TEST).elf | check-spike
-	$(SPIKE) -l --log=$@ --isa=$(ISA) -p$(HARTS) $<
+	$(SPIKE) -l --log-commits --log=$@ --isa=$(ISA) -p$(HARTS) $(SPIKE_FLAGS) $<
 
 $(OUTPUT)/coverage.json: $(TEST).elf $(TEST).log $(wildcard $(addsuffix /*.py,$(PACKAGES))) | check-coverage
 	$(COVERAGE) --elf $(TEST).elf --trace $(TEST).log --output $(OUTPUT) \
