@@ -1,15 +1,15 @@
 [project]
 name = "avl-riscv-coverage"
-version = "0.0.1"
+version = "1.0.0"
 description = "Apheleia Verification Library RISCV Coverage Framework. Collect architectural coverage from elf and trace files with no HDL intermediate"
 authors = [{name = "avl", email = "avl@projectapheleia.net"}]
 maintainers = [{name = "avl", email = "avl@projectapheleia.net"}]
-keyword = ["hdl", "verification", "RISCV"]
+keywords = ["hdl", "verification", "RISCV"]
 license = {file = "LICENSE"}
 readme = "README.md"
 requires-python = ">=3.10"
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python"
 ]
 dependencies = [

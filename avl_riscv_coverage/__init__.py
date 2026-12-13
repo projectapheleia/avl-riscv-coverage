@@ -67,7 +67,7 @@ from ._types import (
 )
 
 # Add version
-__version__ : str = "0.0.1"
+__version__ : str = "1.0.0"
 
 __all__ = [
     "COVERPACKAGES",

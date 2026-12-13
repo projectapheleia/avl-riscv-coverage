@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [v1.0.0] - 2026-12-13
 
 ### Added
 - Discontinuity coverage plan, and the coverage packages which implement it (`coverage_packages/discontinuities`): the transfers of control, in the order they were executed. `Discontinuities/transfers` and `Discontinuities/transfer/<kind>` are each kind of transfer (taken branch, jump, call, indirect jump, indirect call, return, co-routine swap, exception, interrupt, trap return): its direction and distance, whether it left the page, the type of the instruction it reached and of the one which was not executed. `Discontinuities/sequence` is one transfer after another: a transfer by the first instruction another reached, the instructions from one to the next, and the outcomes of the last three branches and of two side by side. `Discontinuities/trap` is the trap as a transfer: the modes it was taken between, a trap straight after another, what an interrupt was taken after, how an address which could not be fetched was reached, and where a trap return went.
