@@ -186,7 +186,7 @@ Limits
   instruction executed before it (:any:`discontinuity`).
 - **Instructions which trap.** An access which raised an exception was not made, and is not
   counted.
-- **Translation.** The addresses are those of the log, which are virtual. Two virtual addresses
+- **Translation.** The addresses compared are those of the log, which are virtual. Two virtual addresses
   mapped to the same physical memory are not seen to overlap.
 - **Other accesses.** The hypervisor loads and stores, the cache block operations and the vector
   loads and stores are not counted.

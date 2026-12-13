@@ -24,6 +24,9 @@ The ISA coverage is described in :doc:`../coverage/isa_plan`. Its packages are i
 The CSR coverage - how each CSR was accessed, the values of its fields, and the traps taken to each level - is described in
 :doc:`../coverage/csr_plan`. Its packages are in ``coverage_packages/csr``, one file for each privilege level.
 
+The memory coverage - every fetch, load and store as physical memory protection decided it and as its address was translated -
+is described in :doc:`../coverage/memory_plan`. Its packages are in ``coverage_packages/memory``.
+
 The hazard coverage - an instruction which uses a register, memory or a CSR the instruction before it used - is described in
 :doc:`../coverage/hazards_plan`. Its packages are in ``coverage_packages/hazards``.
 
@@ -51,6 +54,36 @@ instructions. Coverage of a sequence is usually of types of instruction, not of 
      - The size of the memory access of a load, store or atomic instruction
    * - :any:`discontinuity`
      - What an instruction is the first instruction after: a taken branch, a jump, a trap or a trap return
+
+Coverage of Memory Accesses
+---------------------------
+
+A trace element holds every access to memory it made (``accesses``), each an :any:`Access`: what the access was for, the privilege
+it was made with, how its address was translated (:any:`Walk` - the page table entries read, the leaf, the reason for a page
+fault) and how physical memory protection decided it (:any:`Pmp` - the entry which matched, its region and permissions). They are
+worked out from the CSRs and the contents of memory, as :doc:`../coverage/memory_plan` describes.
+
+.. code-block:: python
+
+    from avl_riscv_coverage import COVERPACKAGES, AccessCoverPackage
+
+    class Superpages(AccessCoverPackage):
+        """Stores to a superpage which were not allowed"""
+
+        def __init__(self):
+            super().__init__("Superpages")
+            self.group("Custom/superpage_store", {"result": ["stored", "page_fault", "access_fault"]})
+
+        def sample(self, trace):
+            for access in trace.accesses:
+                # known : the model and the trace agree on what the access did
+                if access.known and access.kind == "store" and access.walk is not None and access.walk.leaf and access.walk.level > 0:
+                    self.hit("Custom/superpage_store", result=access.fault or "stored")
+
+    COVERPACKAGES.append(Superpages())
+
+:any:`AccessCoverPackage` adds a covergroup from the bins of each coverpoint (``group``), and samples it by naming the bin
+each coverpoint hits (``hit``).
 
 Coverage of CSRs
 ----------------

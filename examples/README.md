@@ -62,10 +62,13 @@ ISA/I/instructions : supervisor_mode : absent
 | [privileged](privileged) | Supervisor mode instructions, which an elf does not record, added with `--extensions` |
 | [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [csr](csr) | The CSR coverage: a directed test which sweeps every CSR from each mode, and takes each exception and interrupt to machine and supervisor mode |
+| [memory](memory) | The memory coverage: a directed test which makes every PMP entry match, permit and refuse, and raises each reason for a page fault through Sv39, Sv48 and Sv57 |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [multicore](multicore) | Two harts in one trace |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
 | [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
+| [closure](closure) | Coverage closure: a test generated from the coverage of another (`avl-riscv-coverage-generate`), with a snippet for each bin it missed. The two merged cover every instruction in every mode, and every operand |
+| [closure_custom](closure_custom) | Coverage closure of your own coverage, with `--generators`: a generator for each covergroup of custom_package, and `--scope` to keep the test to them |
 | [api](api) | Using the library from python, without collecting coverage |
 
 `common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the startup code

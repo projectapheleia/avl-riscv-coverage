@@ -30,6 +30,10 @@ class Trace:
         - src : value of each source register operand before the instruction, indexed by operand name
         - dst : value written to each destination register operand, indexed by operand name
         - writes : every register written, indexed by register ('x5', 'f10')
+        - accesses : how each access to memory was translated and protected (:any:`Access`) : the fetch of the
+          instruction, then its loads and stores, including one which raised a page or access fault.
+          The fetch of an instruction which raised one has no instruction, so comes first in the
+          accesses of the next instruction traced - the first of its handler
         - mem : memory accesses, as (address, data, size in bytes). Data and size are None for a load
         - csr : CSRs written, indexed by name ('mstatus', 'fflags')
         - frm : rounding mode held in the frm CSR before the instruction
@@ -57,6 +61,7 @@ class Trace:
         self.dst = {}
         self.writes = {}
         self.mem = []
+        self.accesses = []
         self.csr = {}
         self.frm = None
         self.fflags = None

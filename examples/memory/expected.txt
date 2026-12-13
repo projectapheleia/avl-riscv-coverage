@@ -1,0 +1,96 @@
+# The directed test of the memory coverage plan. Every check is of something the test does on purpose
+
+# --- Physical memory protection is closed : every rule, edge and size, and every entry in each of its ways
+Memory/PMP : covered : 100%
+
+# No entry matches a load of user mode once, and the half of a load outside an NA4 region once for each entry
+Memory/PMP/access : rule : su_no_match : 1
+Memory/PMP/access : rule : partial : 16
+
+# Every entry is locked at the end : machine mode is allowed a load and refused a store, by each
+Memory/PMP/access : rule : m_locked_permitted : 16
+Memory/PMP/access : rule : m_locked_denied : 16
+
+# The edges of a region, and the NAPOT regions of 8 and of 64 bytes, are each reached once
+Memory/PMP/access : position : last : 1
+Memory/PMP/access : position : above : 1
+Memory/PMP/access : napot_size : minimum : 1
+Memory/PMP/access : napot_size : below_page : 1
+
+# The page table entries read by the translations
+Memory/PMP/access : access : page_table : >=1
+
+# An entry : execution allowed and refused once each, a locked load from user mode, the half match
+Memory/PMP/pmp7 : permission : execute_allowed : 1
+Memory/PMP/pmp7 : permission : execute_denied : 1
+Memory/PMP/pmp7 : applies : below_machine_locked : 1
+Memory/PMP/pmp7 : applies : machine_locked : 2
+Memory/PMP/pmp7 : match : partial : 1
+Memory/PMP/pmp7 : matching : tor : 1
+Memory/PMP/pmp7 : priority : over_another : >=1
+
+# The last entry has none of lower priority
+Memory/PMP/pmp15 : priority : over_another : absent
+Memory/PMP/pmp15 : priority : only : >=1
+Memory/PMP/pmp16 : absent
+
+# --- Whether an access is translated, and MPRV
+Memory/Translation/access : covered : 100%
+Memory/Translation/access : translation : sv39 : 46
+Memory/Translation/access : translation : sv48 : 8
+Memory/Translation/access : translation : sv57 : 10
+
+# --- Sv39 is closed
+Memory/Translation/sv39 : covered : 100%
+
+# Each reason for a page fault. Not valid : at each of the three levels, and the second page of an instruction
+Memory/Translation/sv39 : fault : non_canonical : 1
+Memory/Translation/sv39 : fault : invalid : 4
+Memory/Translation/sv39 : fault : reserved : 2
+Memory/Translation/sv39 : fault : no_leaf : 1
+Memory/Translation/sv39 : fault : permission : 3
+Memory/Translation/sv39 : fault : user_page : 2
+Memory/Translation/sv39 : fault : supervisor_page : 2
+Memory/Translation/sv39 : fault : misaligned_superpage : 1
+Memory/Translation/sv39 : fault : accessed : 2
+Memory/Translation/sv39 : fault : dirty : 1
+Memory/Translation/sv39 : fault_level : level_1 : 2
+Memory/Translation/sv39 : fault_level : level_2 : 2
+
+# An access fault of the page, and one of the page table
+Memory/Translation/sv39 : result : access_fault : 2
+
+# SUM and MXR
+Memory/Translation/sv39 : privilege : user_page_from_s : 1
+Memory/Translation/sv39 : privilege : user_page_from_s_sum : 2
+Memory/Translation/sv39 : privilege : user_page_fetch_from_s : 1
+Memory/Translation/sv39 : mxr : execute_only : 1
+Memory/Translation/sv39 : mxr : execute_only_mxr : 1
+Memory/Translation/sv39 : mxr : readable_mxr : 1
+
+# The accessed and dirty bits, set by the processor : the model sets them too, or the accesses after would not agree
+Memory/Translation/sv39 : accessed : clear_updated : 1
+Memory/Translation/sv39 : dirty : store_clear_updated : 1
+
+# Superpages, the upper half of the addresses, and an instruction across two pages
+Memory/Translation/sv39 : page_size : 2M : 1
+Memory/Translation/sv39 : page_size : 1G : 3
+Memory/Translation/sv39 : address : high : 1
+Memory/Translation/sv39 : fetch : two_pages : 1
+Memory/Translation/sv39 : fetch : second_page_fault : 1
+
+# --- Sv48 and Sv57 : a page of each size, the level which is theirs, both halves of the addresses
+Memory/Translation/sv48 : page_size : covered : 100%
+Memory/Translation/sv48 : page_size : 512G : 2
+Memory/Translation/sv48 : page_size : 256T : absent
+Memory/Translation/sv48 : fault_level : level_3 : 1
+Memory/Translation/sv48 : fault : non_canonical : 1
+Memory/Translation/sv48 : address : high : 1
+Memory/Translation/sv57 : page_size : covered : 100%
+Memory/Translation/sv57 : page_size : 256T : 2
+Memory/Translation/sv57 : fault_level : level_4 : 1
+Memory/Translation/sv57 : fault : non_canonical : 1
+Memory/Translation/sv57 : address : high : 1
+
+# RV64 has no Sv32
+Memory/Translation/sv32 : absent

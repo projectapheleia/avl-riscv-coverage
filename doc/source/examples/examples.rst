@@ -49,6 +49,10 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - csr
      - The CSR coverage: a directed test which sweeps every CSR - read, write, set and clear - from each mode which can \
        access it, then takes each exception and three interrupts to machine mode, and those delegated to supervisor mode.
+   * - memory
+     - The memory coverage: a directed test which makes every PMP entry match in each of its ways, permit and refuse, and \
+       reaches the same page through Sv39, Sv48 and Sv57 at each size, with each permission, raising each reason for a \
+       page fault. The loads and stores are made from machine mode as another mode, with mstatus.MPRV.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
@@ -59,6 +63,12 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression
      - Several tests: one hierarchical report of them merged (avl-riscv-coverage-report), and ranked with avl-coverage-analysis.
+   * - closure
+     - Coverage closure: a test generated from the coverage of another (avl-riscv-coverage-generate), with a snippet for each bin \
+       it missed. The two merged cover every instruction in every mode, and every operand.
+   * - closure_custom
+     - Coverage closure of your own coverage, with --generators: a generator for each covergroup of custom_package, and --scope to \
+       keep the test to them.
    * - api
      - Using the library from python, without collecting coverage.
 
@@ -101,6 +111,20 @@ The second finds an instruction which reads the register written by the instruct
 hazard coverage provided with the tool (:doc:`../coverage/hazards_plan`), at its simplest:
 
 .. literalinclude:: ../../../examples/custom_package/packages/_dependency.py
+    :language: python
+
+Coverage Closure
+----------------
+
+The closure example runs a compiled C program, generates a test from its coverage and runs that (:doc:`../overview/closure`). \
+Its expected.txt checks the two merged: every instruction executed in every mode, every operand of every instruction with every value.
+
+.. literalinclude:: ../../../examples/closure/Makefile
+    :language: make
+
+The closure_custom example does the same for the coverage of the custom_package example, with a generator for each of its covergroups:
+
+.. literalinclude:: ../../../examples/closure_custom/generators/_branch.py
     :language: python
 
 Library

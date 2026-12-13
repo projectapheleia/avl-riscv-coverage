@@ -2,7 +2,9 @@ import re
 
 from ._elf import INSTRUCTIONS, MEMORY
 from ._instr import Instruction
+from ._memory import PAGE, Access, access
 from ._trace import TRACE, Trace
+from ._types import access_size
 
 # core   0: 0x0000000080000000 (0x00000297) auipc   t0, 0x0
 _pattern_ = re.compile(
@@ -57,6 +59,35 @@ def _byte_(address : int) -> int:
     return 0
 
 
+def _read_(address : int, size : int) -> int:
+    """Little endian value held by memory"""
+    return sum(_byte_(address + i) << (8 * i) for i in range(size))
+
+
+def _write_(address : int, size : int, value : int) -> None:
+    """Change memory : a page table entry whose accessed or dirty bit the processor set"""
+    for i in range(size):
+        _STORED_[address + i] = (value >> (8 * i)) & 0xff
+
+
+def _fetched_(state : dict[str, int], pc : int, size : int, mode : str) -> list[Access]:
+    """
+    The accesses which fetched an instruction : one, or two for an instruction of four bytes which
+    lies across two pages, as each half is translated
+
+    :param state: CSRs, by name
+    :param pc: Address of the instruction
+    :param size: Its size in bytes
+    :param mode: Privilege mode
+    :return: Accesses
+    """
+    if size == 4 and pc % PAGE == PAGE - 2:
+        halves = [access(state, "fetch", pc + 2 * i, 2, mode, None, _read_, _write_) for i in range(2)]
+        halves[0].part, halves[1].part = "first_half", "second_half"
+        return halves
+    return [access(state, "fetch", pc, size, mode, None, _read_, _write_)]
+
+
 class _Core_:
     """State of a core, followed from the register writes of the commit log (spike resets registers to 0)"""
 
@@ -71,6 +102,8 @@ class _Core_:
         self.trap_from = None           # Mode it trapped from, when it can be told
         self.trap_trace = None          # Trace element which trapped, until its trap value is seen
         self.traps = []                 # (interrupt, code, mode) of the traps taken, until an instruction is traced
+        self.fault = None               # Memory fault whose address (the trap value) has not been seen yet
+        self.faults = []                # Fetches which raised a fault, until an instruction is traced
 
 
 def _taken_to_(state : _Core_, interrupt : bool, code : int) -> str:
@@ -137,6 +170,9 @@ def _fetch_(state : _Core_, core : int, instr : Instruction, stats : dict[str, i
     # The traps taken to reach the instruction
     trace.traps, state.traps = state.traps, []
 
+    # A fetch which raised a fault has no instruction : it is held by the first to be traced after it
+    trace.accesses, state.faults = state.faults, []
+
     if core not in TRACE:
         TRACE[core] = trace
     if state.last is not None:
@@ -146,13 +182,15 @@ def _fetch_(state : _Core_, core : int, instr : Instruction, stats : dict[str, i
     return trace
 
 
-def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) -> None:
+def _commit_log_(state : _Core_, trace : Trace | None, mode : int, pc : int, size : int, log : str) -> None:
     """
     Apply the commit log of an instruction to the state of the core, and to its trace element
 
     :param state: State of the core
     :param trace: Trace element, None if the instruction is not traced
     :param mode: Privilege mode the instruction executed in
+    :param pc: Address of the instruction
+    :param size: Size of the instruction in bytes
     :param log: Register, CSR and memory accesses
     """
     writes, csrs, mem = {}, {}, []
@@ -199,12 +237,26 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
         else:
             i += 1
 
+    # How each access was translated and protected : the fetch, then the loads and stores. Worked out
+    # for every instruction, as a translation can change memory (the accessed and dirty bits)
+    mnemonic = trace.instr.encoding.mnemonic if trace is not None else None
+    accesses, data_accesses = [], []
+    if mode in _MODES_:
+        accesses = _fetched_(state.csrs, pc, size, _MODES_[mode])
+        for address, data, written in mem:
+            kind, bytes_ = ("load", access_size(mnemonic) or 1) if data is None else ("store", written)
+            data_accesses.append(access(state.csrs, kind, address, bytes_, _MODES_[mode], None, _read_, _write_))
+        accesses += data_accesses
+
     # What the instruction changed : a write of the value already held changes nothing
     changes = {r for r, v in writes.items() if state.regs.get(r, 0) != v}
     csr_changes = {c for c, v in csrs.items() if state.csrs.get(c, None) != v}
     stored = False
-    for address, data, size in mem:
-        for i in range(size or 0):
+    for n, (address, data, written) in enumerate(mem):
+        # Memory is followed by physical address, where the translation is known
+        if data_accesses and data_accesses[n].known and data_accesses[n].physical is not None:
+            address = data_accesses[n].physical
+        for i in range(written or 0):
             byte = (data >> (8 * i)) & 0xff
             stored |= _byte_(address + i) != byte
             _STORED_[address + i] = byte
@@ -223,7 +275,6 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
 
     # Mode of the next instruction. A trap return goes to the mode held in mstatus
     state.mode = _MODES_.get(mode, None)
-    mnemonic = trace.instr.encoding.mnemonic if trace is not None else None
     if mnemonic in ("mret", "sret"):
         state.mode = None
         if "mstatus" in old:
@@ -238,6 +289,7 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
     trace.writes = writes
     trace.csr = csrs
     trace.mem = mem
+    trace.accesses = trace.accesses + accesses
     trace.changes = changes
     trace.csr_changes = csr_changes
     trace.stored = stored
@@ -262,7 +314,9 @@ def parse_spike_log(fname : str) -> dict[str, int]:
     The log of ``spike -l`` gives the instructions executed. With ``spike -l --log-commits``
     the privilege mode, traps, interrupts, register values and memory accesses of each instruction
     are also traced (see :any:`Trace`), and whether it changed the registers, CSRs and memory it
-    wrote : the registers are followed from reset, and memory from the contents of the elf file.
+    wrote : the registers are followed from reset, and memory from the contents of the elf file. Each
+    access to memory is translated and checked against physical memory protection (``accesses`` :
+    :any:`Access`).
 
     :param fname: Filename of trace to parse
     :type fname: str
@@ -302,7 +356,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
 
                 if trace is not None:
                     stats["committed"] += 1
-                _commit_log_(state, trace, mode, m.group(5))
+                _commit_log_(state, trace, mode, pc, len(m.group(4)) // 2, m.group(5))
                 state.pending = None
                 state.fetched = None
                 continue
@@ -315,6 +369,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
 
                 trace = state.pending
                 state.trapped = True
+                state.trap_trace = None
                 state.trap_from = _ECALL_.get(trap, state.mode)
                 if trap in _CAUSES_:
                     state.traps.append((False, _CAUSES_[trap], _taken_to_(state, False, _CAUSES_[trap])))
@@ -324,6 +379,17 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                     trace.mode = state.trap_from
                     stats["trapped"] += 1
                     state.trap_trace = trace
+
+                    # The instruction was fetched, whatever it then raised
+                    if state.trap_from is not None:
+                        trace.accesses = trace.accesses + _fetched_(state.csrs, pc, trace.instr.size, state.trap_from)
+
+                # A fault of a memory access : the address is the trap value, which follows
+                state.fault = None
+                kind = {"instruction": "fetch", "load": "load", "store": "store"}.get(trap.split("_")[0], None)
+                if kind is not None and trap.endswith(("_page_fault", "_access_fault")) and state.trap_from is not None:
+                    if kind == "fetch" or state.trap_trace is not None:
+                        state.fault = (kind, trap.split("_", 1)[1], trace if kind != "fetch" else None, state.trap_from, pc)
 
                 # The mode of the handler is that of its first instruction to commit. Until then, it is
                 # worked out from the delegation
@@ -352,6 +418,18 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                 if state.trap_trace is not None:
                     state.trap_trace.tval = int(m.group(2), 16)
                     state.trap_trace = None
+
+                if state.fault is not None:
+                    (kind, fault, trace, mode, pc), state.fault = state.fault, None
+                    address = int(m.group(2), 16)
+                    if trace is None:
+                        # The fetch of an instruction, or of its second half on another page
+                        a = access(state.csrs, kind, address, 2, mode, fault, _read_)
+                        a.part = "whole" if address == pc else "second_half"
+                        state.faults.append(a)
+                    else:
+                        size = access_size(trace.instr.encoding.mnemonic) or 1
+                        trace.accesses = trace.accesses + [access(state.csrs, kind, address, size, mode, fault, _read_)]
 
     return stats
 

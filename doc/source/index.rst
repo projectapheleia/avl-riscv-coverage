@@ -19,8 +19,10 @@ Apheleia Verification Library Documentation
    overview/elf
    overview/trace
    overview/report
+   overview/closure
    coverage/isa_plan
    coverage/csr_plan
+   coverage/memory_plan
    coverage/hazards_plan
    packages/packages
    examples/examples

@@ -85,6 +85,10 @@ With the commit log it also holds what the instruction did:
      - Every register written, by register ('x5', 'f10')
    * - mem
      - Memory accesses, as (address, data, size). Data and size are None for a load
+   * - accesses
+     - How each access to memory was translated and protected (:any:`Access`): the fetch of the instruction, then its loads
+       and stores, including one which raised a page or access fault. Worked out from the CSRs and the contents of memory -
+       see :doc:`../coverage/memory_plan`
    * - csr
      - CSRs written, by name
    * - frm, fflags

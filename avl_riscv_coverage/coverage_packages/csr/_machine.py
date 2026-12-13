@@ -44,9 +44,7 @@ The upper halves of the 64 bit CSRs (mstatush, menvcfgh, mcycleh ...) are CSRs o
 The sections below are generated from the definitions of the CSRs in this file.
 """
 
-import os
-
-from avl_riscv_coverage import EXCEPTIONS, INTERRUPTS, TOP, Csr, add_csr_coverage, bit, cause, csr_plan, enum, number, vector, xlen
+from avl_riscv_coverage import EXCEPTIONS, INTERRUPTS, TOP, Csr, add_csr_coverage, bit, cause, csr_plan, enum, number, pmp_count, vector, xlen
 
 M = "*Machine-Level CSRs* : "
 STATE = {0: "off", 1: "initial", 2: "clean", 3: "dirty"}
@@ -173,7 +171,7 @@ PMP = [
 ]
 
 # The number of PMP entries covered : 16, or as AVL_RISCV_PMP_ENTRIES gives (up to 64). It is not something an elf file records
-PMP_ENTRIES = min(64, max(8, int(os.environ.get("AVL_RISCV_PMP_ENTRIES", 16)) // 8 * 8))
+PMP_ENTRIES = pmp_count() or 16
 
 # The configuration : eight entries to a CSR in RV64, which has only the even CSRs, and four in RV32
 PMPCFG = {0x3A0 + i: f"pmpcfg{i}" for i in (range(0, PMP_ENTRIES // 4, 2) if xlen() == 64 else range(PMP_ENTRIES // 4))}

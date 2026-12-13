@@ -1,4 +1,5 @@
-# Order of the report : the architecture, its CSRs, then the sequences of instructions
+# Order of the report : the architecture, its CSRs, the protection and translation of memory, then the sequences of instructions
 isa
 csr
+memory
 hazards
