@@ -128,12 +128,12 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 
 | Group | Covers | Plan | Covergroups | Coverpoints | Bins |
 |---|---|---|--:|--:|--:|
-| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, and the cases its section of the specification singles out | [isa_plan](doc/source/coverage/isa_plan.rst) | 1,975 | 10,603 | 116,163 |
+| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 1,982 | 10,719 | 116,496 |
 | [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 630 | 1,649 |
 | [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 21 | 132 | 486 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
-| **Total** | | | **2,211** | **11,661** | **120,793** |
+| **Total** | | | **2,218** | **11,777** | **121,126** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -150,9 +150,9 @@ One package for each chapter of the specification.
 | `_rv_i.py` | RV32I / RV64I: the values each base instruction computes with, the cases its section singles out, and its exceptions | 52 | 259 | 1,057 |
 | `_m.py` | M: the signs and extremes of multiplication and division, and the division cases with a defined result | 13 | 78 | 363 |
 | `_a.py` | A: the orderings, outcomes and values of the atomic instructions | 22 | 110 | 556 |
-| `_f_d.py` | F, D, Zfh: rounding modes, operand classes, results and exception flags | 90 | 427 | 3,161 |
-| `_zfa.py` | Zfa: constants, minimum and maximum, rounding to an integer, modular conversion, moves and quiet comparisons | 22 | 103 | 630 |
-| `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 52 | 121 | 537 |
+| `_f_d.py` | F, D, Zfh: rounding modes, operand classes, results and exception flags, and where an instruction is illegal | 96 | 517 | 3,404 |
+| `_zfa.py` | Zfa: constants, minimum and maximum, rounding to an integer, modular conversion, moves and quiet comparisons | 22 | 125 | 680 |
+| `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 52 | 121 | 541 |
 | `_zc.py` | Zcb, Zcmp, Zcmt: the further loads, stores and extensions, function entry and exit, and table jumps | 19 | 65 | 433 \* |
 | `_b.py` | B: the bits a shift or narrow operation discards, counts and indices at their extremes | 43 | 198 | 872 |
 | `_zk.py` | Scalar cryptography: the part of a register an instruction uses and the part it must ignore | 25 | 90 | 329 |
@@ -160,10 +160,24 @@ One package for each chapter of the specification.
 | `_zicsr.py` | Zicsr: when a CSR is read and written, and which accesses are legal from which mode | 6 | 38 | 164 |
 | `_zicond.py` | Zicond: a value passed or replaced by zero | 2 | 10 | 48 |
 | `_zicbo.py` | CMO: where in the cache block the address lies, the modes, and the enables | 4 | 17 | 69 |
-| `_privileged.py` | Machine, S: the privileged instructions and the exceptions an instruction can raise, in each mode | 5 | 14 | 58 |
+| `_privileged.py` | Machine, S: the privileged instructions, the exceptions an instruction can raise and why an instruction was illegal, in each mode | 6 | 18 | 94 |
 | `_h.py` | H: the hypervisor instructions, and what virtualisation changes, in the five modes | 21 | 82 | 347 |
 
 \* Zcmp and Zcmt cannot be had with the compressed floating point instructions, so `_zc.py` is counted for RV64IMAC with Zba, Zbb, Zcb, Zcmp and Zcmt, and is not in the totals.
+
+#### Illegal instructions
+
+Every instruction which raises an illegal instruction exception is covered, wherever it is in the elf file: one written as data (`.word`) is traced from the log.
+
+| Where | Covers |
+|---|---|
+| `ISA/Machine/illegal` | Why it was illegal, for each mode it was executed in: the encodings of all zeros and all ones, an encoding which is not an instruction, a reserved encoding of one, a CSR refused for its privilege, as read-only, as not present or by the state of the processor, a privileged instruction, and the floating point or vector state. And the trap value it left: the encoding or zero |
+| `ISA/Machine/exceptions` | That an illegal instruction was raised in each mode |
+| `ISA/<extension>/<section>/<mnemonic>`: `exception` | That the instruction itself was illegal: the floating point instructions (the state off, a rounding mode which is reserved or not valid), the vector, privileged, CSR, cache block and hypervisor instructions, and the reserved encodings of C, Zcmp and Zk |
+| `CSR/<level>/<csr>`: `denied` | Why a CSR instruction which named the CSR was refused |
+| `CSR/<level>/mcause`, `scause`: `cause` | That it was taken to the level |
+
+The [illegal](examples/illegal) example is the directed test. The cause of a trap is not on the RVFI of a core, so none of this is covered from one.
 
 ### CSR
 

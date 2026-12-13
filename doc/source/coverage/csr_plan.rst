@@ -231,10 +231,12 @@ Limits
   environment variable ``AVL_RISCV_PMP_ENTRIES`` (up to 64).
 - **Cause and effect.** That TVM was set and that satp was refused for it are covered, as ``denied`` gives the reason.
   The same is not yet done for instructions: mstatus.TSR, TW and TVM are covered, and so are an illegal sret, wfi and
-  sfence.vma in the ISA coverage, but nothing says the one was because of the other; nor that a floating point
-  instruction was illegal because FS was off.
-- **CSRs which do not exist.** An access of an address with no CSR is illegal, and is only counted by the ISA coverage
-  of the CSR instructions: there is no CSR to count it against.
+  sfence.vma in the ISA coverage, but nothing says the one was because of the other. That a floating point
+  instruction was illegal is covered with the instruction (``exception``), and as ``floating_point`` in
+  ``ISA/Machine/illegal``: with FS off, or with a rounding mode which is not valid.
+- **CSRs which do not exist.** An access of an address with no CSR is illegal, and there is no CSR to count it against.
+  It is covered as ``csr_not_present`` in ``ISA/Machine/illegal`` (:doc:`isa/privileged`), where a CSR is present if it
+  has coverage here; an access refused by the state of the processor is ``csr_state``.
 - **The reason an access is refused.** It is found by elimination, not from the state of the processor. Where a CSR can
   be refused for two reasons of its own (stimecmp, by menvcfg.STCE and by mcounteren.TM) they share a bin.
 - **Not covered.** The debug CSRs, mtval2 and mtinst, the AIA and those of extensions not named above (Sscofpmf, Zicfiss

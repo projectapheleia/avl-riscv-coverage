@@ -59,7 +59,8 @@ and their operands.
 A log of commits alone (``--log-commits`` without ``-l``) is also accepted, but has no record of the instructions which trapped.
 
 Only instructions executed from the elf file are traced, so the boot rom of the simulator is ignored. If the encoding in the trace is not that \
-of the elf file (self modifying code) the encoding of the trace is used.
+of the elf file (self modifying code) the encoding of the trace is used. So it is where the elf file has no instruction at an address of \
+its code: an illegal instruction written as data (.word) is traced, with the exception it raised.
 
 .. _trace-qemu:
 

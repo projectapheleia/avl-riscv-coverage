@@ -208,6 +208,36 @@ The same questions are asked of many instructions, and are always answered with 
    * - mode
      - M, and S and U where the processor has them
 
+Illegal Instructions
+--------------------
+
+An instruction which raises an illegal instruction exception is covered in three places:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Covergroup
+     - Covers
+   * - ``ISA/Machine/illegal``
+     - Why it was illegal, for each mode it was executed in: the encodings of all zeros and all ones, an encoding which
+       is not an instruction, a reserved encoding of one, a CSR refused for its privilege, as read-only, as not present
+       or by the state of the processor, a privileged instruction, and the floating point or vector state. And the trap
+       value it left: the encoding or zero (:doc:`isa/privileged`)
+   * - ``ISA/Machine/exceptions``
+     - That an illegal instruction was raised in each mode
+   * - ``ISA/<extension>/<section>/<mnemonic>``
+     - The ``exception`` coverpoint of an instruction which can be illegal: the floating point instructions (the state
+       off, a rounding mode which is reserved or not valid), the vector, privileged, CSR, cache block and hypervisor
+       instructions, and the reserved encodings of C, Zcmp and Zk
+
+The first is of every illegal instruction, whatever it is: an encoding which is not an instruction has no covergroup of
+its own. The reason is told from the instruction and its mode, not from the state of the processor, and is the first
+which is true of it.
+
+An illegal instruction need not be code in the elf file. One written as data (``.word``, as all ones must be) is traced
+from the encoding the log gives (:doc:`../overview/elf`). The illegal example is the directed test.
+
 What the Trace Must Hold
 ------------------------
 
@@ -228,7 +258,10 @@ Limits
   after a trap return the mode held in mstatus, which is followed from the log. It is unknown, and the instruction is
   left out of the mode coverage, if an instruction traps immediately after an interrupt was taken.
 - **Reasons for an exception.** That mret was illegal in U is covered; that it was illegal *because of* TSR is not, as
-  that is the state of a CSR.
+  that is the state of a CSR. ``ISA/Machine/illegal`` gives the kind of reason (a privileged instruction, the floating
+  point state), not the field which made it so.
+- **Illegal instructions from the RVFI.** The RVFI of a core does not give the cause of a trap, so no illegal
+  instruction is covered from one.
 - **Impossible bins.** Coverage is not reduced to what an implementation supports. A processor which handles
   misaligned accesses never raises address misaligned, one without PMP may never raise an access fault. Such bins
   are left for the user to waive.
