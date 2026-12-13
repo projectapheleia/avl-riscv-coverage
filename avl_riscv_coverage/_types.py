@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 
+from ._elf import INSTRUCTIONS
 from ._instr import Instruction
 from ._isa import Encoding
 from ._trace import Trace
@@ -338,12 +339,19 @@ def discontinuity(trace : Trace) -> str | None:
     The discontinuity an instruction is the first instruction after (:any:`DISCONTINUITIES`)
 
     - taken_branch : the instruction before was a conditional branch, which was taken
-    - jump : the instruction before was a jump
+      (:any:`branch_taken`)
+    - jump : the instruction before was a jump, of any kind : those of the compressed extensions, of
+      Zcmt (cm.jt, cm.jalt) and the returns of Zcmp (cm.popret, cm.popretz) included
     - trap : the instruction before raised an exception, and this is the first instruction of the
-      handler. Known only with the commit log
+      handler
     - trap_return : the instruction before was a trap return
 
-    An interrupt is not found : no instruction raised it.
+    Each has an instruction which made it, the one before. A trap which no instruction raised - an
+    interrupt, or the exception of a fetch - is not one : the instruction is the first of a handler,
+    whatever the instruction before it did. A branch or a jump to an address of the instruction is
+    only one if this instruction is at that address (:any:`flow`).
+
+    :any:`transfer` says more : the kind of a jump, and the traps which are not found here.
 
     :param trace: Trace element
     :type trace: Trace
@@ -355,21 +363,310 @@ def discontinuity(trace : Trace) -> str | None:
         return None
     if before.committed is False:
         return "trap"
-    if before.instr.encoding.mnemonic in _RETURNS_:
-        return "trap_return"
+    if trace.traps:
+        return None
 
-    kind = instruction_type(before.instr.encoding)
-    if kind == "jump":
-        return "jump"
-    if kind == "branch" and trace.instr.pc != before.instr.pc + before.instr.size:
-        return "taken_branch"
+    made = flow(before)
+    if made is None or made == "sequential":
+        return None
+    return made if made in DISCONTINUITIES else "jump"
+
+
+TRANSFERS = {
+    "taken_branch": "a conditional branch which was taken",
+    "jump": "a jump to an address of the instruction, which writes no link register (jal x0, c.j)",
+    "call": "a jump to an address of the instruction, which writes a link register (jal ra, c.jal)",
+    "indirect_jump": "a jump to an address in a register or a table, with no link register (jalr x0, c.jr, cm.jt)",
+    "indirect_call": "a jump to an address in a register or a table, which writes a link register (jalr ra, c.jalr, cm.jalt)",
+    "return": "a jump to the address in a link register, which writes none (jalr x0, ra; c.jr ra; cm.popret)",
+    "coroutine_swap": "a jump to the address in one link register which writes the other (jalr ra, t0)",
+    "exception": "an exception : of an instruction, or of the fetch of one",
+    "interrupt": "an interrupt",
+    "trap_return": "a trap return (mret, sret, mnret, dret)",
+}
+"""The ways control is transferred, and what each is : the instruction executed next is not the one which follows in the program"""
+
+TRANSFER_CLASSES = ("taken_branch", "jump", "call", "return", "exception", "interrupt", "trap_return")
+"""The transfers without what is particular to a jump : an indirect jump is a jump, an indirect call and a co-routine swap are a call"""
+
+_CLASS_ = {"indirect_jump": "jump", "indirect_call": "call", "coroutine_swap": "call"}
+
+# The link registers of the calling convention : ra and t0
+_LINKS_ = (1, 5)
+
+# The offset operand of a conditional branch, and of a jump to an address of the instruction
+_BRANCH_OFFSETS_ = ("bimm12", "c_bimm9")
+_JUMP_OFFSETS_ = ("jimm20", "c_imm12")
+
+# What each instruction which transfers control does, by instruction : it is executed many times
+_FLOW_ = {}
+
+
+def _jump_(link : int | None, source : int | None) -> str:
+    """
+    Kind of a jump to the address in a register, from its registers : the table of return-address
+    stack prediction hints of the unprivileged specification
+
+    :param link: Register the return address is written to, None or 0 if there is none
+    :param source: Register which holds the address, None if it is not in a register
+    """
+    if link in _LINKS_:
+        return "coroutine_swap" if source in _LINKS_ and source != link else "indirect_call"
+    return "return" if source in _LINKS_ else "indirect_jump"
+
+
+def _flow_(instr : Instruction) -> tuple | None:
+    """
+    What an instruction which transfers control does, from its encoding alone
+
+    :param instr: Instruction
+    :return: None if it does not transfer control, otherwise one of
+
+             - ("branch", offset)
+             - ("direct", kind, offset) : a jump to an address of the instruction
+             - ("indirect", kind, operand which holds the address or None, offset) : any other jump
+             - ("trap_return",)
+    """
+    if instr in _FLOW_:
+        return _FLOW_[instr]
+
+    m, operands = instr.encoding.mnemonic, instr.operands
+    kind = instruction_type(instr.encoding)
+    flow = None
+
+    if m in _RETURNS_:
+        flow = ("trap_return",)
+    elif kind == "branch":
+        flow = ("branch", next(v for k, v in operands.items() if k in _BRANCH_OFFSETS_))
+    elif m in ("jal", "c.j", "c.jal"):
+        link = operands.get("rd", 1 if m == "c.jal" else 0)
+        flow = ("direct", "call" if link in _LINKS_ else "jump", next(v for k, v in operands.items() if k in _JUMP_OFFSETS_))
+    elif m == "jalr":
+        flow = ("indirect", _jump_(operands["rd"], operands["rs1"]), "rs1", operands["imm12"])
+    elif m in ("c.jr", "c.jalr"):
+        name = next(k for k in operands if "rs1" in k)
+        flow = ("indirect", _jump_(1 if m == "c.jalr" else 0, operands[name]), name, 0)
+    elif m in ("cm.popret", "cm.popretz"):
+        flow = ("indirect", "return", None, 0)
+    elif m == "cm.jalt":
+        # One encoding : the first 32 entries of the table are jumped to (cm.jt), the rest are called
+        flow = ("indirect", "indirect_jump" if operands["c_index"] < 32 else "indirect_call", None, 0)
+
+    _FLOW_[instr] = flow
+    return flow
+
+
+def transfer_made(instr : Instruction) -> str | None:
+    """
+    The transfer an instruction makes when it makes one (:any:`TRANSFERS`), from its encoding alone :
+    taken_branch for a conditional branch, the kind of a jump, trap_return
+
+    It says nothing of whether the transfer was made : :any:`flow` does, of an instruction which was
+    executed. It is what an instruction which raised an exception was about to do.
+
+    :param instr: Instruction
+    :type instr: Instruction
+    :return: Transfer, None if the instruction never makes one
+    :rtype: str | None
+    """
+    made = _flow_(instr)
+    return None if made is None else "trap_return" if made[0] == "trap_return" else "taken_branch" if made[0] == "branch" else made[1]
+
+
+def _width_() -> int:
+    from ._coverage import xlen
+
+    return xlen()
+
+
+def branch_taken(trace : Trace) -> bool | None:
+    """
+    Whether a conditional branch was taken
+
+    It is told from the instruction executed next. Where that says nothing - the branch is to the
+    instruction which follows it, or a trap was taken after it - it is told from the values
+    compared, which only the commit log gives.
+
+    :param trace: Trace element of the branch
+    :type trace: Trace
+    :return: None if the instruction is not a branch, did not complete, or it cannot be told
+    :rtype: bool | None
+    """
+    instr = trace.instr
+    flow = _flow_(instr)
+    if flow is None or flow[0] != "branch" or trace.committed is False:
+        return None
+
+    after = trace.next
+    if flow[1] != instr.size and after is not None and not after.traps:
+        if after.instr.pc == instr.pc + flow[1]:
+            return True
+        # Neither address : something was executed between the two which is not in the trace
+        return False if after.instr.pc == instr.pc + instr.size else None
+
+    values = [v for k, v in trace.src.items() if "rs" in k]
+    m = instr.encoding.mnemonic
+    if m in ("c.beqz", "c.bnez"):
+        values.append(0)
+    if len(values) != 2 or None in values:
+        return None
+
+    width = _width_()
+    a, b = (v & ((1 << width) - 1) for v in (trace.src.get("rs1", values[0]), trace.src.get("rs2", values[1])))
+    if m in ("blt", "bge"):
+        a, b = (v - (1 << width) if v >> (width - 1) else v for v in (a, b))
+    return {"beq": a == b, "c.beqz": a == b, "bne": a != b, "c.bnez": a != b, "blt": a < b, "bltu": a < b, "bge": a >= b, "bgeu": a >= b}.get(m, None)
+
+
+def successor(trace : Trace) -> int | None:
+    """
+    Address of the instruction which follows an instruction in execution, as the instruction and the
+    values of its operands give it : the next in the program, the target of a taken branch or of a
+    jump
+
+    It is where a trap taken after the instruction interrupted the program, which the trace does
+    not say : an interrupt is taken in place of the instruction here.
+
+    :param trace: Trace element
+    :type trace: Trace
+    :return: None if the instruction did not complete or it cannot be told : the values of a branch or
+             a jump are not known (there is no commit log), or the address is read from memory (a trap
+             return, a jump through a table, cm.popret)
+    :rtype: int | None
+    """
+    instr = trace.instr
+    if trace.committed is False:
+        return None
+
+    flow = _flow_(instr)
+    if flow is None:
+        return instr.pc + instr.size
+    if flow[0] == "branch":
+        taken = branch_taken(trace)
+        return None if taken is None else instr.pc + (flow[1] if taken else instr.size)
+    if flow[0] == "direct":
+        return instr.pc + flow[2]
+    if flow[0] == "indirect" and trace.src.get(flow[2], None) is not None:
+        return (trace.src[flow[2]] + flow[3]) & ((1 << _width_()) - 2)
     return None
+
+
+def flow(trace : Trace) -> str | None:
+    """
+    How control left an instruction which completed : to the next instruction of the program
+    (sequential), or by the transfer it made (:any:`TRANSFERS`)
+
+    A trap taken after the instruction is not a transfer it made. A branch or a jump to an address of
+    the instruction is only counted if the instruction executed next is at that address : if it is
+    not, something was executed between the two which the trace does not have (an interrupt which was
+    not traced).
+
+    :param trace: Trace element
+    :type trace: Trace
+    :return: sequential or the transfer. None if the instruction trapped, or it cannot be told
+    :rtype: str | None
+    """
+    if trace.committed is False:
+        return None
+
+    made = _flow_(trace.instr)
+    if made is None:
+        return "sequential"
+    if made[0] == "trap_return":
+        return "trap_return"
+    if made[0] == "branch":
+        taken = branch_taken(trace)
+        return None if taken is None else "taken_branch" if taken else "sequential"
+    if made[0] == "direct":
+        after = trace.next
+        if after is not None and not after.traps and after.instr.pc != trace.instr.pc + made[2]:
+            return None
+    return made[1]
+
+
+def transfer(trace : Trace) -> str | None:
+    """
+    The transfer of control which reached an instruction (:any:`TRANSFERS`) : what it is the first
+    instruction after
+
+    A trap is known from the traps taken to reach the instruction (``traps``), so an interrupt is
+    found, as is an exception of a fetch, which no instruction raised. Where several were taken with
+    no instruction between them it is the last. Without them (the RVFI of a core) an instruction after
+    one which trapped is after an exception.
+
+    It is finer than :any:`discontinuity`, which the hazard coverage uses : a jump is one of six
+    kinds, and a trap which no instruction raised is found.
+
+    :param trace: Trace element
+    :type trace: Trace
+    :return: Transfer, None if the instruction follows the one before it in the program, or it cannot be told
+    :rtype: str | None
+    """
+    if trace.traps:
+        return "interrupt" if trace.traps[-1][0] else "exception"
+
+    before = trace.prev
+    if before is None:
+        return None
+    if before.committed is False:
+        return "exception"
+
+    made = flow(before)
+    return None if made == "sequential" else made
+
+
+def transfer_class(kind : str | None) -> str | None:
+    """
+    A transfer without what is particular to a jump (:any:`TRANSFER_CLASSES`)
+
+    :param kind: Transfer (:any:`TRANSFERS`), or anything else, which is returned as it is
+    :type kind: str | None
+    :return: Class
+    :rtype: str | None
+    """
+    return _CLASS_.get(kind, kind)
+
+
+def not_executed(trace : Trace) -> Instruction | None:
+    """
+    The instruction which would have been executed after an instruction, and was not, because a
+    transfer was made in its place
+
+    After an instruction which made a transfer or raised an exception it is the next in the program.
+    After one which an interrupt followed it is the instruction the interrupt was taken in place of
+    (:any:`successor`).
+
+    :param trace: Trace element of the instruction before the transfer
+    :type trace: Trace
+    :return: Instruction of the elf file, None if there is none there, it was executed, or it cannot be told
+    :rtype: Instruction | None
+    """
+    after = trace.next
+    if after is None:
+        return None
+
+    if trace.committed is False or (flow(trace) not in (None, "sequential") and not (after.traps and after.traps[0][0])):
+        instr = trace.instr.next
+    else:
+        address = successor(trace)
+        instr = INSTRUCTIONS.get(address, None) if address is not None else None
+
+    return instr if instr is not None and instr.pc != after.instr.pc else None
 
 
 __all__ = [
     "INSTRUCTION_TYPES",
     "DISCONTINUITIES",
     "discontinuity",
+    "TRANSFERS",
+    "TRANSFER_CLASSES",
+    "transfer",
+    "transfer_class",
+    "transfer_made",
+    "flow",
+    "branch_taken",
+    "successor",
+    "not_executed",
     "instruction_type",
     "register_operands",
     "registers_used",

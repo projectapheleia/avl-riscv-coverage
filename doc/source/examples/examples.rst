@@ -87,6 +87,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
        and a trap return between the two, and with an instruction which those stop being executed.
+   * - discontinuities
+     - The discontinuity coverage: a directed test which makes every kind of transfer of control, near and far, one \
+       straight after another, and the branches in every pattern; then traps between every pair of modes, interrupts \
+       after a store, a CSR instruction, a trap return and wfi, a handler which cannot be fetched, and trap returns to \
+       the same instruction, the next and another.
    * - multicore
      - Two harts in one trace.
    * - qemu

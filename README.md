@@ -21,7 +21,7 @@ With SPIKE or QEMU no RTL simulation is needed. All three give what they report 
 
 - The elf file is read directly, no RISCV toolchain is needed.
 
-- Coverage of the architecture is provided for the base and extensions of the elf file: the instructions, the CSRs, memory protection and translation, and hazards between instructions. See [Coverage Packages](#-coverage-packages).
+- Coverage of the architecture is provided for the base and extensions of the elf file: the instructions, the CSRs, memory protection and translation, transfers of control, and hazards between instructions. See [Coverage Packages](#-coverage-packages).
 
 - Additional coverage packages can be added from the commandline.
 
@@ -122,7 +122,7 @@ The detail of each is in the documentation: [trace](doc/source/overview/trace.rs
 
 ## 🎯 Coverage Packages
 
-Four groups of coverage packages are provided in [coverage_packages](avl_riscv_coverage/coverage_packages), and all are loaded unless `--no-default-packages` is given. Each group is a top level of the report. The extensions covered are those of the elf file and `--extensions`.
+Five groups of coverage packages are provided in [coverage_packages](avl_riscv_coverage/coverage_packages), and all are loaded unless `--no-default-packages` is given. Each group is a top level of the report. The extensions covered are those of the elf file and `--extensions`.
 
 The coverage is of the architecture, not of an implementation: a CSR, field or value a processor does not have is a bin which stays open, for the user to waive.
 
@@ -131,8 +131,9 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 | [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, and the cases its section of the specification singles out | [isa_plan](doc/source/coverage/isa_plan.rst) | 1,975 | 10,603 | 116,163 |
 | [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 630 | 1,649 |
 | [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 21 | 132 | 486 |
+| [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
-| **Total** | | | **2,193** | **11,594** | **120,206** |
+| **Total** | | | **2,211** | **11,661** | **120,793** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -181,6 +182,16 @@ One package for each privilege level.
 |---|---|--:|--:|--:|
 | `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode | 17 | 85 | 297 |
 | `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, and each reason for a page fault | 4 | 47 | 189 |
+
+### Discontinuities
+
+A transfer is known by the first instruction after it. Nothing is predicted: the coverage is of what a test made an implementation do, not of what the implementation did.
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_transfers.py` | Each kind of transfer (taken branch, jump, call, indirect jump, indirect call, return, co-routine swap, exception, interrupt, trap return): its direction and distance, whether it left the page, the instruction it reached and the one which was not executed | 11 | 43 | 421 |
+| `_sequences.py` | One transfer after another: a transfer by the first instruction another reached, the instructions from one to the next, and the outcomes of the last three branches and of two side by side | 3 | 16 | 103 |
+| `_traps.py` | The trap as a transfer: the modes it was taken between, a trap straight after another, what an interrupt was taken after, how an address which could not be fetched was reached, and where a trap return went | 4 | 8 | 63 |
 
 ### Hazards
 

@@ -133,7 +133,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
             # Interrupt taken, in place of the instruction which was next
             m = _interrupt_.search(line)
             if m:
-                tracer.interrupt(int(m.group(1)), int(m.group(2)))
+                tracer.interrupt(int(m.group(1)), int(m.group(2)), int(m.group(3), 16))
                 continue
 
             # Trap value of the instruction which trapped

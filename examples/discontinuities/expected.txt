@@ -1,0 +1,116 @@
+# The directed test of the discontinuity coverage plan. Every check is of something the test does on purpose
+
+# --- Every kind of transfer has been made, and in every mode
+Discontinuities/transfers : kind : covered : 100%
+Discontinuities/transfers : mode : covered : 100%
+
+# The jumps of the test, and of the startup code : it calls main with jalr ra, ra, and main returns
+Discontinuities/transfers : kind : call : 4
+Discontinuities/transfers : kind : indirect_jump : 3
+Discontinuities/transfers : kind : indirect_call : 3
+Discontinuities/transfers : kind : return : 6
+Discontinuities/transfers : kind : coroutine_swap : 3
+
+# --- Taken branches : both directions, 1KiB and 3KiB as well as near, to another page. A branch does not reach beyond 4KiB
+Discontinuities/transfer/taken_branch : direction : covered : 100%
+Discontinuities/transfer/taken_branch : direction : backwards : 2
+Discontinuities/transfer/taken_branch : distance : covered : 100%
+Discontinuities/transfer/taken_branch : distance : within_4k : 2
+Discontinuities/transfer/taken_branch : distance : beyond_4k : absent
+Discontinuities/transfer/taken_branch : page : other_page : 1
+
+# The instruction a branch reached, and the one after the branch, which was not executed
+Discontinuities/transfer/taken_branch : target : jump : >=1
+Discontinuities/transfer/taken_branch : target : branch : >=1
+Discontinuities/transfer/taken_branch : not_executed : divide : 1
+Discontinuities/transfer/taken_branch : not_executed : load : 1
+
+# --- Jumps : near, 3KiB and beyond 4KiB, there and back
+Discontinuities/transfer/jump : direction : covered : 100%
+Discontinuities/transfer/jump : distance : covered : 100%
+Discontinuities/transfer/jump : distance : beyond_4k : 2
+Discontinuities/transfer/jump : page : covered : 100%
+Discontinuities/transfer/jump : not_executed : store : 1
+Discontinuities/transfer/call : direction : covered : 100%
+Discontinuities/transfer/call : distance : within_256 : 3
+Discontinuities/transfer/call : distance : beyond_4k : 1
+Discontinuities/transfer/indirect_jump : direction : covered : 100%
+Discontinuities/transfer/indirect_jump : distance : beyond_4k : 2
+Discontinuities/transfer/indirect_jump : not_executed : csr : 1
+Discontinuities/transfer/indirect_call : distance : within_256 : 1
+Discontinuities/transfer/indirect_call : distance : beyond_4k : 1
+Discontinuities/transfer/return : direction : covered : 100%
+Discontinuities/transfer/return : distance : within_256 : 3
+Discontinuities/transfer/return : distance : beyond_4k : >=2
+Discontinuities/transfer/coroutine_swap : direction : covered : 100%
+Discontinuities/transfer/coroutine_swap : distance : within_256 : 1
+Discontinuities/transfer/coroutine_swap : distance : beyond_4k : 2
+
+# --- Traps : the first instruction of the machine handler is a jump, and a return can be to an environment call
+Discontinuities/transfer/exception : target : jump : >=1
+Discontinuities/transfer/exception : target : csr : >=1
+Discontinuities/transfer/interrupt : target : jump : >=1
+Discontinuities/transfer/interrupt : not_executed : csr : >=1
+Discontinuities/transfer/trap_return : target : system : >=1
+
+# --- One transfer straight after another
+Discontinuities/sequence/consecutive : after_taken_branch : jump : >=1
+Discontinuities/sequence/consecutive : after_taken_branch : taken_branch : >=1
+Discontinuities/sequence/consecutive : after_jump : call : >=1
+Discontinuities/sequence/consecutive : after_call : return : >=1
+Discontinuities/sequence/consecutive : after_return : taken_branch : 1
+Discontinuities/sequence/consecutive : after_exception : jump : >=1
+Discontinuities/sequence/consecutive : after_interrupt : jump : >=1
+Discontinuities/sequence/consecutive : after_trap_return : exception : >=1
+
+# An interrupt one instruction after a trap return : the csr instruction, or the store, which lets it be taken
+Discontinuities/sequence/consecutive : after_trap_return : interrupt : 3
+
+# A trap return is never the first instruction of a handler here
+Discontinuities/sequence/consecutive : after_exception : trap_return : 0
+
+# --- Taken branches 1, 2, 3, 4, 6 and 10 instructions after a transfer
+Discontinuities/sequence/run : taken_branch : covered : 100%
+
+# --- Every pattern of three branches, and of two executed one after the other
+Discontinuities/sequence/branches : history : covered : 100%
+Discontinuities/sequence/branches : adjacent : covered : 100%
+
+# --- Traps between every pair of modes
+Discontinuities/trap/taken : exception : covered : 100%
+Discontinuities/trap/taken : interrupt : covered : 100%
+Discontinuities/trap/taken : exception : U_to_M : 1
+Discontinuities/trap/taken : interrupt : U_to_M : 1
+Discontinuities/trap/taken : interrupt : U_to_S : 1
+
+# A trap to supervisor mode whose handler cannot be fetched. No two interrupts are pending at once
+Discontinuities/trap/taken : back_to_back : exception_then_exception : 1
+Discontinuities/trap/taken : back_to_back : interrupt_then_exception : 1
+Discontinuities/trap/taken : back_to_back : interrupt_then_interrupt : 0
+
+# --- An interrupt after a store (in each mode), a csr instruction, a trap return (mret and sret) and wfi
+Discontinuities/trap/interrupted : after : store : 3
+Discontinuities/trap/interrupted : after : csr : 3
+Discontinuities/trap/interrupted : after : trap_return : 2
+Discontinuities/trap/interrupted : after : wfi : 1
+Discontinuities/trap/interrupted : after : taken_branch : 0
+
+# --- An address which cannot be fetched, by what reached it. No address is misaligned with the compressed instructions
+Discontinuities/trap/fetch : access_fault : jump : 1
+Discontinuities/trap/fetch : access_fault : call : 1
+Discontinuities/trap/fetch : access_fault : return : 1
+Discontinuities/trap/fetch : access_fault : trap_return : 1
+Discontinuities/trap/fetch : access_fault : exception : 1
+Discontinuities/trap/fetch : access_fault : interrupt : 1
+Discontinuities/trap/fetch : access_fault : sequential : 0
+Discontinuities/trap/fetch : address_misaligned : absent
+
+# --- Trap returns : to the instruction, to the next, to the one an interrupt was taken in place of, to another, and with no trap
+Discontinuities/trap/return : mret : covered : 100%
+Discontinuities/trap/return : mret : retried : 1
+Discontinuities/trap/return : mret : elsewhere : 3
+Discontinuities/trap/return : mret : no_trap : 1
+Discontinuities/trap/return : sret : retried : 1
+Discontinuities/trap/return : sret : skipped : >=1
+Discontinuities/trap/return : sret : resumed : 1
+Discontinuities/trap/return : sret : no_trap : 1

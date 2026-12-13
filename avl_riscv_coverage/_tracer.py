@@ -47,6 +47,9 @@ CAUSES = {
 }
 """Exception code of each exception, by the name a trace gives it"""
 
+# The offset of a branch or a jump to an address of the instruction
+_OFFSETS_ = ("bimm12", "c_bimm9", "jimm20", "c_imm12")
+
 _ATOMIC_ = re.compile(r"amo(\w+)\.[bhwdq]")
 
 # sb, fsd, c.sw, c.fsdsp, hsv.b
@@ -700,14 +703,40 @@ class Tracer:
         state.fetched = None
         state.partial = None
 
-    def interrupt(self, core : int, code : int) -> None:
+    def interrupt(self, core : int, code : int, pc : int | None = None) -> None:
         """
         An interrupt was taken, in place of the instruction which was next. No instruction trapped
 
+        A log can give that instruction as about to be executed before it gives the interrupt (spike,
+        of an instruction which has to wait for those before it, as a CSR instruction does). It was not
+        executed, and is taken out of the trace : it is traced when it is executed, after the handler
+        returns.
+
         :param core: Core number
         :param code: Interrupt code (7 : machine timer)
+        :param pc: Address of the instruction it was taken in place of, if the log gives it
         """
         state = self._core_(core)
+
+        # The instruction given last, at that address, which has neither completed nor trapped. A log
+        # without commits does not say an instruction completed : there it was executed only if it
+        # jumps to itself, as the next instruction is then at its own address
+        trace = state.pending
+        if pc is not None and trace is not None and trace.instr.pc == pc and trace.committed is None and state.last is trace and \
+           (self._commits_ or not any(trace.instr.operands.get(name, None) == 0 for name in _OFFSETS_)):
+            state.last = trace.prev
+            if trace.prev is not None:
+                trace.prev.next = None
+            elif TRACE.get(core, None) is trace:
+                del TRACE[core]
+            if trace in self._traced_[-1:]:
+                self._traced_.pop()
+            self.stats["traced"] -= 1
+
+            # What the instruction was given as it was traced is that of the next to be
+            state.traps = trace.traps + state.traps
+            state.faults = trace.accesses + state.faults
+
         state.trapped = True
         state.trap_from = state.mode
         state.trap_virtual = state.virtual

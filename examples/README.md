@@ -101,6 +101,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [zvfh](zvfh) | Half precision vectors (Zvfh): the test of the vector example, with the floating point instructions legal, and covered, at 16 bits |
 | [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, traps taken to HS and VS, and the cache block operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by henvcfg and by senvcfg |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
+| [discontinuities](discontinuities) | The discontinuity coverage: a directed test which makes every kind of transfer of control, near and far, one straight after another, and takes traps between every pair of modes, after each instruction which can let an interrupt in, and to a handler which cannot be fetched |
 | [multicore](multicore) | Two harts in one trace |
 | [qemu](qemu) | The default flow, run on QEMU in place of spike |
 | [qemu_spike](qemu_spike) | The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin which is hit compared hit by hit (`common/compare.py`). The bins which differ because the simulators do are named in `differences*.txt`, each with its reason |

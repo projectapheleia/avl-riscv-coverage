@@ -234,7 +234,8 @@ and whatever was flushed for it.
      - taken_branch, jump, trap, trap_return
      - What came between the two instructions. taken_branch : a conditional branch which was
        taken, the later instruction is its target. jump : the later instruction is the target
-       of a jal or jalr. trap : an instruction which raised an exception, the later instruction
+       of a jump of any kind (jal, jalr, those of the compressed extensions, cm.jt, cm.jalt,
+       cm.popret). trap : an instruction which raised an exception, the later instruction
        is the first of the handler. trap_return : mret or sret, the later instruction is the
        one returned to
 
@@ -288,8 +289,10 @@ Limits
   before a discontinuity. A pipeline which forwards from further back has other dependencies at
   a distance of two or more, which are not covered.
 - **Interrupts.** A trap is found from the instruction which raised it (:any:`discontinuity`).
-  An interrupt has no such instruction, so the first instruction of an interrupt handler is
-  counted as following the instruction executed before it. The trap bin needs the commit log.
+  An interrupt has no such instruction, nor has the exception of a fetch, so the first
+  instruction of the handler is counted as following the instruction executed before it,
+  whatever that was : a branch or jump before it is not a discontinuity, as its target was not
+  executed. The trap bin needs the commit log.
 - **Instructions which trap.** An instruction which traps is still counted as reading its
   operands : the dependency was there to be detected. It writes nothing, so is never the
   instruction which writes. The first instruction of a handler depends on the instruction before

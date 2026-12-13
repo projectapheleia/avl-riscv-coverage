@@ -23,6 +23,7 @@ Apheleia Verification Library Documentation
    coverage/isa_plan
    coverage/csr_plan
    coverage/memory_plan
+   coverage/discontinuities_plan
    coverage/hazards_plan
    packages/packages
    examples/examples

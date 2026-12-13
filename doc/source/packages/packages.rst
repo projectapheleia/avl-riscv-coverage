@@ -27,6 +27,9 @@ The CSR coverage - how each CSR was accessed, the values of its fields, and the 
 The memory coverage - every fetch, load and store as physical memory protection decided it and as its address was translated -
 is described in :doc:`../coverage/memory_plan`. Its packages are in ``coverage_packages/memory``.
 
+The discontinuity coverage - every transfer of control, one after another, and the traps as transfers - is described in
+:doc:`../coverage/discontinuities_plan`. Its packages are in ``coverage_packages/discontinuities``.
+
 The hazard coverage - an instruction which uses a register, memory or a CSR the instruction before it used - is described in
 :doc:`../coverage/hazards_plan`. Its packages are in ``coverage_packages/hazards``.
 
@@ -54,6 +57,20 @@ instructions. Coverage of a sequence is usually of types of instruction, not of 
      - The size of the memory access of a load, store or atomic instruction
    * - :any:`discontinuity`
      - What an instruction is the first instruction after: a taken branch, a jump, a trap or a trap return
+   * - :any:`transfer`
+     - The same, more finely (:any:`TRANSFERS`): the kind of a jump (call, return, co-routine swap ...), an exception or
+       an interrupt. :any:`transfer_class` is its class, without the kinds of jump
+   * - :any:`flow`
+     - How control left an instruction which completed: sequential, or the transfer it made
+   * - :any:`transfer_made`
+     - The transfer an encoding makes, when it makes one
+   * - :any:`branch_taken`
+     - Whether a conditional branch was taken
+   * - :any:`successor`
+     - The address of the instruction which follows an instruction in execution, from its operands: where an interrupt
+       taken after it interrupted the program
+   * - :any:`not_executed`
+     - The instruction which would have been executed after an instruction, and was not
 
 Coverage of Memory Accesses
 ---------------------------
@@ -83,7 +100,8 @@ worked out from the CSRs and the contents of memory, as :doc:`../coverage/memory
     COVERPACKAGES.append(Superpages())
 
 :any:`AccessCoverPackage` adds a covergroup from the bins of each coverpoint (``group``), and samples it by naming the bin
-each coverpoint hits (``hit``).
+each coverpoint hits (``hit``). It is a :any:`NamedCoverPackage`, which any coverage whose bins have names can be written
+with: the discontinuity coverage is.
 
 Coverage of CSRs
 ----------------

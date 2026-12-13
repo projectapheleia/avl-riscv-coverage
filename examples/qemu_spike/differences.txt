@@ -23,3 +23,18 @@ Memory/PMP/pmp0 : matching : napot
 Memory/PMP/pmp0 : match : whole
 Memory/PMP/pmp0 : applies : machine_unlocked
 Memory/PMP/pmp0 : priority : only
+
+# and each time around the loop is a jump : a transfer, to an address in the page, to a jump, made one
+# instruction after the transfer before. These bins also count the other jumps, and the other transfers
+# of machine mode
+Discontinuities/transfers : kind : jump
+Discontinuities/transfers : mode : M
+Discontinuities/transfer/jump : distance : within_256
+Discontinuities/transfer/jump : page : same_page
+Discontinuities/transfer/jump : target : jump
+Discontinuities/transfer/jump : not_executed : computational
+Discontinuities/sequence/consecutive : after_jump : jump
+Discontinuities/sequence/run : jump : 1
+
+# The first time is not made at all where the simulation stops at the write : a run of instructions ends with it
+Discontinuities/sequence/run : jump : 5_to_8

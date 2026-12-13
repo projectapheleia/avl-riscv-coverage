@@ -11,6 +11,7 @@ from ._coverage import (
     CoverPackage,
     FloatingPointCoverPackage,
     InstructionCoverPackage,
+    NamedCoverPackage,
     VectorCoverPackage,
     VectorType,
     add_operand_bins,
@@ -45,7 +46,25 @@ from ._simulators import SIMULATORS, parse_trace, trace_format
 from ._spike import parse_spike_log
 from ._trace import TRACE, Trace
 from ._tracer import Tracer
-from ._types import DISCONTINUITIES, INSTRUCTION_TYPES, access_size, discontinuity, instruction_type, memory_used, register_operands, registers_used
+from ._types import (
+    DISCONTINUITIES,
+    INSTRUCTION_TYPES,
+    TRANSFER_CLASSES,
+    TRANSFERS,
+    access_size,
+    branch_taken,
+    discontinuity,
+    flow,
+    instruction_type,
+    memory_used,
+    not_executed,
+    register_operands,
+    registers_used,
+    successor,
+    transfer,
+    transfer_class,
+    transfer_made,
+)
 
 # Add version
 __version__ : str = "0.0.1"
@@ -53,6 +72,7 @@ __version__ : str = "0.0.1"
 __all__ = [
     "COVERPACKAGES",
     "CoverPackage",
+    "NamedCoverPackage",
     "InstructionCoverPackage",
     "FloatingPointCoverPackage",
     "VectorCoverPackage",
@@ -151,6 +171,15 @@ __all__ = [
     "INSTRUCTION_TYPES",
     "DISCONTINUITIES",
     "discontinuity",
+    "TRANSFERS",
+    "TRANSFER_CLASSES",
+    "transfer",
+    "transfer_class",
+    "transfer_made",
+    "flow",
+    "branch_taken",
+    "successor",
+    "not_executed",
     "instruction_type",
     "register_operands",
     "registers_used",

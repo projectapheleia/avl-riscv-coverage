@@ -143,7 +143,8 @@ two, which redirects the program (:any:`discontinuity`):
    * - taken_branch
      - A conditional branch which was taken. The later instruction is its target
    * - jump
-     - jal or jalr. The later instruction is its target
+     - A jump of any kind: jal, jalr, those of the compressed extensions, the jumps of Zcmt (cm.jt, cm.jalt) and the
+       returns of Zcmp (cm.popret, cm.popretz). The later instruction is its target
    * - trap
      - An instruction which raised an exception. The later instruction is the first of the trap handler
    * - trap_return
@@ -231,8 +232,9 @@ Limits
 - **Distance.** Only the instruction executed immediately before is considered, and the one before a discontinuity. A
   pipeline which forwards from two or three instructions back has other dependencies at those distances, which are not
   covered.
-- **Interrupts.** A trap is found from the instruction which raised the exception. An interrupt has none, so the first
-  instruction of an interrupt handler is counted as following the instruction executed before it.
+- **Interrupts.** A trap is found from the instruction which raised the exception. An interrupt has none, nor has the
+  exception of a fetch, so the first instruction of the handler is counted as following the instruction executed before
+  it. A branch or a jump before it is not a discontinuity: its target was not executed.
 - **Timing.** The coverage is of the order instructions were executed in. Whether two instructions were in the pipeline
   together - they are not, if the first was followed by a stall or an interrupt - is not known.
 - **Traps.** An instruction which trapped wrote nothing. The first instruction of the handler is not counted as

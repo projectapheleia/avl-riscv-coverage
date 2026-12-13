@@ -17,9 +17,7 @@ import functools
 import os
 from collections.abc import Callable
 
-import avl
-
-from ._coverage import CoverPackage, xlen
+from ._coverage import NamedCoverPackage, xlen
 
 PAGE = 4096
 
@@ -83,60 +81,11 @@ def pmp_count() -> int:
     return 0 if count <= 0 else min(64, max(8, count // 8 * 8))
 
 
-class AccessCoverPackage(CoverPackage):
-
-    def __init__(self, name : str) -> None:
-        """
-        Coverage of the accesses to memory (:any:`Access`) : covergroups whose coverpoints each have a
-        list of named bins, and are hit by naming one
-
-        :param name: Coverage Package name
-        :type name: str
-        """
-        super().__init__(name)
-        self.cgs = {}
-        self.values = {}
-        # Bin of each name, of each coverpoint, of each covergroup
-        self.bins = {}
-
-    def group(self, path : str, points : dict[str, list[str]]) -> avl.Covergroup:
-        """
-        Add a covergroup
-
-        :param path: Name of the covergroup
-        :type path: str
-        :param points: Bins of each coverpoint, by its name. A coverpoint with no bins is not made
-        :type points: dict[str, list[str]]
-        :return: Covergroup
-        :rtype: avl.Covergroup
-        """
-        cg = avl.Covergroup(path, None)
-        self.bins[path] = {}
-        for point, bins in points.items():
-            if not bins:
-                continue
-            index = {b: i for i, b in enumerate(bins)}
-            cp = cg.add_coverpoint(point, lambda point=point, index=index: index.get(self.values.get(point, None), None))
-            for b, i in index.items():
-                cp.add_bin(b, i)
-            self.bins[path][point] = {b: (cp.get_child(b), i) for b, i in index.items()}
-        self.cgs[path] = cg
-        return cg
-
-    def hit(self, path : str, **values : str | None) -> None:
-        """
-        Sample a covergroup
-
-        :param path: Name of the covergroup. One which was not made is ignored
-        :type path: str
-        :param values: Bin hit of each coverpoint, by its name. None, or a name which is not a bin, hits nothing
-        """
-        # Only the bin named can be hit, so it alone is sampled : sampling the covergroup would check every bin
-        self.values = values
-        for point, bins in self.bins.get(path, {}).items():
-            b, index = bins.get(values.get(point, None), (None, None))
-            if b is not None:
-                b.sample(index)
+class AccessCoverPackage(NamedCoverPackage):
+    """
+    Coverage of the accesses to memory (:any:`Access`) : covergroups whose coverpoints each have a
+    list of named bins, and are hit by naming one (:any:`NamedCoverPackage`)
+    """
 
 
 def _has_(extension : str) -> bool:

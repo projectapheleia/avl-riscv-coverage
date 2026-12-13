@@ -26,6 +26,9 @@ All Modules
    avl_riscv_coverage.coverage_packages.csr._machine
    avl_riscv_coverage.coverage_packages.csr._supervisor
    avl_riscv_coverage.coverage_packages.csr._unprivileged
+   avl_riscv_coverage.coverage_packages.discontinuities._sequences
+   avl_riscv_coverage.coverage_packages.discontinuities._transfers
+   avl_riscv_coverage.coverage_packages.discontinuities._traps
    avl_riscv_coverage.coverage_packages.hazards._csr
    avl_riscv_coverage.coverage_packages.hazards._memory
    avl_riscv_coverage.coverage_packages.hazards._registers

@@ -144,6 +144,9 @@ coverage. The parsers do not make the simulators the same processor, and the cov
 - on the spike machine of QEMU, time is not a CSR (rdtime is an illegal instruction), misa cannot be written and there are fewer \
   performance counters
 - spike does not wait at a wfi. QEMU waits for an interrupt, for ever if there is none to come
+- spike looks for an interrupt before a CSR instruction, a trap or a trap return, and otherwise only every few thousand instructions: \
+  one made pending by a store is taken some instructions later. It logs the instruction the interrupt is taken in place of before \
+  the interrupt; that instruction was not executed, and is not traced until it is
 - spike stops when it next looks at tohost, some thousands of instructions after the write which ends the test. QEMU stops at the write, or a few \
   instructions later
 - the registers the boot rom leaves (a1, the address of the device tree, and a2) are not the same

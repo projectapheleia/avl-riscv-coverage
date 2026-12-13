@@ -182,8 +182,8 @@ Limits
 
 - **Distance.** Only the instruction executed immediately before is considered, and for a load
   the one before a discontinuity.
-- **Interrupts.** The first instruction of an interrupt handler is counted as following the
-  instruction executed before it (:any:`discontinuity`).
+- **Interrupts.** The first instruction of the handler of an interrupt, or of the exception of
+  a fetch, is counted as following the instruction executed before it (:any:`discontinuity`).
 - **Instructions which trap.** An access which raised an exception was not made, and is not
   counted.
 - **Translation.** The addresses compared are those of the log, which are virtual. Two virtual addresses
