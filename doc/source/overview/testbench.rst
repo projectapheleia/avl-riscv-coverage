@@ -1,5 +1,5 @@
-Coverage in a Testbench
-=======================
+Coverage in a Testbench : RVFI
+==============================
 
 A testbench which simulates the RTL of a core can collect the coverage of the program the core
 executes, without a simulator log. The core reports each instruction as it retires on its

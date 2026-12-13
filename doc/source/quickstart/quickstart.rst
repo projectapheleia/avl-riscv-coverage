@@ -64,6 +64,38 @@ A script is provided to setup a python virtual environment and install all depen
     cd avl-riscv_coverage
     source avl-riscv-coverage.sh
 
+Collecting Coverage
+-------------------
+
+Coverage is collected from the elf file of a test and one of three records of its execution.
+
+**SPIKE** : the log of spike (:ref:`trace-spike`)
+
+.. code-block:: bash
+
+    spike -l --log-commits --log=test.log --isa=rv64gc test.elf
+    avl-riscv-coverage --elf test.elf --trace test.log --html
+
+**QEMU** : the log of QEMU (:ref:`trace-qemu`)
+
+.. code-block:: bash
+
+    qemu-system-riscv64 -M spike -cpu rv64,h=false -nographic -bios test.elf \
+        -accel tcg,one-insn-per-tb=on -d exec,cpu,fpu,int,nochain -D test.log
+    avl-riscv-coverage --elf test.elf --trace test.log --html
+
+**RVFI** : the RISC-V Formal Interface of a core, in a cocotb testbench which simulates its RTL (:doc:`../overview/testbench`)
+
+.. code-block:: python
+
+    rc.setup("program.elf")
+    monitor = rc.RvfiMonitor("monitor", env)
+    coverage = rc.RvfiCoverage("coverage", env)
+    monitor.item_export.connect(coverage.items)
+
+The report of the first two is ``output/html/index.html``. A testbench writes coverage.json, which ``avl-riscv-coverage-report``
+makes the report from (:doc:`../overview/report`).
+
 Building The Docs
 -----------------
 

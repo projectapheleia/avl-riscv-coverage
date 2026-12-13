@@ -1,5 +1,5 @@
-Trace File
-==========
+Trace File : SPIKE and QEMU
+===========================
 
 The trace is the log of a simulator: `spike <https://github.com/riscv-software-src/riscv-isa-sim>`_ or `QEMU <https://www.qemu.org>`_. \
 Which of the two wrote a log is told from the log, or given with ``--simulator``.
@@ -28,6 +28,8 @@ A testbench which simulates the RTL of a core gives the tracer what the core rep
      qemu -> pq -> tracer;
      tracer -> trace;
    }
+
+.. _trace-spike:
 
 SPIKE
 -----
@@ -58,6 +60,8 @@ A log of commits alone (``--log-commits`` without ``-l``) is also accepted, but 
 
 Only instructions executed from the elf file are traced, so the boot rom of the simulator is ignored. If the encoding in the trace is not that \
 of the elf file (self modifying code) the encoding of the trace is used.
+
+.. _trace-qemu:
 
 QEMU
 ----

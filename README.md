@@ -1,18 +1,27 @@
 # AVL RISCV Coverage - Apheleia Verification Library RISCV Coverage Framework
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.7%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 
 
-AVL  RISCV Coverage has been developed by experienced, industry professional verification engineers to provide a framework \
-and library of base classes for developing functional coverage for RISCV processors in [Python](https://www.python.org/) using \
-the compiled test code and trace files. Coverage can be generated from higher level models with no HDL intermediate.
+AVL RISCV Coverage has been developed by experienced, industry professional verification engineers to provide a framework \
+and library of base classes for developing functional coverage for RISCV processors in [Python](https://www.python.org/).
+
+Coverage is collected from the elf file of a test and a record of its execution, which can come from any of three sources:
+
+| Source | What executes the test | Collected with |
+|---|---|---|
+| [**SPIKE**](#spike) | The [spike](https://github.com/riscv-software-src/riscv-isa-sim) instruction set simulator | `avl-riscv-coverage`, from the log of spike |
+| [**QEMU**](#qemu) | The [QEMU](https://www.qemu.org) emulator | `avl-riscv-coverage`, from the log of QEMU |
+| [**RVFI**](#rvfi) | The RTL of a core, in a [cocotb](https://www.cocotb.org) testbench | `RvfiMonitor` and `RvfiCoverage`, from the RISC-V Formal Interface of the core |
+
+With SPIKE or QEMU no RTL simulation is needed. All three give what they report to the same tracer, so the coverage packages and the report are the same whichever is used. See [Collecting Coverage](#-collecting-coverage).
 
 - Although a default instr_dict.json is provided, it can be overridden on the commandline.
 
-- An elf file and a trace are required: the log of [spike](https://github.com/riscv-software-src/riscv-isa-sim) or of [QEMU](https://www.qemu.org). The elf file is read directly, no RISCV toolchain is needed.
+- The elf file is read directly, no RISCV toolchain is needed.
 
-- Coverage of all instructions executed, and of all operands of each instruction, is provided for the base and extensions of the elf file.
+- Coverage of the architecture is provided for the base and extensions of the elf file: the instructions, the CSRs, memory protection and translation, and hazards between instructions. See [Coverage Packages](#-coverage-packages).
 
 - Additional coverage packages can be added from the commandline.
 
@@ -38,6 +47,152 @@ options:
   --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
 ```
+
+---
+
+## 🔬 Collecting Coverage
+
+### SPIKE
+
+Run the test on spike with a log, and give the elf file and the log to `avl-riscv-coverage`:
+
+```sh
+spike -l --log-commits --log=test.log --isa=rv64gc test.elf
+avl-riscv-coverage --elf test.elf --trace test.log --html
+```
+
+`-l` alone is enough for the coverage of instructions and their operands. `--log-commits` adds what each instruction did, and is needed for the coverage of values, modes and exceptions.
+
+### QEMU
+
+Run the test on QEMU, one instruction to a translation block, and give the elf file and the log to `avl-riscv-coverage`:
+
+```sh
+qemu-system-riscv64 -M spike -cpu rv64,h=false -nographic -bios test.elf \
+    -accel tcg,one-insn-per-tb=on -d exec,cpu,fpu,int,nochain -D test.log
+avl-riscv-coverage --elf test.elf --trace test.log --html
+```
+
+`-d exec,int` alone is enough for the coverage of instructions and their operands. `cpu` and `fpu` are needed for the coverage of values, modes and exceptions. QEMU logs less than spike: the vector registers and some memory accesses and CSRs are not traced.
+
+Which simulator wrote a log is told from the log, or given with `--simulator`.
+
+### RVFI
+
+A core which has a [RISC-V Formal Interface](https://github.com/YosysHQ/riscv-formal/blob/main/docs/rvfi.md) is covered as its RTL is simulated, without a simulator log. In an AVL ([avl-core](https://pypi.org/project/avl-core/)) testbench, build an `RvfiMonitor` for each hart and one `RvfiCoverage`:
+
+```python
+import avl
+import avl_riscv_coverage as rc
+import cocotb
+
+class env(avl.Env):
+    def __init__(self, name, parent):
+        super().__init__(name, parent)
+        self.monitor = rc.RvfiMonitor("monitor", self)
+        self.coverage = rc.RvfiCoverage("coverage", self)
+        self.monitor.item_export.connect(self.coverage.items)
+
+    # run_phase : start the clock, reset the core, raise an objection and drop it when the program ends
+
+@cocotb.test
+async def test(dut):
+    rc.setup("program.elf")
+    avl.Factory.set_variable("env.monitor.hdl", dut.cpu)
+    avl.Factory.set_variable("env.monitor.clk", dut.clk)
+    await env("env", None).start()
+```
+
+coverage.json is written when the simulation ends, and `avl-riscv-coverage-report` makes the html report from it. RVFI has only the integer registers and does not give the cause of a trap, so the floating point and vector values, and the exceptions, are not covered.
+
+### Which to use
+
+| | SPIKE | QEMU | RVFI |
+|---|---|---|---|
+| Needs | spike | QEMU | The RTL of a core with an RVFI, and a cocotb testbench |
+| Instructions and operands | ✅ | ✅ | ✅ |
+| Integer values and privilege modes | ✅ | ✅ | ✅ |
+| Exceptions and interrupts | ✅ | ✅ | ❌ |
+| Floating point values, rounding modes and flags | ✅ | ✅ | ❌ |
+| Vector values | ✅ | ❌ | ❌ |
+| CSR writes | ✅ | Those QEMU logs | Those the monitor is given |
+| Example | [basic](examples/basic) | [qemu](examples/qemu) | [rvfi](examples/rvfi) |
+
+The detail of each is in the documentation: [trace](doc/source/overview/trace.rst) for SPIKE and QEMU, [testbench](doc/source/overview/testbench.rst) for RVFI.
+
+## 🎯 Coverage Packages
+
+Four groups of coverage packages are provided in [coverage_packages](avl_riscv_coverage/coverage_packages), and all are loaded unless `--no-default-packages` is given. Each group is a top level of the report. The extensions covered are those of the elf file and `--extensions`.
+
+The coverage is of the architecture, not of an implementation: a CSR, field or value a processor does not have is a bin which stays open, for the user to waive.
+
+| Group | Covers | Plan | Covergroups | Coverpoints | Bins |
+|---|---|---|--:|--:|--:|
+| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, and the cases its section of the specification singles out | [isa_plan](doc/source/coverage/isa_plan.rst) | 1,975 | 10,603 | 116,163 |
+| [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 630 | 1,649 |
+| [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 21 | 132 | 486 |
+| [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
+| **Total** | | | **2,193** | **11,594** | **120,206** |
+
+The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
+
+Each package is documented in its own file, and that documentation is both the coverage plan and the reference: every covergroup, coverpoint and bin, and the section of the specification it comes from. The documentation pages are generated from it.
+
+### ISA
+
+One package for each chapter of the specification.
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_instructions.py` | Every instruction of each extension was executed, in every privilege mode it can be | 29 | 114 | 3,857 |
+| `_operands.py` | Every operand of every instruction - its registers and immediates - took each of its values | 962 | 3,263 | 83,225 |
+| `_rv_i.py` | RV32I / RV64I: the values each base instruction computes with, the cases its section singles out, and its exceptions | 52 | 259 | 1,057 |
+| `_m.py` | M: the signs and extremes of multiplication and division, and the division cases with a defined result | 13 | 78 | 363 |
+| `_a.py` | A: the orderings, outcomes and values of the atomic instructions | 22 | 110 | 556 |
+| `_f_d.py` | F, D, Zfh: rounding modes, operand classes, results and exception flags | 90 | 427 | 3,161 |
+| `_zfa.py` | Zfa: constants, minimum and maximum, rounding to an integer, modular conversion, moves and quiet comparisons | 22 | 103 | 630 |
+| `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 52 | 121 | 537 |
+| `_zc.py` | Zcb, Zcmp, Zcmt: the further loads, stores and extensions, function entry and exit, and table jumps | 19 | 65 | 433 \* |
+| `_b.py` | B: the bits a shift or narrow operation discards, counts and indices at their extremes | 43 | 198 | 872 |
+| `_zk.py` | Scalar cryptography: the part of a register an instruction uses and the part it must ignore | 25 | 90 | 329 |
+| `_v.py` | V: every instruction with each vtype, vl, mask and policy, and the values of its elements | 627 | 5,679 | 20,890 |
+| `_zicsr.py` | Zicsr: when a CSR is read and written, and which accesses are legal from which mode | 6 | 38 | 164 |
+| `_zicond.py` | Zicond: a value passed or replaced by zero | 2 | 10 | 48 |
+| `_zicbo.py` | CMO: where in the cache block the address lies, the modes, and the enables | 4 | 17 | 69 |
+| `_privileged.py` | Machine, S: the privileged instructions and the exceptions an instruction can raise, in each mode | 5 | 14 | 58 |
+| `_h.py` | H: the hypervisor instructions, and what virtualisation changes, in the five modes | 21 | 82 | 347 |
+
+\* Zcmp and Zcmt cannot be had with the compressed floating point instructions, so `_zc.py` is counted for RV64IMAC with Zba, Zbb, Zcb, Zcmp and Zcmt, and is not in the totals.
+
+### CSR
+
+One package for each privilege level.
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_unprivileged.py` | The floating point CSRs, the vector CSRs, and the counters and timers | 15 | 86 | 246 |
+| `_machine.py` | Identification, trap setup and handling, configuration, memory protection and the counters | 42 | 268 | 705 |
+| `_supervisor.py` | Trap setup and handling, configuration and address translation | 11 | 87 | 231 |
+| `_hypervisor.py` | The CSRs with which a hypervisor controls a guest, and the virtual supervisor CSRs | 23 | 189 | 467 |
+
+### Memory
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode | 17 | 85 | 297 |
+| `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, and each reason for a page fault | 4 | 47 | 189 |
+
+### Hazards
+
+A hazard is only counted if the write which makes it one changed the value.
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_registers.py` | A register the instruction before used: by type of instruction, for every operand, across a branch, jump or trap, and from an instruction which was not executed | 101 | 211 | 1,845 |
+| `_memory.py` | Memory the instruction before accessed, at least one of the two writing it | 4 | 13 | 44 |
+| `_csr.py` | A CSR the instruction before wrote: read by a CSR instruction, or used without being named (rounding mode, flags, the state a trap return restores) | 1 | 5 | 19 |
+
+Further packages are added with `--packages`; see [packages](doc/source/packages/packages.rst) for how to write one.
 
 ---
 
@@ -81,7 +236,7 @@ In order to build the documentation you must have installed the development buil
 
 ### Build from Source
 ```sh
-cd docs
+cd doc
 make html
 <browser> build/html/index.html
 ```
