@@ -42,10 +42,6 @@ examples/qemu_spike/html/
 examples/regression/coverage/
 examples/regression/html/
 examples/regression/rank/
-examples/closure*/closure.S
-examples/closure/missing.txt
-examples/closure/coverage/
-examples/closure/html/
 
 # Personal skill output (reviews, reports) : never part of the repository
 users/

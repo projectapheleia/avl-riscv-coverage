@@ -56,7 +56,6 @@ the two execute the test the same way, which the qemu_spike example checks. They
 
 - the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
-- the closure example does not end on QEMU: its generated test waits for an interrupt (wfi) which spike does not wait for
 - the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
 - the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
@@ -107,8 +106,6 @@ ISA/I/instructions : supervisor_mode : absent
 | [qemu_spike](qemu_spike) | The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin which is hit compared hit by hit (`common/compare.py`). The bins which differ because the simulators do are named in `differences*.txt`, each with its reason |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
 | [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
-| [closure](closure) | Coverage closure: a test generated from the coverage of another (`avl-riscv-coverage-generate`), with a snippet for each bin it missed. The two merged cover every instruction in every mode, and every operand |
-| [closure_custom](closure_custom) | Coverage closure of your own coverage, with `--generators`: a generator for each covergroup of custom_package, and `--scope` to keep the test to them |
 | [api](api) | Using the library from python, without collecting coverage |
 
 `common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the comparison of two runs (`compare.py`), the startup code

@@ -20,7 +20,6 @@ Apheleia Verification Library Documentation
    overview/trace
    overview/testbench
    overview/report
-   overview/closure
    coverage/isa_plan
    coverage/csr_plan
    coverage/memory_plan

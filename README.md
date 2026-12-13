@@ -18,8 +18,6 @@ the compiled test code and trace files. Coverage can be generated from higher le
 
 - Output is generated in AVL coverage.json and optionally rendered into a hierarchical html report, with the coverage of every level.
 
-- A test which completes the coverage can be generated from it: a snippet of assembly for each bin which was not hit (`avl-riscv-coverage-generate`).
-
 ```sh
 usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--html] [--verbose]
 
@@ -39,27 +37,6 @@ options:
   --output OUTPUT       Output directory for report
   --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
-```
-
-```sh
-usage: avl-riscv-coverage-generate [-h] [--output OUTPUT] [--scope [SCOPE ...]] [--generators [GENERATORS ...]] [--entry ENTRY] [--missing MISSING] [--no-default-generators] [--clint CLINT] [--ref REF] [--verbose] coverage [coverage ...]
-
-positional arguments:
-  coverage              coverage.json files, or directories of them. They are merged
-
-options:
-  -h, --help            show this help message and exit
-  --output OUTPUT       Assembly file to write (default: closure.S)
-  --scope [SCOPE ...]   Levels of the hierarchy to close (e.g. ISA/M ISA/I/operands). Default: all
-  --generators [GENERATORS ...]
-                        List of directories of python files containing generators, in addition to those provided
-  --entry ENTRY         Name of the function the test is (default: main)
-  --missing MISSING     File to write the bins which have no snippet to, each with the reason
-  --no-default-generators
-                        Do not load the generators provided with the tool
-  --clint CLINT         Address of the core local interruptor, whose timer ends a wfi (default: 0x2000000)
-  --ref REF             Pointer to instr_dict.json (default: ./avl-riscv-coverage/avl_riscv_coverage/instr_dict.json)
-  --verbose             List the bins which have no snippet
 ```
 
 ---

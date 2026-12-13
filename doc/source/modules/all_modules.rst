@@ -9,7 +9,6 @@ All Modules
    avl_riscv_coverage._csrs
    avl_riscv_coverage._describe
    avl_riscv_coverage._elf
-   avl_riscv_coverage._generate
    avl_riscv_coverage._instr
    avl_riscv_coverage._isa
    avl_riscv_coverage._memory
@@ -23,18 +22,6 @@ All Modules
    avl_riscv_coverage._trace
    avl_riscv_coverage._tracer
    avl_riscv_coverage._types
-   avl_riscv_coverage.coverage_generators.hazards._csr
-   avl_riscv_coverage.coverage_generators.hazards._memory
-   avl_riscv_coverage.coverage_generators.hazards._registers
-   avl_riscv_coverage.coverage_generators.isa._a
-   avl_riscv_coverage.coverage_generators.isa._c
-   avl_riscv_coverage.coverage_generators.isa._f_d
-   avl_riscv_coverage.coverage_generators.isa._instructions
-   avl_riscv_coverage.coverage_generators.isa._m
-   avl_riscv_coverage.coverage_generators.isa._operands
-   avl_riscv_coverage.coverage_generators.isa._privileged
-   avl_riscv_coverage.coverage_generators.isa._rv_i
-   avl_riscv_coverage.coverage_generators.isa._zicsr
    avl_riscv_coverage.coverage_packages.csr._hypervisor
    avl_riscv_coverage.coverage_packages.csr._machine
    avl_riscv_coverage.coverage_packages.csr._supervisor

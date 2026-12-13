@@ -98,12 +98,6 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression
      - Several tests: one hierarchical report of them merged (avl-riscv-coverage-report), and ranked with avl-coverage-analysis.
-   * - closure
-     - Coverage closure: a test generated from the coverage of another (avl-riscv-coverage-generate), with a snippet for each bin \
-       it missed. The two merged cover every instruction in every mode, and every operand.
-   * - closure_custom
-     - Coverage closure of your own coverage, with --generators: a generator for each covergroup of custom_package, and --scope to \
-       keep the test to them.
    * - api
      - Using the library from python, without collecting coverage.
    * - rvfi
@@ -130,7 +124,6 @@ See :doc:`../overview/trace` for where the two simulators differ. The expected.t
 - the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page \
   where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
-- the closure example does not end on QEMU: its generated test waits for an interrupt (wfi) which spike does not wait for
 - the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
 - the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
@@ -176,20 +169,6 @@ The second finds an instruction which reads the register written by the instruct
 hazard coverage provided with the tool (:doc:`../coverage/hazards_plan`), at its simplest:
 
 .. literalinclude:: ../../../examples/custom_package/packages/_dependency.py
-    :language: python
-
-Coverage Closure
-----------------
-
-The closure example runs a compiled C program, generates a test from its coverage and runs that (:doc:`../overview/closure`). \
-Its expected.txt checks the two merged: every instruction executed in every mode, every operand of every instruction with every value.
-
-.. literalinclude:: ../../../examples/closure/Makefile
-    :language: make
-
-The closure_custom example does the same for the coverage of the custom_package example, with a generator for each of its covergroups:
-
-.. literalinclude:: ../../../examples/closure_custom/generators/_branch.py
     :language: python
 
 Library
