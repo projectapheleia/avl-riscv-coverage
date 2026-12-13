@@ -3,7 +3,8 @@
 =========================================
 
 The rounding modes, operand classes, results and exception flags of every floating point
-instruction. D repeats the sections of F for double precision, and is covered the same way.
+instruction. D repeats the sections of F for double precision, and Zfh for half precision : they
+are covered the same way.
 
 Specification
 -------------
@@ -16,18 +17,23 @@ Specification
   Instruction*
 - Unprivileged ISA, *"D" Extension for Double-Precision Floating-Point* : the same sections, and
   *NaN Boxing of Narrower Values*
+- Unprivileged ISA, *"Zfh" and "Zfhmin" Extensions for Half-Precision Floating-Point* : the same
+  sections, and *"Zfhmin" Standard Extension for Minimal Half-Precision Floating-Point*
 
 Requires
 --------
 
 - F, and D for the ``ISA/D`` covergroups
+- Zfh for half precision. Zfhmin is the part of it which only loads, stores, moves and converts
+  half precision values : those instructions are ``ISA/Zfhmin``, with or without the rest of Zfh
+  (``ISA/Zfh``)
 - The commit log (spike -l --log-commits), except for rounding_mode
 
 Coverage
 --------
 
-``ISA/F/<section>/<mnemonic>``, ``ISA/D/<section>/<mnemonic>``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``ISA/F/<section>/<mnemonic>``, ``ISA/D/<section>/<mnemonic>``, ``ISA/Zfh/<section>/<mnemonic>``, ``ISA/Zfhmin/<section>/<mnemonic>``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A floating point instruction : its rounding mode, the class of each operand and of the result
 (zero, subnormal, infinity, NaN ...), and the exception flags it raises.
@@ -60,16 +66,17 @@ A floating point instruction : its rounding mode, the class of each operand and 
      - none, and those of NX, UF, OF, DZ, NV the instruction can raise
      - *Floating-Point Control and Status Register* : each accrued exception has been raised by
        the instruction. Arithmetic can raise NV OF UF NX, division also DZ, square root NV NX,
-       comparison and min / max NV, conversion to an integer NV NX
+       comparison and min / max NV, conversion to an integer NV NX, conversion to a narrower
+       format NV OF UF NX, and of an integer to half precision OF NX : it has integers beyond
+       its range
    * - fs1_class, fs2_class, fs3_class
      - All but fmv, loads and stores
      - negative_infinity, negative_normal, negative_subnormal, negative_zero, positive_zero,
        positive_subnormal, positive_normal, positive_infinity, signaling_nan, quiet_nan; and
        not_nan_boxed
      - *NaN Generation and Propagation*, *Subnormal Arithmetic* : each class of value as each
-       source. not_nan_boxed, for a single-precision source when the registers are wider : *NaN
-       Boxing of Narrower Values* - a value whose upper bits are not all ones must be treated as
-       the canonical NaN
+       source. not_nan_boxed, for a source narrower than the registers : *NaN Boxing of Narrower
+       Values* - a value whose upper bits are not all ones must be treated as the canonical NaN
    * - result_class
      - Instructions with a floating point result, but fmv
      - negative_infinity, negative_normal, negative_subnormal, negative_zero, positive_zero,
@@ -102,11 +109,11 @@ A floating point instruction : its rounding mode, the class of each operand and 
        positive_subnormal, positive_normal, positive_infinity, signaling_nan, quiet_nan
      - *Classify Instruction* : each bit of the result
    * - alignment
-     - flw fsw fld fsd
+     - flw fsw fld fsd flh fsh
      - aligned, offset_1 ... offset_<size - 1>
      - *Load and Store Instructions* : as the integer loads and stores
    * - exception
-     - flw fsw fld fsd
+     - flw fsw fld fsd flh fsh
      - none, address_misaligned, access_fault, page_fault
      - As the integer loads and stores
 
@@ -117,32 +124,34 @@ can be seen to be raised by it. A test covering flags must clear fflags first.
 from avl_riscv_coverage import (
     COVERPACKAGES,
     FP_CLASSES,
-    FP_FLAGS,
+    FP_PRECISIONS,
     ISA,
-    ROUNDING_MODES,
-    InstructionCoverPackage,
+    FloatingPointCoverPackage,
+    describe,
     extension_name,
     flen,
-    fp_class,
     modes,
-    xlen,
 )
 
 FLEN = flen()
 
-# Precision named in a mnemonic
-PRECISION = {"s": 32, "d": 64}
 INTEGER = {"w": (32, True), "wu": (32, False), "l": (64, True), "lu": (64, False)}
 
-MEMORY = {"flw": 4, "fsw": 4, "fld": 8, "fsd": 8}
+MEMORY = {"flh": 2, "fsh": 2, "flw": 4, "fsw": 4, "fld": 8, "fsd": 8}
+
+# Bits of the significand of each format : an integer with no more is converted exactly
+SIGNIFICAND = {"h": 11, "s": 24, "d": 53}
 
 # Section of the chapter each instruction is defined in. Any other is a conversion or move
 SECTIONS = {
-    "load_store": ("flw", "fsw", "fld", "fsd"),
+    "load_store": ("flh", "fsh", "flw", "fsw", "fld", "fsd"),
     "computational": ("fadd", "fsub", "fmul", "fdiv", "fsqrt", "fmin", "fmax", "fmadd", "fmsub", "fnmadd", "fnmsub"),
     "compare": ("feq", "flt", "fle"),
     "classify": ("fclass",),
 }
+
+# The extensions covered, in the order of the report
+EXTENSIONS = ["F", "D", "Zfhmin", "Zfh"]
 
 NX, UF, OF, DZ, NV = (1 << i for i in range(5))
 
@@ -167,19 +176,19 @@ def can_raise(mnemonic : str) -> int:
         if dst in INTEGER:
             return NV | NX
         if src in INTEGER:
-            # Exact when every integer is representable
-            return NX if INTEGER[src][0] > (24 if dst == "s" else 53) else 0
-        return NV | OF | UF | NX if (dst, src) == ("s", "d") else NV
+            # Exact when every integer is representable. Half precision has integers beyond its range
+            return (NX if INTEGER[src][0] > SIGNIFICAND[dst] else 0) | (OF if dst == "h" else 0)
+        return NV | OF | UF | NX if FP_PRECISIONS[dst] < FP_PRECISIONS[src] else NV
     return 0
 
 
-class FloatingPoint(InstructionCoverPackage):
+class FloatingPoint(FloatingPointCoverPackage):
 
     def __init__(self, extension : str) -> None:
         # Sections in the order of the specification
         order = list(SECTIONS) + ["conversion_move"]
         order.insert(2, order.pop())
-        super().__init__(extension, sorted((k for k, v in ISA.items() if v.extension == extension), key=lambda k: order.index(self.section(k))))
+        super().__init__(extension, sorted((k for k, v in ISA.items() if extension_name(v.extension) == extension), key=lambda k: order.index(self.section(k))))
 
     @staticmethod
     def section(mnemonic):
@@ -200,26 +209,18 @@ class FloatingPoint(InstructionCoverPackage):
         # fadd.s : one format. fcvt.d.s / fmv.x.w : destination then source
         op, *formats = mnemonic.split(".")
         dst, src = (formats[0], formats[-1])
-        src_width = PRECISION.get(src, 32 if src == "w" else None)
-        dst_width = PRECISION.get(dst, 32 if dst == "w" else None)
+        src_width = FP_PRECISIONS.get(src, 32 if src == "w" else None)
+        dst_width = FP_PRECISIONS.get(dst, 32 if dst == "w" else None)
 
-        if "rm" in enc.operands:
-            self.point(cg, "rounding_mode", ROUNDING_MODES + ["dyn"], lambda t: "dyn" if t.instr.operands["rm"] == 7 else ROUNDING_MODES[t.instr.operands["rm"]])
-            self.point(cg, "dynamic_rounding_mode", ROUNDING_MODES + ["invalid"],
-                       lambda t: None if t.instr.operands["rm"] != 7 or t.frm is None else ROUNDING_MODES[t.frm] if t.frm < 5 else "invalid")
+        self.rounding(cg, enc)
 
         # fmv moves bits, whatever they are
         if op != "fmv":
-            for name in ("fs1", "fs2", "fs3"):
-                if name in enc.operands:
-                    self.point(cg, f"{name}_class", FP_CLASSES + (["not_nan_boxed"] if FLEN > src_width else []),
-                               lambda t, name=name: fp_class(t.src.get(name, None), src_width, FLEN))
+            self.operand_classes(cg, enc, src_width)
             if "fd" in enc.operands:
-                self.point(cg, "result_class", FP_CLASSES, lambda t: fp_class(t.dst.get("fd", None), dst_width))
+                self.result_class(cg, dst_width)
 
-        if can_raise(mnemonic):
-            mask = can_raise(mnemonic)
-            self.flags(cg, "flags", [f if mask >> i & 1 else None for i, f in enumerate(FP_FLAGS)], lambda t: t.fflags)
+        self.raised(cg, can_raise(mnemonic))
 
         if op in ("fsgnj", "fsgnjn", "fsgnjx"):
             def signs(t):
@@ -231,16 +232,7 @@ class FloatingPoint(InstructionCoverPackage):
             self.point(cg, "signs", ["positive_positive", "positive_negative", "negative_positive", "negative_negative"], signs)
 
         if op in ("fmin", "fmax"):
-            def special(t):
-                a, b = fp_class(t.src.get("fs1", None), src_width, FLEN), fp_class(t.src.get("fs2", None), src_width, FLEN)
-                if a is None or b is None:
-                    return None
-                nans = sum(1 for c in (a, b) if c.endswith("nan") or c == "not_nan_boxed")
-                if nans:
-                    return "one_nan" if nans == 1 else "both_nan"
-                return "opposite_zeros" if {a, b} == {"negative_zero", "positive_zero"} else "other"
-
-            self.point(cg, "special", ["other", "opposite_zeros", "one_nan", "both_nan"], special)
+            self.special(cg, src_width)
 
         if op == "fcvt" and dst in INTEGER:
             width, signed = INTEGER[dst]
@@ -254,6 +246,12 @@ class FloatingPoint(InstructionCoverPackage):
 
 
 # The RV64 conversions of an extension are part of it
-for extension in ("F", "D"):
-    if FLEN is not None and xlen() and any(v.extension == extension for v in ISA.values()):
+for extension in EXTENSIONS:
+    if FLEN is not None and any(extension_name(v.extension) == extension for v in ISA.values()):
         COVERPACKAGES.append(FloatingPoint(extension))
+        if extension == "Zfhmin":
+            describe("ISA/Zfhmin", "The part of Zfh which every processor with half precision has : loads, stores, moves, and conversions to and from the other formats. "
+                                   "The instructions executed, their operands, and what each does.")
+        elif extension == "Zfh":
+            describe("ISA/Zfh", "Half precision floating point : arithmetic, comparison and classification, and conversions to and from integers. The instructions which only move "
+                                "and convert half precision values are Zfhmin. The instructions executed, their operands, and what each does.")

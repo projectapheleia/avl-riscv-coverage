@@ -100,12 +100,23 @@ _FLOAT_ = {
     "feq": "Set rd to 1 if rs1 equals rs2 : a quiet comparison", "flt": "Set rd to 1 if rs1 is less than rs2 : a signalling comparison",
     "fle": "Set rd to 1 if rs1 is less than or equal to rs2 : a signalling comparison",
     "fclass": "Classify the value : a mask of ten classes in rd",
+    # Zfa
+    "fli": "Load a constant from a table of 32", "fminm": "The lesser of rs1 and rs2, or NaN if either is", "fmaxm": "The greater of rs1 and rs2, or NaN if either is",
+    "fround": "Round to an integer, in the same format", "froundnx": "Round to an integer, in the same format, raising inexact if the value changes",
+    "fleq": "Set rd to 1 if rs1 is less than or equal to rs2 : a quiet comparison", "fltq": "Set rd to 1 if rs1 is less than rs2 : a quiet comparison",
+}
+
+_FLOAT_OTHER_ = {
+    "fcvtmod.w.d": "Convert double precision to a signed word, rounding towards zero : the low 32 bits of a value out of range",
+    "fmvh.x.d": "Copy the upper half of a double precision register, unchanged, to an integer register",
+    "fmvp.d.x": "Copy a pair of integer registers, unchanged, to a double precision register",
 }
 
 _FORMATS_ = {"s": "single precision", "d": "double precision", "q": "quad precision", "h": "half precision",
              "w": "a signed word", "wu": "an unsigned word", "l": "a signed doubleword", "lu": "an unsigned doubleword", "x": "an integer register"}
 
-_FLOAT_MEMORY_ = {"flw": "Load a single precision value", "fld": "Load a double precision value", "fsw": "Store a single precision value", "fsd": "Store a double precision value"}
+_FLOAT_MEMORY_ = {"flw": "Load a single precision value", "fld": "Load a double precision value", "fsw": "Store a single precision value", "fsd": "Store a double precision value",
+                  "flh": "Load a half precision value", "fsh": "Store a half precision value"}
 
 _COMPRESSED_ = {
     "c.nop": "No operation", "c.li": "Load the 6-bit immediate into rd", "c.mv": "Copy rs2 to rd",
@@ -131,6 +142,8 @@ def what(mnemonic : str) -> str | None:
         return _INTEGER_[m]
     if m in _FLOAT_MEMORY_:
         return _FLOAT_MEMORY_[m]
+    if m in _FLOAT_OTHER_:
+        return _FLOAT_OTHER_[m]
 
     # Compressed : its own line, or that of the instruction it expands to. The sp forms address from the stack pointer
     if m.startswith("c."):

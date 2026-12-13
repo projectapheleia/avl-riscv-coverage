@@ -1,0 +1,45 @@
+# The directed test of the half precision coverage. Every check is of something the test does on purpose
+
+# --- Two levels : what every processor with half precision has, and the rest of Zfh
+ISA/Zfhmin/instructions : any_mode : covered : 100%
+ISA/Zfh/instructions : any_mode : covered : 100%
+ISA/Zfhmin/conversion_move/fcvt.s.h : fs1_class : covered : 100%
+ISA/Zfh/conversion_move/fcvt.s.h : absent
+
+# --- Every class of value as each operand, and one which is not NaN boxed
+ISA/Zfh/computational/fadd.h : fs1_class : covered : 100%
+ISA/Zfh/computational/fadd.h : fs2_class : covered : 100%
+ISA/Zfh/computational/fadd.h : fs1_class : not_nan_boxed : 1
+ISA/Zfh/computational/fmadd.h : fs3_class : negative_subnormal : >=1
+ISA/Zfh/classify/fclass.h : class : covered : 100%
+
+# --- Every flag of division; the special cases of min / max; a comparison of a signaling NaN
+ISA/Zfh/computational/fdiv.h : flags : covered : 100%
+ISA/Zfh/computational/fdiv.h : flags : DZ : 1
+ISA/Zfh/computational/fmin.h : special : covered : 100%
+ISA/Zfh/compare/feq.h : flags : NV : 2
+ISA/Zfh/compare/feq.h : result : covered : 100%
+
+# --- Every rounding mode, and one which is not a rounding mode
+ISA/Zfh/computational/fdiv.h : rounding_mode : covered : 100%
+ISA/Zfh/computational/fdiv.h : dynamic_rounding_mode : covered : 100%
+ISA/Zfh/computational/fdiv.h : dynamic_rounding_mode : invalid : 1
+ISA/Zfh/conversion_move/fcvt.h.l : rounding_mode : covered : 100%
+
+# --- Half precision holds 11 bits, and nothing above 65504 : an integer can be inexact, or overflow
+ISA/Zfh/conversion_move/fcvt.h.w : flags : covered : 100%
+ISA/Zfh/conversion_move/fcvt.h.w : flags : OF : 2
+ISA/Zfh/conversion_move/fcvt.h.w : flags : NV : absent
+# A conversion from a wider format can do everything but divide by zero
+ISA/Zfhmin/conversion_move/fcvt.h.d : flags : covered : 100%
+ISA/Zfhmin/conversion_move/fcvt.h.s : flags : covered : 100%
+ISA/Zfhmin/conversion_move/fcvt.h.s : flags : DZ : absent
+# One to a wider format is exact : only a signaling NaN raises a flag
+ISA/Zfhmin/conversion_move/fcvt.s.h : flags : NV : 1
+ISA/Zfhmin/conversion_move/fcvt.s.h : flags : NX : absent
+ISA/Zfh/conversion_move/fcvt.w.h : result : covered : 100%
+
+# --- Loads and stores : misaligned, and where there is no memory
+ISA/Zfhmin/load_store : covered : 100%
+ISA/Zfhmin/load_store/flh : exception : address_misaligned : 1
+ISA/Zfhmin/load_store/fsh : exception : access_fault : 1

@@ -5,6 +5,7 @@ _rv_i.py
 _m.py
 _a.py
 _f_d.py
+_zfa.py
 _c.py
 _b.py
 _zicsr.py
