@@ -1,0 +1,18 @@
+# The bins which are not the same from PicoRV32 and from spike : they do not execute the end of the test
+# the same way
+
+# The test writes to tohost, then jumps to itself (start.S : 1: j 1b). The testbench stops at the first
+# jump. spike stops when it next looks at tohost, some thousands of times around the loop later : the
+# jump is executed that many times more
+ISA/C/instructions : *_mode : c.j
+ISA/C/operands/c.j : c_imm12 : zero
+ISA/C/control_transfer/c.j : direction : self
+ISA/C/alignment : instruction : 16_bit_unaligned
+ISA/C/alignment : target : unaligned
+
+# and its fetch, in machine mode, is checked that many times more. These bins also count the loads and
+# stores, which are compared where they are counted alone (access : load, access : store)
+Memory/PMP/access : access : fetch
+Memory/PMP/access : mode : M
+Memory/PMP/access : rule : m_no_match
+Memory/Translation/access : translation : machine

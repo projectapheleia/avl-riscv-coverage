@@ -500,6 +500,7 @@ class Tracer:
     - :any:`Tracer.commit` : it completed, with what it wrote. Without a fetch before it, the instruction is
       traced by its commit
     - :any:`Tracer.exception` then :any:`Tracer.tval` : it raised an exception, or the fetch of an instruction did
+    - :any:`Tracer.trap` : it trapped, for a reason the trace does not give
     - :any:`Tracer.interrupt` : an interrupt was taken in place of the next instruction
     - :any:`Tracer.end` : the log has ended. It gives the number of instructions traced
 
@@ -529,6 +530,23 @@ class Tracer:
             self.cores[core] = _Core_()
             self.cores[core].vlen = self.vlen
         return self.cores[core]
+
+    def csr(self, core : int, name : str) -> int:
+        """
+        The value of a CSR of a core, as the trace has followed it : 0 before it is seen written
+
+        :param core: Core number
+        :param name: CSR name ('mstatus')
+        """
+        return self._core_(core).csrs.get(name, 0)
+
+    def last(self, core : int) -> Trace | None:
+        """
+        The instruction traced last on a core, None before the first
+
+        :param core: Core number
+        """
+        return self._core_(core).last
 
     def end(self) -> dict[str, int]:
         """
@@ -656,6 +674,31 @@ class Tracer:
         state.mode = "S" if state.mode == "VS" else state.mode
         state.pending = None
         state.fetched = None
+
+    def trap(self, core : int, mode : int, pc : int) -> None:
+        """
+        An instruction trapped, for a reason the trace does not give (the RVFI of a core)
+
+        The instruction is traced as not having completed, with no exception. The next instruction to
+        complete is the first of its handler, and gives the mode the handler is in.
+
+        :param core: Core number
+        :param mode: Privilege mode it executed in (3 : M, 1 : S, 0 : U)
+        :param pc: Address of the instruction
+        """
+        state = self._core_(core)
+        trace = state.pending
+        if trace is not None and trace.instr.pc == pc:
+            trace.committed = False
+            trace.mode = _MODES_.get(mode, None)
+            self.stats["trapped"] += 1
+        state.trapped = True
+        state.trap_from = None
+        state.trap_virtual = state.virtual
+        state.mode = None
+        state.pending = None
+        state.fetched = None
+        state.partial = None
 
     def interrupt(self, core : int, code : int) -> None:
         """

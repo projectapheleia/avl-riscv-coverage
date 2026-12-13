@@ -9,6 +9,8 @@ an instruction is about to be executed, it completed and wrote these registers, 
 a :any:`_tracer.Tracer`, which the simulators share. It follows the registers, CSRs, privilege mode and memory of each core and builds the trace, \
 so the trace of a program, and its coverage, is the same from either simulator wherever the two execute the program the same way.
 
+A testbench which simulates the RTL of a core gives the tracer what the core reports on its RVFI instead : see :doc:`testbench`.
+
 .. graphviz::
 
    digraph Parsers {

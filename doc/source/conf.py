@@ -14,6 +14,13 @@ MOCK_MODULES = [
 for mod_name in MOCK_MODULES:
     sys.modules[mod_name] = mock.MagicMock()
 
+# autodoc skips a class derived from a mock, so the avl classes that _rvfi derives from are given as real classes
+class _Component:
+    def __init__(self, *args, **kwargs):
+        pass
+
+sys.modules["avl"].Component = sys.modules["avl"].Monitor = _Component
+
 sys.path.insert(0, os.path.abspath('../../avl_riscv_coverage'))
 
 # -- Project information -----------------------------------------------------

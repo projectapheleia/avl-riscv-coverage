@@ -15,7 +15,9 @@ All Modules
    avl_riscv_coverage._memory
    avl_riscv_coverage._qemu
    avl_riscv_coverage._report
+   avl_riscv_coverage._rvfi
    avl_riscv_coverage._semantics
+   avl_riscv_coverage._setup
    avl_riscv_coverage._simulators
    avl_riscv_coverage._spike
    avl_riscv_coverage._trace

@@ -32,6 +32,11 @@ temp/
 examples/**/*.elf
 examples/**/*.log
 examples/**/*.log.failed
+examples/**/*.hex
+examples/**/sim_build/
+examples/**/results*.xml
+examples/**/coverage.json
+examples/**/*.vcd
 examples/qemu_spike/coverage/
 examples/qemu_spike/html/
 examples/regression/coverage/

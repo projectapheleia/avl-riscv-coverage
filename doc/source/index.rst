@@ -18,6 +18,7 @@ Apheleia Verification Library Documentation
    overview/isa
    overview/elf
    overview/trace
+   overview/testbench
    overview/report
    overview/closure
    coverage/isa_plan

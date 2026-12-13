@@ -14,6 +14,8 @@ In order to run the examples you will need to have installed:
 
 - `QEMU <https://www.qemu.org>`_ (qemu-system-riscv64), for the qemu and qemu_spike examples
 
+- `Verilator <https://www.veripool.org/verilator>`_, git and access to GitHub (PicoRV32 is fetched when it is run), for the rvfi example
+
 .. code-block:: bash
 
     cd examples
@@ -104,6 +106,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        keep the test to them.
    * - api
      - Using the library from python, without collecting coverage.
+   * - rvfi
+     - Collects PicoRV32 coverage through its RISC-V Formal Interface (RVFI) in a cocotb testbench on Verilator \
+       (:doc:`../overview/testbench`), then again with its RVFI repacked on two retire channels (NRET = 2). PicoRV32 is \
+       fetched at a pinned commit. Bin counts of each run are compared with spike running the same elf, except the bins the \
+       end-of-test loop changes, which are listed in differences.txt.
 
 Running on QEMU
 ---------------

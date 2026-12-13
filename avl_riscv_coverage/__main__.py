@@ -1,6 +1,5 @@
 import argparse
 import atexit
-import importlib.util
 import json
 import os
 import sys
@@ -9,17 +8,14 @@ from pathlib import Path
 from avl import Coverage
 
 from ._coverage import COVERPACKAGES
-from ._describe import descriptions, document
+from ._describe import descriptions
 from ._elf import EXTENSIONS, INSTRUCTIONS, parse_elf
 from ._isa import ISA, extract_isa
 from ._report import write_report
+from ._setup import PACKAGES, REFERENCE, load_packages, sample
 from ._simulators import SIMULATORS, parse_trace
 from ._trace import TRACE
 
-# Path of the current script (__main__.py) and reference json file
-script_path = os.path.dirname(os.path.abspath(__file__))
-ref_path = os.path.join(script_path, "instr_dict.json")
-packages_path = os.path.join(script_path, "coverage_packages")
 
 def _fail_(msg : str) -> None:
     """
@@ -31,35 +27,10 @@ def _fail_(msg : str) -> None:
     print(f"ERROR : {msg}")
     sys.exit(1)
 
-def _package_files_(directory : Path) -> list[Path]:
-    """
-    Python files of a directory of coverage packages, in the order they are loaded
-
-    Covergroups are reported in the order they are created, so the order files are loaded in is the
-    order of the report. A directory can hold an order.txt naming files or directories, one to a
-    line : these are loaded first, in that order. Anything else follows in alphabetical order.
-
-    :param directory: Directory of coverage packages
-    :return: Files, searched for recursively
-    """
-    order = directory / "order.txt"
-    first = [line.strip() for line in order.read_text().splitlines() if line.strip() and not line.startswith("#")] if order.is_file() else []
-    entries = [directory / name for name in first if (directory / name).exists()]
-    entries += sorted(e for e in directory.iterdir() if e not in entries)
-
-    files = []
-    for e in entries:
-        if e.is_dir() and not e.name.startswith((".", "__")):
-            files += _package_files_(e)
-        elif e.suffix == ".py":
-            files.append(e)
-    return files
-
-
 def main():
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ref", type=str, default=ref_path, help=f"Pointer to instr_dict.json (generated from https://github.com/riscv/riscv-opcodes) (default: {ref_path})")
+    parser.add_argument("--ref", type=str, default=REFERENCE, help=f"Pointer to instr_dict.json (generated from https://github.com/riscv/riscv-opcodes) (default: {REFERENCE})")
     parser.add_argument("--extensions", nargs="*", default=[], help="List of extensions to add to those of the elf file (e.g. the privileged extensions S H, which an elf file does not record)")
     parser.add_argument("--packages", nargs="*", action="extend", default=[], help="List of directories of python packages containing covergroups, in addition to those provided")
     parser.add_argument("--no-default-packages", action="store_true", help="Do not load the coverage packages provided with the tool")
@@ -142,35 +113,20 @@ def main():
     verbose("OK")
 
     # Create covergroups
-    packages = ([] if args.no_default_packages else [packages_path]) + args.packages
+    packages = ([] if args.no_default_packages else [PACKAGES]) + args.packages
     verbose(f"Adding coverage packages : {','.join(packages)} ... ", end="")
 
-    for p in map(Path, packages):
-        if not p.is_dir():
-            _fail_(f"packages must be directories: {p}")
-
-        for f in _package_files_(p):
-            package_name = os.path.basename(f).split(".",1)[0]
-            package_spec = importlib.util.spec_from_file_location(package_name, Path(f))
-            package_module = importlib.util.module_from_spec(package_spec)
-            package_spec.loader.exec_module(package_module)
-
-            # The documentation of a package describes its coverage in the report
-            document(package_module.__doc__)
+    try:
+        load_packages(packages)
+    except ValueError as e:
+        _fail_(str(e))
 
     verbose(f"{len(COVERPACKAGES)} packages")
 
     # Process traces
     verbose("Processing Trace ... ", end="")
 
-    for core in sorted(TRACE):
-        instr = TRACE[core]
-        while instr is not None:
-            # Sample all Coverpackages
-            for p in COVERPACKAGES:
-                p.sample(instr)
-
-            instr = instr.next
+    sample()
 
     verbose("OK")
 

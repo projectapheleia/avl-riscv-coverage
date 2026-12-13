@@ -39,7 +39,9 @@ from ._isa import F_REGS, FIELDS, ISA, UNKNOWN, V_REGS, X_REGS, Encoding, Operan
 from ._memory import PAGE_FAULTS, PAGE_SIZES, PMP_RULES, SCHEMES, Access, AccessCoverPackage, Pmp, Walk, access, pmp_check, pmp_count, pmp_regions, scheme_of, schemes, translate
 from ._qemu import parse_qemu_log
 from ._report import read_coverage, write_report
+from ._rvfi import RvfiCoverage, RvfiItem, RvfiMonitor
 from ._semantics import what
+from ._setup import PACKAGES, REFERENCE, load_packages, sample, setup
 from ._simulators import SIMULATORS, parse_trace, trace_format
 from ._spike import parse_spike_log
 from ._trace import TRACE, Trace
@@ -119,6 +121,14 @@ __all__ = [
     "parse_trace",
     "trace_format",
     "Tracer",
+    "RvfiCoverage",
+    "RvfiItem",
+    "RvfiMonitor",
+    "PACKAGES",
+    "REFERENCE",
+    "load_packages",
+    "sample",
+    "setup",
     "read_coverage",
     "write_report",
     "TRACE",
