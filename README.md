@@ -129,11 +129,11 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 | Group | Covers | Plan | Covergroups | Coverpoints | Bins |
 |---|---|---|--:|--:|--:|
 | [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 1,982 | 10,719 | 116,496 |
-| [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 630 | 1,649 |
+| [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 631 | 1,651 |
 | [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 21 | 132 | 486 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
-| **Total** | | | **2,218** | **11,777** | **121,126** |
+| **Total** | | | **2,218** | **11,778** | **121,128** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -186,7 +186,7 @@ One package for each privilege level.
 | Package | Covers | Covergroups | Coverpoints | Bins |
 |---|---|--:|--:|--:|
 | `_unprivileged.py` | The floating point CSRs, the vector CSRs, and the counters and timers | 15 | 86 | 246 |
-| `_machine.py` | Identification, trap setup and handling, configuration, memory protection and the counters | 42 | 268 | 705 |
+| `_machine.py` | Identification, trap setup and handling, configuration, memory protection and the counters | 42 | 269 | 707 |
 | `_supervisor.py` | Trap setup and handling, configuration and address translation | 11 | 87 | 231 |
 | `_hypervisor.py` | The CSRs with which a hypervisor controls a guest, and the virtual supervisor CSRs | 23 | 189 | 467 |
 
