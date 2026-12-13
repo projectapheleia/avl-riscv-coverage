@@ -23,10 +23,29 @@ from ._coverage import COVERPACKAGES, CoverPackage, modes, xlen
 from ._describe import describe
 from ._trace import Trace
 
+# Supervisor CSRs which a guest has a copy of its own of : vsstatus for sstatus ...
+_VIRTUAL_COPY_ = ("sstatus", "sie", "stvec", "sscratch", "sepc", "scause", "stval", "sip", "satp", "stimecmp", "stimecmph")
+
 CSR_INSTRUCTIONS = ("csrrw", "csrrs", "csrrc", "csrrwi", "csrrsi", "csrrci")
 """The instructions which access a CSR by its address"""
 
 _MODE_LEVEL_ = {"U": 0, "S": 1, "M": 3}
+# The level a trap to a mode is recorded at : that of the cause CSR. vscause is a hypervisor CSR
+_TRAP_LEVEL_ = {**_MODE_LEVEL_, "VS": 2}
+
+
+def _privilege_(mode : str | None, virtual : bool | None = False) -> int:
+    """
+    The privilege a mode has of the CSRs. With the hypervisor extension supervisor mode is the
+    hypervisor (HS), unless virtualisation is on, and has the hypervisor CSRs.
+
+    :param mode: M, S or U. None is taken as M
+    :param virtual: Virtualisation is on
+    :return: Level, as bits 9:8 of a CSR address
+    """
+    if mode == "S" and not virtual and _has_("H"):
+        return 2
+    return _MODE_LEVEL_.get(mode, 3)
 _LEVELS_ = ("user", "supervisor", "hypervisor", "machine")
 
 TOP = -1
@@ -181,8 +200,10 @@ def number(name : str, msb : int, lsb : int, about : str, requires : str | Itera
 EXCEPTIONS = {
     0: ("instruction_address_misaligned", "!C"), 1: "instruction_access_fault", 2: "illegal_instruction", 3: "breakpoint",
     4: "load_address_misaligned", 5: "load_access_fault", 6: "store_address_misaligned", 7: "store_access_fault",
-    8: ("ecall_from_u", "U"), 9: ("ecall_from_s", "S"), 11: "ecall_from_m",
+    8: ("ecall_from_u", "U"), 9: ("ecall_from_s", "S"), 10: ("ecall_from_vs", "H"), 11: "ecall_from_m",
     12: ("instruction_page_fault", "S"), 13: ("load_page_fault", "S"), 15: ("store_page_fault", "S"),
+    20: ("instruction_guest_page_fault", "H"), 21: ("load_guest_page_fault", "H"), 22: ("virtual_instruction", "H"),
+    23: ("store_guest_page_fault", "H"),
 }
 """
 Exception codes of the cause CSRs. One which requires an extension is (name, extension). An
@@ -191,8 +212,10 @@ exception is one of a processor without C.
 """
 
 INTERRUPTS = {
-    1: ("supervisor_software", "S"), 3: "machine_software", 5: ("supervisor_timer", "S"), 7: "machine_timer",
-    9: ("supervisor_external", "S"), 11: "machine_external",
+    1: ("supervisor_software", "S"), 2: ("virtual_supervisor_software", "H"), 3: "machine_software",
+    5: ("supervisor_timer", "S"), 6: ("virtual_supervisor_timer", "H"), 7: "machine_timer",
+    9: ("supervisor_external", "S"), 10: ("virtual_supervisor_external", "H"), 11: "machine_external",
+    12: ("supervisor_guest_external", "H"),
 }
 """Interrupt codes of the cause CSRs. One which requires an extension is (name, extension)"""
 
@@ -405,7 +428,7 @@ class CsrCoverPackage(CoverPackage):
                        _ACCESS_ + ("The CSR is read-only." if csr.read_only else
                                    "write : csrrw or csrrwi. set, clear : csrrs or csrrc, or their immediate forms, with a mask which is not zero."))
 
-            able = [m for m in modes() if _MODE_LEVEL_[m] >= csr.level]
+            able = [m for m in modes() if _privilege_(m) >= csr.level]
             if len(able) > 1:
                 self.point(cg, cps, "mode", able, "The privilege mode a CSR instruction accessed the CSR from, of the modes which can.")
 
@@ -478,17 +501,28 @@ class CsrCoverPackage(CoverPackage):
 
         # The traps taken to reach the instruction : each was taken to a mode
         for interrupt, code, mode in trace.traps:
-            for csr, field in self.causes.get(_MODE_LEVEL_.get(mode, None), ()):
+            # An interrupt of a guest is seen by the guest as that of a supervisor : one less
+            if mode == "VS" and interrupt:
+                code -= 1
+            for csr, field in self.causes.get(_TRAP_LEVEL_.get(mode, None), ()):
                 self.hit(csr.name, field.name, field.trap(interrupt, code, trace.state.get(csr.name, None), xlen()))
 
         if mnemonic in CSR_INSTRUCTIONS:
             csr, name = self.addresses.get(operands["csr"], (None, None))
+            # A guest which names a supervisor CSR reaches the virtual supervisor CSR, where there is
+            # one (vsstatus for sstatus) : covered as a change of that, below, and not as an access
+            # of the supervisor CSR
+            if csr is not None and trace.virtual and name in _VIRTUAL_COPY_:
+                csr = None
             if csr is not None and trace.committed:
                 # A CSR instruction which completed
                 explicit = name
                 self.access(trace, csr, name)
             elif csr is not None and trace.trap == "illegal_instruction":
                 self.hit(csr.name, "denied", self.denial(trace, csr))
+            elif csr is not None and trace.trap == "virtual_instruction" and csr.denied is not None and "virtual" in csr.denied[0]:
+                # A CSR of the hypervisor named in a virtual mode
+                self.hit(csr.name, "denied", csr.denied[0])
 
         # A CSR changed by another instruction, or another CSR changed by a CSR instruction : a write
         # through a view (sstatus) is logged as, and changes, the CSR it is a view of (mstatus)
@@ -506,11 +540,12 @@ class CsrCoverPackage(CoverPackage):
         :return: Name of the bin
         """
         mnemonic, operands = trace.instr.encoding.mnemonic, trace.instr.operands
-        if _MODE_LEVEL_.get(trace.mode, 3) < csr.level:
+        if _privilege_(trace.mode, trace.virtual) < csr.level:
             return "privilege"
         if csr.read_only and (mnemonic.startswith("csrrw") or operands.get("rs1", operands.get("zimm5", 0)) != 0):
             return "read_only"
-        return csr.denied[0] if csr.denied is not None else None
+        # A reason which is only of a virtual mode is a virtual instruction exception, not this one
+        return csr.denied[0] if csr.denied is not None and csr.denied[0] != "virtual" else None
 
     def access(self, trace : Trace, csr : Csr, name : str) -> None:
         """
@@ -604,7 +639,7 @@ def csr_plan(group : str, csrs : list[Csr]) -> str:
         row("access", "All", "read" if csr.read_only else "read, write, set, clear",
             "How a CSR instruction accessed it" + (". The CSR is read-only" if csr.read_only else ""))
         if csr.level < 3:
-            row("mode", "Processors with more than one mode which can access it", ", ".join(m for m, level in _MODE_LEVEL_.items() if level >= csr.level),
+            row("mode", "Processors with more than one mode which can access it", ", ".join(m for m, level in _MODE_LEVEL_.items() if level >= csr.level or (m == "S" and csr.level == 2)),
                 "The privilege mode it was accessed from")
         if not csr.read_only and csr.view is None:
             row("write", "All", "as_written" if csr.any_value else "as_written, legalised",

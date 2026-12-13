@@ -70,6 +70,11 @@ _IMPLICIT_ = {
     "c.swsp": {"rs1": ("x", 2)}, "c.sdsp": {"rs1": ("x", 2)}, "c.fswsp": {"rs1": ("x", 2)}, "c.fsdsp": {"rs1": ("x", 2)},
     "c.jal": {"rd": ("x", 1)},
     "c.jalr": {"rd": ("x", 1)},
+    # Zcmp : the stack pointer, and the argument registers
+    "cm.push": {"rs1": ("x", 2), "rd": ("x", 2)}, "cm.pop": {"rs1": ("x", 2), "rd": ("x", 2)},
+    "cm.popret": {"rs1": ("x", 2), "rd": ("x", 2)}, "cm.popretz": {"rs1": ("x", 2), "rd": ("x", 2)},
+    "cm.mvsa01": {"rs1": ("x", 10), "rs2": ("x", 11)},
+    "cm.mva01s": {"rd": ("x", 10)},
 }
 
 # Instructions whose register fields are not registers they use
@@ -211,23 +216,62 @@ def registers_used(instr : Instruction) -> tuple[dict[str, tuple[str, int]], dic
     return result[0], result[1]
 
 
-def access_size(mnemonic : str | None) -> int | None:
+# vle8.v, vlse16.v, vluxei32.v, vlseg2e8ff.v, vsoxseg3ei64.v : indexed (i), and the width of the element or index
+_VECTOR_MEMORY_ = re.compile(r"v[ls](?:s|ux|ox)?(?:seg\d)?e(i?)(\d+)(?:ff)?\.v")
+# vl2re16.v, vs4r.v
+_VECTOR_WHOLE_ = re.compile(r"v[ls]\dr(?:e(\d+))?\.v")
+
+
+def vector_sew(state : dict[str, int]) -> int | None:
     """
-    Size of the memory access of a load, store or atomic instruction
+    Width of a vector element, as vtype selects it
+
+    :param state: CSRs, by name
+    :type state: dict[str, int]
+    :return: SEW in bits, None if vtype has not been seen written
+    :rtype: int | None
+    """
+    return 8 << ((state["vtype"] >> 3) & 0x7) if "vtype" in state else None
+
+
+def access_size(mnemonic : str | None, sew : int | None = None) -> int | None:
+    """
+    Size of the memory access of a load, store or atomic instruction. That of a vector load or store
+    is the size of one element : each element is an access
 
     :param mnemonic: Instruction
     :type mnemonic: str | None
+    :param sew: Width of a vector element in bits (:any:`vector_sew`), which is the size of an element
+                of an indexed vector load or store
+    :type sew: int | None
     :return: Size in bytes, None if the instruction does not access memory
     :rtype: int | None
     """
     if mnemonic is None:
         return None
 
+    if mnemonic[0] == "v":
+        m = _VECTOR_MEMORY_.fullmatch(mnemonic)
+        if m:
+            return (sew or 8) // 8 if m.group(1) else int(m.group(2)) // 8
+        m = _VECTOR_WHOLE_.fullmatch(mnemonic)
+        if m:
+            return int(m.group(1) or 8) // 8
+        return 1 if mnemonic in ("vlm.v", "vsm.v") else None
+
     # lr.w, sc.d, amoadd.w, amocas.b
     m = re.fullmatch(r"(?:lr|sc|amo\w+)\.([bhwdq])(?:\..*)?", mnemonic)
     if m is None:
         # lw, lbu, sd, flw, fsd, c.lwsp, c.fsdsp, c.lbu
         m = re.fullmatch(r"(?:c\.)?f?[ls]([bhwdq])u?(?:sp)?", mnemonic)
+    if m is None:
+        # hlv.b, hlvx.hu, hsv.d
+        m = re.fullmatch(r"h[ls]vx?\.([bhwd])u?", mnemonic)
+    if m is None and mnemonic in ("cm.push", "cm.pop", "cm.popret", "cm.popretz"):
+        # Zcmp : registers
+        from ._coverage import xlen
+
+        return xlen() // 8
     return _SIZES_[m.group(1)] if m else None
 
 
@@ -243,7 +287,7 @@ def memory_used(trace : Trace) -> tuple[list[tuple[int, int]], list[tuple[int, i
     :rtype: tuple[list, list]
     """
     reads, writes = [], []
-    size = access_size(trace.instr.encoding.mnemonic)
+    size = access_size(trace.instr.encoding.mnemonic, vector_sew(trace.state))
     for address, data, written in trace.mem:
         if data is not None:
             writes.append((address, written))
@@ -299,5 +343,6 @@ __all__ = [
     "register_operands",
     "registers_used",
     "access_size",
+    "vector_sew",
     "memory_used",
 ]

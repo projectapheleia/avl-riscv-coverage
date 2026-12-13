@@ -1,0 +1,34 @@
+# The directed test of the cache block coverage. Every check is of something the test does on purpose
+
+ISA/Zicbom/instructions : covered : 100%
+ISA/Zicboz/instructions : covered : 100%
+ISA/Zicbom/cache_block_management : covered : 100%
+ISA/Zicboz/cache_block_zero : covered : 100%
+
+# --- The address is of any byte of the block : the first, the last and one between, in machine mode
+ISA/Zicboz/cache_block_zero/cbo.zero : offset : last_byte : 2
+ISA/Zicbom/cache_block_management/cbo.flush : offset : last_byte : 1
+# The block is cleared, then cleared again
+ISA/Zicboz/cache_block_zero/cbo.zero : block : already_zero : 3
+
+# --- The enables. cbo.inval has two bits : it invalidates, is a flush, or is illegal
+ISA/Zicbom/cache_block_management/cbo.inval : enable : invalidate : 3
+ISA/Zicbom/cache_block_management/cbo.inval : enable : flush : 2
+ISA/Zicbom/cache_block_management/cbo.inval : enable : flush_by_senvcfg : 1
+ISA/Zicbom/cache_block_management/cbo.inval : enable : disabled_by_menvcfg : 3
+ISA/Zicbom/cache_block_management/cbo.inval : enable : disabled_by_senvcfg : 2
+ISA/Zicbom/cache_block_management/cbo.clean : enable : invalidate : absent
+ISA/Zicbom/cache_block_management/cbo.clean : enable : disabled_by_senvcfg : 2
+ISA/Zicboz/cache_block_zero/cbo.zero : enable : disabled_by_menvcfg : 3
+
+# --- An instruction which its mode is not enabled for is illegal : the count is that of the disabled bins
+ISA/Zicbom/cache_block_management/cbo.inval : exception : illegal_instruction : 5
+ISA/Zicbom/cache_block_management/cbo.clean : exception : illegal_instruction : 4
+ISA/Zicboz/cache_block_zero/cbo.zero : exception : illegal_instruction : 4
+
+# --- No memory, and a page which is not mapped : a store fault, whatever the operation
+ISA/Zicbom/cache_block_management/cbo.clean : exception : access_fault : 1
+ISA/Zicbom/cache_block_management/cbo.clean : exception : page_fault : 1
+ISA/Zicboz/cache_block_zero/cbo.zero : exception : page_fault : 1
+# The memory coverage sees the same five faults : the store which fills the block, and each operation
+Memory/Translation/sv39 : fault : invalid : 5

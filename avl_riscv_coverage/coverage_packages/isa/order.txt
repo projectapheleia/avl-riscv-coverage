@@ -5,6 +5,14 @@ _rv_i.py
 _m.py
 _a.py
 _f_d.py
+_zfa.py
 _c.py
+_zc.py
+_b.py
+_zk.py
+_v.py
 _zicsr.py
+_zicond.py
+_zicbo.py
 _privileged.py
+_h.py

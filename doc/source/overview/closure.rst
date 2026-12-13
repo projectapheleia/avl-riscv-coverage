@@ -179,7 +179,12 @@ The test is the best that can be written from a report alone. It is not a promis
   generators.** Their bins need the state of the processor changed - delegation, PMP entries which may be locked, page tables
   of each scheme, interrupts - in ways the test could not undo for the snippets which follow. They are hit only by what the
   other snippets happen to do, and are left to directed tests (the csr and memory examples).
-- **Coverage added with** ``--packages`` **and the vector instructions** have none either, until one is written.
+- **Coverage added with** ``--packages`` has none either, until one is written.
+- **The sections of the extensions beyond I, M, A, F, D, C and Zicsr have no generators**: bit manipulation, scalar
+  cryptography, half precision (Zfh, Zfhmin), Zfa, Zcb, Zcmp, Zcmt, Zicond, the cache block operations, the vector and
+  the hypervisor extensions. What their instructions do is left to the directed examples. Their ``instructions`` and
+  ``operands`` are generated as for any extension, but for the instructions the test cannot make safe to execute - the
+  vector instructions, Zcmp, Zcmt and the cache block operations - which are reported with the reason.
 - **A snippet may not hit its bin on every processor.** The overlap ``partial`` of the memory hazards, and the misaligned
   accesses of the ISA coverage, depend on whether a misaligned access is supported or raises an exception. A field which is
   read-only, or an exception the processor never raises, is not hit by asking for it.

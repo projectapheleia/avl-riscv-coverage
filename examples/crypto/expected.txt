@@ -1,0 +1,62 @@
+# The directed test of the scalar cryptography coverage on RV64. Every value of the table is paired with every other, so each section is closed
+
+# --- The levels : every instruction of each extension, those shared with Zbb and Zbc among them
+ISA/Zbkb/instructions : any_mode : covered : 100%
+ISA/Zbkc/instructions : any_mode : covered : 100%
+ISA/Zbkx/instructions : any_mode : covered : 100%
+ISA/Zkne/instructions : any_mode : covered : 100%
+ISA/Zknd/instructions : any_mode : covered : 100%
+ISA/Zknh/instructions : any_mode : covered : 100%
+ISA/Zksed/instructions : any_mode : covered : 100%
+ISA/Zksh/instructions : any_mode : covered : 100%
+
+# --- Zbkb, Zbkc : the instructions shared with the B extension are covered as it covers them
+ISA/Zbkb/logical_with_negate : covered : 100%
+ISA/Zbkb/rotation : covered : 100%
+ISA/Zbkb/byte_reverse : covered : 100%
+ISA/Zbkc/carry_less_multiplication : covered : 100%
+
+# --- Zbkb : packing discards the rest of each register, and packw is sign extended
+ISA/Zbkb/pack : covered : 100%
+ISA/Zbkb/pack/pack : rs2_upper_bits : non_zero : >=1
+ISA/Zbkb/pack/packw : sign : set : >=1
+ISA/Zbkb/pack/pack : sign : absent
+ISA/Zbkb/bit_reverse : covered : 100%
+# Five values have a byte of 0x01, five one of 0x80, and five a bit between
+ISA/Zbkb/bit_reverse/brev8 : single_bit : lowest : 5
+ISA/Zbkb/bit_reverse/brev8 : single_bit : highest : 5
+# zip and unzip are of RV32
+ISA/Zbkb/interleave/zip : absent
+
+# --- Zbkx : a byte can index beyond the eight of a register, a nibble cannot
+ISA/Zbkx/crossbar_permutation : covered : 100%
+ISA/Zbkx/crossbar_permutation/xperm8 : index : out_of_range : >=1
+ISA/Zbkx/crossbar_permutation/xperm4 : index : out_of_range : absent
+
+# --- AES. The key schedule is of both extensions, and is covered beneath the first
+ISA/Zkne/aes : covered : 100%
+ISA/Zknd/aes : covered : 100%
+ISA/Zkne/aes/aes64ks1i : absent
+# Twenty values with each round number, the registers the same, and ten rounds of the cipher
+ISA/Zknd/aes/aes64ks1i : round : no_rotation : 21
+ISA/Zknd/aes/aes64ks1i : encoding : reserved : 1
+ISA/Zknd/aes/aes64ks1i : exception : illegal_instruction : 1
+ISA/Zknd/aes/aes64ks2 : exception : absent
+
+# --- SHA-2, SM4, SM3 : a function on a word ignores the upper half of its operand
+ISA/Zknh/sha2 : covered : 100%
+ISA/Zknh/sha2/sha256sig0 : upper_bits : non_zero : >=1
+ISA/Zknh/sha2/sha512sig0 : upper_bits : absent
+ISA/Zksed/sm4 : covered : 100%
+ISA/Zksed/sm4/sm4ed : selected_byte : ones : >=1
+ISA/Zksh/sm3 : covered : 100%
+
+# --- The entropy source. Three reads which write are allowed, two from machine mode and one from user mode
+CSR/Unprivileged/seed : mode : M : 2
+CSR/Unprivileged/seed : mode : U : 1
+# A read which does not write, and user mode without the permission of mseccfg
+CSR/Unprivileged/seed : denied : not_permitted : 2
+# The entropy source of spike always has entropy
+CSR/Unprivileged/seed : OPST : ES16 : >=1
+CSR/Unprivileged/seed : OPST : DEAD : 0
+CSR/Machine/mseccfg : USEED : 1 : 1

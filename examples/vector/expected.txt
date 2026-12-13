@@ -1,0 +1,81 @@
+# The directed test of the vector coverage. Every instruction is run with every configuration, so each section is closed
+
+# --- The level : every instruction of the extension
+ISA/V/instructions : any_mode : covered : 100%
+
+# --- The configuration instructions : every width and group, the reserved ones, and each kind of request
+ISA/V/configuration : covered : 100%
+ISA/V/configuration/vsetvli : sew : reserved : 1
+ISA/V/configuration/vsetvli : request : keep : 1
+ISA/V/configuration/vsetivli : outcome : vill : >=1
+# vsetivli has no register to ask for the most, or to keep vl
+ISA/V/configuration/vsetivli : request : keep : absent
+ISA/V/configuration/vsetvl : reserved_bits : set : >=1
+
+# --- Loads and stores : each group, a stride of zero, resumed part way, and every exception
+ISA/V/load_store : covered : 100%
+ISA/V/load_store/vle32.v : emul : mf8 : absent
+ISA/V/load_store/vle32.v : emul : mf2 : >=1
+ISA/V/load_store/vlse64.v : stride : zero : >=1
+ISA/V/load_store/vle16.v : vstart : non_zero : >=1
+ISA/V/load_store/vse64.v : exception : address_misaligned : >=1
+ISA/V/load_store/vse64.v : faulting_element : later : >=1
+# A byte is never misaligned; a fault-only-first load is trimmed in place of a later exception
+ISA/V/load_store/vse8.v : exception : address_misaligned : absent
+ISA/V/load_store/vle8ff.v : trimmed : yes : >=1
+ISA/V/load_store/vle8ff.v : faulting_element : absent
+# A whole register is moved whatever vtype is : illegal only with the vector state off
+ISA/V/load_store/vl8re64.v : exception : illegal_instruction : 1
+ISA/V/load_store/vs1r.v : exception : illegal_instruction : 1
+ISA/V/segment_load_store : covered : 100%
+# Eight fields need eight groups : each can be no more than a register
+ISA/V/segment_load_store/vlseg8e8.v : emul : m2 : absent
+ISA/V/segment_load_store/vlseg2e8.v : emul : m4 : >=1
+ISA/V/segment_load_store/vsseg8e64.v : faulting_element : later : >=1
+
+# --- Integer and fixed point arithmetic
+ISA/V/integer_arithmetic : covered : 100%
+ISA/V/integer_arithmetic/vadd.vv : exception : illegal_instruction : >=1
+# A widening instruction has no element of 64 bits and no group of eight registers
+ISA/V/integer_arithmetic/vwadd.vv : sew : 64 : absent
+ISA/V/integer_arithmetic/vwadd.vv : lmul : m8 : absent
+ISA/V/integer_arithmetic/vzext.vf8 : sew : 32 : absent
+ISA/V/integer_arithmetic/vzext.vf2 : result_elements : negative : absent
+ISA/V/integer_arithmetic/vmseq.vv : tail : absent
+ISA/V/integer_arithmetic/vadc.vvm : carry_in : set : >=1
+ISA/V/fixed_point : covered : 100%
+ISA/V/fixed_point/vsadd.vv : saturated : yes : >=1
+ISA/V/fixed_point/vsadd.vv : rounding_mode : absent
+ISA/V/fixed_point/vaadd.vv : rounding_mode : rod : >=1
+
+# --- Floating point : single and double precision. There is no half precision
+ISA/V/floating_point : covered : 100%
+ISA/V/floating_point/vfadd.vv : sew : 16 : absent
+ISA/V/floating_point/vfwadd.vv : sew : 64 : absent
+ISA/V/floating_point/vfadd.vv : rounding_mode : invalid : >=1
+ISA/V/floating_point/vfdiv.vv : flags : DZ : >=1
+# A sum which is subnormal is exact : an addition never underflows
+ISA/V/floating_point/vfadd.vv : flags : UF : absent
+ISA/V/floating_point/vfadd.vf : fs1_class : not_nan_boxed : >=1
+# A widening sum of two singles cannot overflow a double. One with a double operand can
+ISA/V/floating_point/vfwadd.vv : flags : OF : absent
+ISA/V/floating_point/vfwadd.wv : flags : OF : >=1
+ISA/V/floating_point/vfwnmsac.vf : flags : OF : >=1
+
+# --- Reductions, masks and permutation
+ISA/V/reduction : covered : 100%
+ISA/V/reduction/vfwredosum.vs : flags : OF : >=1
+# A widening reduction is legal with a group of eight : its wide operands are one register each
+ISA/V/reduction/vwredsum.vs : lmul : m8 : >=1
+ISA/V/integer_arithmetic/vwadd.vv : lmul : m8 : absent
+ISA/V/reduction/vredsum.vs : active : none : >=1
+ISA/V/reduction/vfredosum.vs : result : signaling_nan : >=1
+ISA/V/reduction/vfredusum.vs : result : signaling_nan : absent
+ISA/V/mask : covered : 100%
+ISA/V/mask/vfirst.m : found : last : >=1
+ISA/V/permutation : covered : 100%
+ISA/V/permutation/vrgather.vv : index : out_of_range : >=1
+ISA/V/permutation/vslideup.vx : offset : vl_or_more : >=1
+
+# --- The vector CSRs are written by the instructions
+CSR/Unprivileged/vxsat : vxsat : 1 : >=1

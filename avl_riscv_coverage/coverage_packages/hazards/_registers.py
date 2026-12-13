@@ -292,6 +292,8 @@ Limits
   operands : the dependency was there to be detected. It writes nothing, so is never the
   instruction which writes. The first instruction of a handler depends on the instruction before
   the one which trapped (``read_after_write_across``), not on the one which trapped.
+- **Zcmp.** The registers cm.push saves and cm.pop restores are not counted : only the stack
+  pointer is. Of the two registers cm.mvsa01 and cm.mva01s write, one is counted.
 - **Masks and tails.** The mask register v0 and the old value of a vector destination are not
   counted as registers read.
 """

@@ -53,6 +53,27 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - The memory coverage: a directed test which makes every PMP entry match in each of its ways, permit and refuse, and \
        reaches the same page through Sv39, Sv48 and Sv57 at each size, with each permission, raising each reason for a \
        page fault. The loads and stores are made from machine mode as another mode, with mstatus.MPRV.
+   * - bitmanip
+     - Bit manipulation (Zba, Zbb, Zbc, Zbs): a directed test of what each instruction does.
+   * - zicond
+     - Zicond: the conditional zero instructions, with each condition and value.
+   * - zfh
+     - Half precision floating point (Zfh): the floating point coverage at a third precision.
+   * - zfa
+     - Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons.
+   * - zc
+     - Code size reduction (Zcb, Zcmp, Zcmt): the compressed loads and stores, push and pop of each register list, and the jump table.
+   * - cbo
+     - The cache block operations (Zicbom, Zicboz) from each mode, with each enable of menvcfg and senvcfg.
+   * - crypto, crypto32
+     - Scalar cryptography (Zk, Zks) in RV64 and RV32: the bit manipulation of cryptography, AES, SHA-2, SM3, SM4 and the \
+       entropy source, read from machine and user mode.
+   * - vector
+     - The vector extension: every instruction at each element width and group size, masked and unmasked, with every class \
+       of value, and the loads and stores which fault part way. The largest example : about a minute.
+   * - hypervisor
+     - The hypervisor extension: the hypervisor loads, stores and fences in M, HS, U, VS and VU, page faults of both stages \
+       of translation, every trap return between the modes, and environment calls taken to M, HS and VS.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \

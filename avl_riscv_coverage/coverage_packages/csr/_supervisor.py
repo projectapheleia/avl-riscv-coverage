@@ -114,7 +114,7 @@ CSRS = [
     Csr("sepc", 0x141, "The address of the instruction which trapped to supervisor mode, and which sret returns to.",
         S + "*Supervisor Exception Program Counter (sepc) Register*", EPC, requires="S"),
     Csr("scause", 0x142, "The cause of the last trap to supervisor mode.",
-        S + "*Supervisor Cause (scause) Register*", [cause("cause", DELEGATED, (1, 5, 9), TAKEN)], requires="S"),
+        S + "*Supervisor Cause (scause) Register*", [cause("cause", DELEGATED, (1, 2, 5, 6, 9, 10, 12), TAKEN)], requires="S"),
     Csr("stval", 0x143, "Information about the last trap to supervisor mode : the address of a memory access, the encoding of an illegal "
         "instruction, or zero.", S + "*Supervisor Trap Value (stval) Register*", [number("value", TOP, 0, "The trap value : zero when the trap gives none.")],
         requires="S"),

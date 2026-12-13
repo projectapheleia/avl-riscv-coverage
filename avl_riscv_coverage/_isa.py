@@ -169,6 +169,7 @@ _LEGAL_ = {
     'rm': (0, 1, 2, 3, 4, 7),           # Rounding mode : 5 and 6 are reserved
     'fm': (0, 8),                       # Fence mode : normal and TSO
     'c_rlist': tuple(range(4, 16)),     # Zcmp : 0-3 are reserved
+    'rnum': tuple(range(11)),           # AES round number : 11-15 are reserved
 }
 
 # Fields which the specification reserves, or whose canonical value is fixed. They are
@@ -177,6 +178,13 @@ _RESERVED_ = {
     ('fence', 'rd'),
     ('fence', 'rs1'),
     ('c.nop', 'c_nzimm6'),              # Any value other than 0 is a HINT
+}
+
+
+# Registers an instruction writes, which riscv-opcodes does not name as a destination
+_WRITTEN_ = {
+    ('cm.mvsa01', 'c_sreg1'),           # Zcmp : a0 and a1 are moved to the two saved registers
+    ('cm.mvsa01', 'c_sreg2'),
 }
 
 
@@ -214,7 +222,8 @@ class Operand:
         # Is the register read (src), written (dst) or both by the instruction
         self.role = None
         if kind in _REG_NAMES_:
-            self.role = "both" if name.startswith("rd_rs1") else "dst" if name[:2] in ("rd", "fd", "vd") else "src"
+            written = name[:2] in ("rd", "fd", "vd") or (mnemonic, name) in _WRITTEN_
+            self.role = "both" if name.startswith("rd_rs1") else "dst" if written else "src"
 
         # (lsb in encoding, mask, lsb in value) of each contiguous run of bits
         self._slices_ = []
@@ -621,6 +630,9 @@ def extract_isa(ref : str, arg_lut : str | None = None) -> None:
         base = list(set([e.split("_", 1)[0].upper() for e in v["extension"]]))
         assert len(base) == 1
         extensions = [e.split("_", 1)[1].upper() for e in v["extension"]]
+        # The reference gives the RV64 rev8 to Zbb alone. Zbkb has it too, as it has the RV32 one
+        if name == "rev8" and "ZBKB" not in extensions:
+            extensions.append("ZBKB")
 
         # Extract match and mask
         match = int(v["match"], 16)
@@ -658,11 +670,16 @@ _IMPLIES_ = {
     'ZKN': ['ZBKB', 'ZBKC', 'ZBKX', 'ZKNE', 'ZKND', 'ZKNH'],
     'ZKS': ['ZBKB', 'ZBKC', 'ZBKX', 'ZKSED', 'ZKSH'],
     'ZICFISS': ['ZIMOP', 'ZICSR'],
-    'ZICBOM': ['ZICBO'],                        # riscv-opcodes has one file for the cbo.* instructions
-    'ZICBOZ': ['ZICBO'],
     'H': ['S'],
     'S': ['U', 'ZICSR'],
 }
+
+
+# Extensions which only gather others : they define no instruction of their own
+_GROUPS_ = ("ZK", "ZKN", "ZKS")
+
+# Instructions of Zcb which are the short form of an instruction of another extension
+_ZCB_NEEDS_ = {"c.mul": ("M",), "c.zext.h": ("ZBB",), "c.sext.b": ("ZBB",), "c.sext.h": ("ZBB",), "c.zext.w": ("ZBA",)}
 
 
 def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
@@ -696,6 +713,11 @@ def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
         exts |= new
 
 
+def _cache_block_(enc : Encoding) -> str:
+    """Extension of a cache block instruction : cbo.zero is of Zicboz, the rest are of Zicbom"""
+    return "ZICBOZ" if enc.mnemonic == "cbo.zero" else "ZICBOM"
+
+
 def _enabled_(enc : Encoding, tag : str, exts : set[str]) -> bool:
     """
     Is an encoding available through one of the extension tags of the reference
@@ -718,6 +740,15 @@ def _enabled_(enc : Encoding, tag : str, exts : set[str]) -> bool:
         return "ZCF" in exts
     if parts[0] == "C":
         parts[0] = "ZCA"
+
+    # riscv-opcodes has one file for the cache block instructions of Zicbom and Zicboz
+    if parts == ["ZICBO"]:
+        return _cache_block_(enc) in exts
+
+    # Zcb : the short forms of instructions of other extensions are there only with them
+    if "ZCB" in parts and not all(e in exts for e in _ZCB_NEEDS_.get(enc.mnemonic, ())) and \
+            not (enc.mnemonic == "c.mul" and "ZMMUL" in exts):
+        return False
 
     # Zmmul is the multiply subset of M
     if parts == ["M"] and "M" not in exts:
@@ -752,7 +783,14 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
             continue
 
         assert enc.mnemonic not in keep, f"Duplicate encoding of {enc.mnemonic}"
-        enc.extension = tags[0]
+
+        # An instruction shared by several extensions belongs to the first which defines it, not to
+        # one which only gathers others (rol is of Zbb or Zbkb, not Zkn)
+        # Of the bit manipulation extensions, B comes before those of cryptography which repeat it
+        own = sorted((t for t in tags if t not in _GROUPS_), key=lambda t: t not in ("ZBA", "ZBB", "ZBC", "ZBS"))
+        enc.extension = own[0] if own else tags[0]
+        if enc.extension == "ZICBO":
+            enc.extension = _cache_block_(enc)
 
         # RV32E / RV64E
         if "E" in exts:

@@ -38,7 +38,7 @@ ORDERINGS = {
 RETURN_ADDRESS_STACK = {"none": {}, "pop": {"rs1": 1}, "push": {"rd": 1}, "pop_push": {"rd": 1, "rs1": 5}, "push_same": {"rd": 1, "rs1": 1}}
 
 
-@generator(r"ISA/[^/]+/computational/(?P<mnemonic>.+)")
+@generator(r"ISA/(?:I|E)/computational/(?P<mnemonic>.+)")
 def computational(g, target, mnemonic):
     if mnemonic not in REG_IMM + UPPER + REG_REG:
         return None
@@ -98,7 +98,7 @@ def computational(g, target, mnemonic):
     return None
 
 
-@generator(r"ISA/[^/]+/control_transfer/(?P<mnemonic>.+)")
+@generator(r"ISA/(?:I|E)/control_transfer/(?P<mnemonic>.+)")
 def control_transfer(g, target, mnemonic):
     if mnemonic not in ["jal", "jalr"] + BRANCHES:
         return None
@@ -134,7 +134,7 @@ def control_transfer(g, target, mnemonic):
     return None
 
 
-@generator(r"ISA/[^/]+/load_store/(?P<mnemonic>.+)")
+@generator(r"ISA/(?:I|E)/load_store/(?P<mnemonic>.+)")
 def load_store(g, target, mnemonic):
     size = LOADS.get(mnemonic, STORES.get(mnemonic, None))
     if size is None:

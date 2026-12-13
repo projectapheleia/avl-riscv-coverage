@@ -101,7 +101,8 @@ Every covergroup has the same coverpoints, followed by one for each field of the
        of a CSR above the least privileged mode of the processor. **read_only**: a write, set or clear of a read-only
        CSR. Then the reason some CSRs have of their own: **fs_off** (the floating point CSRs with mstatus.FS off),
        **vs_off**, **tvm** (satp in supervisor mode with mstatus.TVM set), **not_enabled** (a counter whose bit of
-       mcounteren or scounteren is clear, stimecmp, sstateen0)
+       mcounteren or scounteren is clear, stimecmp, sstateen0), **virtual** (a hypervisor CSR named in a guest,
+       which is a virtual instruction exception), **not_permitted** (seed, by an instruction which would not write it or in a mode mseccfg does not allow)
    * - *field*
      - Its values
      - A coverpoint for each field: 0 and 1 for a bit, a name for each value of a field which has names (the privilege
@@ -118,6 +119,7 @@ coverage cannot differ:
    csr/unprivileged
    csr/machine
    csr/supervisor
+   csr/hypervisor
 
 .. list-table::
    :header-rows: 1
@@ -139,6 +141,10 @@ coverage cannot differ:
      - CSR/Supervisor
      - sstatus, interrupt enable and pending, the trap vector, cause, address and value, the environment configuration,
        address translation (satp), stimecmp and sstateen0
+   * - :doc:`_hypervisor.py <csr/hypervisor>`
+     - CSR/Hypervisor
+     - hstatus, delegation, interrupt enable and pending, the counter enable, the environment configuration, the trap
+       value and instruction, the translation of guest physical addresses (hgatp), and the virtual supervisor CSRs
 
 Only what the processor has is covered. A CSR of an extension the processor does not have has no covergroup, a field of
 one has no coverpoint, and a value of one (a page fault as a cause, without supervisor mode) has no bin. That includes
@@ -231,7 +237,7 @@ Limits
   of the CSR instructions: there is no CSR to count it against.
 - **The reason an access is refused.** It is found by elimination, not from the state of the processor. Where a CSR can
   be refused for two reasons of its own (stimecmp, by menvcfg.STCE and by mcounteren.TM) they share a bin.
-- **Not covered.** The hypervisor and debug CSRs, the AIA and those of extensions not named above (Sscofpmf, Zicfiss
+- **Not covered.** The debug CSRs, mtval2 and mtinst, the AIA and those of extensions not named above (Sscofpmf, Zicfiss
   ...), and the upper halves of mhpmevent, mstateen and mseccfg in RV32.
 - **Impossible bins.** A bin is there if the specification allows the value, and is not removed because one
   implementation does not hold it: a hart number which is not zero, an extension of misa which cannot be turned off, a

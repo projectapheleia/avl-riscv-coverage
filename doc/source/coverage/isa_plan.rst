@@ -38,7 +38,7 @@ can contain a dot. Beneath ``ISA`` there is a level for each extension, and ever
 .. code-block:: text
 
     ISA
-      <extension>                       I, M, A, F, D, C, Zicsr ... Machine, S
+      <extension>                       I, M, A, F, D, C, Zicsr ... Machine, S, H
         instructions                    which instructions have been executed, and in which modes
         operands / <mnemonic>           the encoding of each instruction : its registers and immediates
         <section> / <mnemonic>          what each instruction does, by section of the specification
@@ -55,9 +55,27 @@ specification, for the extensions which have a file below:
     I             computational, control_transfer, load_store, memory_ordering, environment
     M             multiplication, division
     A             load_reserved_store_conditional, atomic_memory_operation
-    F, D          load_store, computational, conversion_move, compare, classify
+    F, D, Zfh,    load_store, computational, conversion_move, compare, classify
+    Zfhmin
+    Zfa           load_immediate, minimum_maximum, round_to_integer, modular_convert, move, comparison
     C             alignment; encoding, load_store, control_transfer, computational, breakpoint
+    Zcb           load_store, computational
+    Zcmp, Zcmt    push_pop, move; table_jump
+    Zba           address_generation
+    Zbb, Zbkb     logical_with_negate, count, minimum_maximum, extension, rotation, or_combine, byte_reverse;
+                  pack, bit_reverse, interleave
+    Zbc, Zbkc     carry_less_multiplication
+    Zbs           single_bit
+    Zbkx          crossbar_permutation
+    Zkn, Zks      aes (Zkne, Zknd), sha2 (Zknh); sm4 (Zksed), sm3 (Zksh)
+    V             configuration, load_store, segment_load_store, integer_arithmetic, fixed_point,
+                  floating_point, reduction, mask, permutation
     Zicsr         csr_instructions
+    Zicond        conditional_zero
+    Zicbom,       cache_block_management; cache_block_zero
+    Zicboz
+    H             hypervisor_load_store, hypervisor_fence, trap_return, wait_for_interrupt,
+                  memory_management_fence, environment_call; exceptions
     Machine, S    trap_return, wait_for_interrupt, memory_management_fence; exceptions
 
 The unprivileged extensions come first, in the order of the ISA string, and the privileged levels last. ``Machine`` holds
@@ -83,9 +101,17 @@ code does:
    isa/m
    isa/a
    isa/f_d
+   isa/zfa
    isa/c
+   isa/zc
+   isa/b
+   isa/zk
+   isa/v
    isa/zicsr
+   isa/zicond
+   isa/zicbo
    isa/privileged
+   isa/h
 
 Only what the processor has is covered. The base and extensions come from the elf file and ``--extensions``
 (:doc:`../overview/elf`): an RV32 processor has no ``addw``, one without M has no ``ISA/M``, and the
@@ -116,15 +142,41 @@ coverpoints for modes have a bin for S or U only if ``--extensions S`` or ``U`` 
    * - :doc:`_f_d.py <isa/f_d>`
      - ISA/F, ISA/D
      - *"F" Extension for Single-Precision Floating-Point*, *"D" Extension for Double-Precision Floating-Point*
+   * - :doc:`_zfa.py <isa/zfa>`
+     - ISA/Zfa
+     - *"Zfa" Extension for Additional Floating-Point Instructions*
    * - :doc:`_c.py <isa/c>`
      - ISA/C
      - *"C" Extension for Compressed Instructions* (Zca, Zcf, Zcd)
+   * - :doc:`_zc.py <isa/zc>`
+     - ISA/Zcb, ISA/Zcmp, ISA/Zcmt
+     - *"Zc\*" Extensions for Code Size Reduction*
+   * - :doc:`_b.py <isa/b>`
+     - ISA/Zba, ISA/Zbb, ISA/Zbc, ISA/Zbkc, ISA/Zbs
+     - *"B" Extension for Bit Manipulation*. The instructions Zbkb and Zbkc share with it are covered the same,
+       beneath ``ISA/Zbkb`` and ``ISA/Zbkc``, on a processor which has only those
+   * - :doc:`_zk.py <isa/zk>`
+     - ISA/Zbkb, ISA/Zbkx, ISA/Zkne, ISA/Zknd, ISA/Zknh, ISA/Zksed, ISA/Zksh
+     - *Scalar Cryptography Extensions*
+   * - :doc:`_v.py <isa/v>`
+     - ISA/V
+     - *"V" Extension for Vector Operations*
    * - :doc:`_zicsr.py <isa/zicsr>`
      - ISA/Zicsr
      - *"Zicsr" Extension for Control and Status Register (CSR) Instructions*; *CSR Address Mapping Conventions*
+   * - :doc:`_zicond.py <isa/zicond>`
+     - ISA/Zicond
+     - *"Zicond" Extension for Integer Conditional Operations*
+   * - :doc:`_zicbo.py <isa/zicbo>`
+     - ISA/Zicbom, ISA/Zicboz
+     - *"CMO" Extensions for Base Cache Management Operation ISA*
    * - :doc:`_privileged.py <isa/privileged>`
      - ISA/Machine, ISA/S
      - *Machine-Level ISA*: privileged instructions, exception causes; *Supervisor-Level ISA*: sfence.vma
+   * - :doc:`_h.py <isa/h>`
+     - ISA/H
+     - *"H" Extension for Hypervisor Support*: the hypervisor instructions, and the privileged instructions and
+       exceptions with virtualisation
 
 Common Coverpoints
 ------------------
@@ -187,10 +239,10 @@ Not Yet Covered
 These have instruction and operand coverage (``ISA/<extension>/instructions``, ``ISA/<extension>/operands``) but no coverage of what they do.
 The plan is to add a file for each in the same form.
 
-- "B" (Zba, Zbb, Zbs), Zbc, Zbkb, Zbkc, Zbkx and the scalar cryptography extensions
-- "V" and the vector cryptography extensions
-- Zfh, Zfa, "Q", Zfinx
-- Zcb, Zcmp, Zcmt, Zcmop, Zimop
-- Zicond, Zicbom / Zicbop / Zicboz, Zawrs, Zacas, Zabha, Zicfilp, Zicfiss
+- The vector cryptography extensions, and Zvfh beyond the widths the vector coverage allows it
+- "Q", Zfinx
+- Zcmop, Zimop
+- Zicbop, Zawrs, Zacas, Zabha, Zicfilp, Zicfiss
+- Svinval (hinval.vvma, hinval.gvma, sinval.vma)
 - Privileged: address translation (Sv39 ...), whether PMP allowed an access, the hypervisor extension, Svinval. The
   CSRs and their fields, and the exceptions and interrupts taken to each level, are the CSR coverage (:doc:`csr_plan`)

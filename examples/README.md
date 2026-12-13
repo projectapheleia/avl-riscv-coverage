@@ -63,6 +63,15 @@ ISA/I/instructions : supervisor_mode : absent
 | [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [csr](csr) | The CSR coverage: a directed test which sweeps every CSR from each mode, and takes each exception and interrupt to machine and supervisor mode |
 | [memory](memory) | The memory coverage: a directed test which makes every PMP entry match, permit and refuse, and raises each reason for a page fault through Sv39, Sv48 and Sv57 |
+| [bitmanip](bitmanip) | Bit manipulation (Zba, Zbb, Zbc, Zbs): a directed test of what each instruction does |
+| [zicond](zicond) | Zicond: the conditional zero instructions, with each condition and value |
+| [zfh](zfh) | Half precision floating point (Zfh): the floating point coverage at a third precision |
+| [zfa](zfa) | Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons |
+| [zc](zc) | Code size reduction (Zcb, Zcmp, Zcmt): the compressed loads and stores, push and pop of each register list, and the jump table |
+| [cbo](cbo) | The cache block operations (Zicbom, Zicboz) from each mode, with each enable of menvcfg and senvcfg |
+| [crypto](crypto), [crypto32](crypto32) | Scalar cryptography (Zk, Zks) in RV64 and RV32: the bit manipulation of cryptography, AES, SHA-2, SM3, SM4 and the entropy source |
+| [vector](vector) | The vector extension: every instruction at each element width and group size, masked and unmasked, with the loads and stores which fault part way |
+| [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, and traps taken to HS and VS |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [multicore](multicore) | Two harts in one trace |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |

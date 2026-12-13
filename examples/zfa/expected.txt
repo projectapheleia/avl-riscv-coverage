@@ -1,0 +1,51 @@
+# The directed test of the Zfa coverage. Double precision is closed; half and single precision are made from
+# the doubles, so have no subnormal values
+
+ISA/Zfa/instructions : any_mode : covered : 100%
+
+# --- Every constant, in each format : each is an operand of the instruction
+ISA/Zfa/operands/fli.h : rs1 : covered : 100%
+ISA/Zfa/operands/fli.s : rs1 : covered : 100%
+ISA/Zfa/operands/fli.d : rs1 : covered : 100%
+ISA/Zfa/load_immediate : covered : 100%
+# Two of the smallest constants are subnormal in half precision, and in no other format
+ISA/Zfa/load_immediate/fli.h : result_class : positive_subnormal : 2
+ISA/Zfa/load_immediate/fli.s : result_class : positive_subnormal : absent
+
+# --- Minimum and maximum : a NaN in one operand gives a NaN, and only a signaling NaN is invalid
+ISA/Zfa/minimum_maximum/fminm.d : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : special : one_nan : 2
+ISA/Zfa/minimum_maximum/fminm.d : flags : NV : 2
+ISA/Zfa/minimum_maximum/fminm.d : result_class : signaling_nan : absent
+ISA/Zfa/minimum_maximum/fminm.s : special : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.h : special : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.s : fs1_class : not_nan_boxed : 1
+
+# --- Rounding to an integer : every mode, and only froundnx says the value changed
+ISA/Zfa/round_to_integer/fround.d : covered : 100%
+ISA/Zfa/round_to_integer/froundnx.d : covered : 100%
+ISA/Zfa/round_to_integer/fround.d : flags : NX : absent
+ISA/Zfa/round_to_integer/froundnx.d : flags : NX : >=1
+ISA/Zfa/round_to_integer/fround.d : dynamic_rounding_mode : invalid : 1
+ISA/Zfa/round_to_integer/fround.d : result_class : positive_subnormal : absent
+ISA/Zfa/round_to_integer/fround.s : rounding_mode : rmm : >=1
+ISA/Zfa/round_to_integer/fround.h : value : covered : 100%
+
+# --- The modular conversion : four values beyond a word, six which are not finite
+ISA/Zfa/modular_convert : covered : 100%
+ISA/Zfa/modular_convert/fcvtmod.w.d : case : modular : 4
+ISA/Zfa/modular_convert/fcvtmod.w.d : case : non_finite : 6
+ISA/Zfa/modular_convert/fcvtmod.w.d : flags : NV : 10
+
+# --- A double in two halves : RV32 only
+ISA/Zfa/move : covered : 100%
+ISA/Zfa/move/fmvp.d.x : registers : same : 1
+
+# --- The quiet comparisons : a quiet NaN raises nothing
+ISA/Zfa/comparison/fleq.d : covered : 100%
+ISA/Zfa/comparison/fltq.d : covered : 100%
+ISA/Zfa/comparison/fltq.d : operands : quiet_nan : 2
+ISA/Zfa/comparison/fltq.d : flags : NV : 2
+ISA/Zfa/comparison/fltq.s : operands : covered : 100%
+ISA/Zfa/comparison/fltq.h : operands : covered : 100%

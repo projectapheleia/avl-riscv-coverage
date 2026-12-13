@@ -120,7 +120,7 @@ def result_operands(op, name):
     raise NoSnippet(f"no snippet for the result of {op}")
 
 
-@generator(r"ISA/[^/]+/(?:load_store|computational|conversion_move|compare|classify)/(?P<mnemonic>f.+)")
+@generator(r"ISA/(?:F|D)/(?:load_store|computational|conversion_move|compare|classify)/(?P<mnemonic>f.+)")
 def floating_point(g, target, mnemonic):
     if mnemonic not in ISA or g.flen is None:
         return None

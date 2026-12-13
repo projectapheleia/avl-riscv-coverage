@@ -74,12 +74,17 @@ MSTATUS = [
     enum("SXL", 35, 34, XL, "The width of supervisor mode. RV64 only.", "S", other="reserved"),
     bit("SBE", 36, "Supervisor mode is big-endian. RV64 : in mstatush in RV32.", "S"),
     bit("MBE", 37, "Machine mode is big-endian. RV64 : in mstatush in RV32."),
+    bit("GVA", 38, "Guest virtual address : the trap to machine mode wrote a guest virtual address to mtval. RV64 : in mstatush in RV32.", "RV64+H"),
+    bit("MPV", 39, "Virtualisation was on before the trap to machine mode, and mret turns it on again unless it returns to machine mode. RV64 : in "
+        "mstatush in RV32.", "RV64+H"),
     bit("SD", TOP, "The floating point or vector state is dirty : a summary of FS, VS and XS, read-only.", ("F", "V", "S")),
 ]
 
 MSTATUSH = [
     bit("SBE", 4, "Supervisor mode is big-endian.", "S"),
     bit("MBE", 5, "Machine mode is big-endian."),
+    bit("GVA", 6, "Guest virtual address : the trap to machine mode wrote a guest virtual address to mtval.", "H"),
+    bit("MPV", 7, "Virtualisation was on before the trap to machine mode, and mret turns it on again unless it returns to machine mode.", "H"),
 ]
 
 # The extensions of misa which the processor has : a bit for each letter
@@ -178,6 +183,10 @@ PMPCFG = {0x3A0 + i: f"pmpcfg{i}" for i in (range(0, PMP_ENTRIES // 4, 2) if xle
 
 TAKEN = "The exception or interrupt of each trap taken to the level. Not the values read and written."
 
+# The interrupts of a guest are always delegated by machine mode (their bits of mideleg are read-only
+# ones), so are never taken to it
+GUEST_INTERRUPTS = (2, 6, 10, 12)
+
 CSRS = [
     # Identification
     Csr("misa", 0x301, "The base and extensions of the processor. May read as zero, and an extension may be turned off by a write.", M + "*Machine ISA "
@@ -207,7 +216,7 @@ CSRS = [
     Csr("mepc", 0x341, "The address of the instruction which trapped to machine mode, and which mret returns to.",
         M + "*Machine Exception Program Counter (mepc) Register*", EPC),
     Csr("mcause", 0x342, "The cause of the last trap to machine mode.",
-        M + "*Machine Cause (mcause) Register*", [cause("cause", EXCEPTIONS, INTERRUPTS, TAKEN)]),
+        M + "*Machine Cause (mcause) Register*", [cause("cause", EXCEPTIONS, [code for code in INTERRUPTS if code not in GUEST_INTERRUPTS], TAKEN)]),
     Csr("mtval", 0x343, "Information about the last trap to machine mode : the address of a memory access, the encoding of an illegal instruction, "
         "or zero.", M + "*Machine Trap Value (mtval) Register*", [number("value", TOP, 0, "The trap value : zero when the trap gives none.")]),
     Csr("mip", 0x344, "The interrupts pending.", M + "*Machine Interrupt (mip and mie) Registers*", PENDING),
@@ -224,7 +233,9 @@ CSRS = [
         bit("MML", 0, "Machine mode lockdown : a locked entry applies to machine mode alone.", "SMEPMP"),
         bit("MMWP", 1, "Machine mode whitelist policy : machine mode is denied memory which no entry matches.", "SMEPMP"),
         bit("RLB", 2, "Rule locking bypass : locked entries can be changed.", "SMEPMP"),
-    ], requires="SMEPMP"),
+        bit("USEED", 8, "User mode can access the entropy source, seed.", "ZKR+U"),
+        bit("SSEED", 9, "Supervisor mode can access the entropy source, seed.", "ZKR+S"),
+    ], requires=("SMEPMP", "ZKR")),
 
     # Memory protection
     Csr("pmpcfg", PMPCFG, f"The configuration of the physical memory protection entries, eight bits for each : the first {PMP_ENTRIES} entries.",

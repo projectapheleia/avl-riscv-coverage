@@ -445,7 +445,8 @@ class Access:
       of machine mode with mstatus.MPRV set, the mode held in mstatus.MPP
     - mprv : the access is of machine mode, with mstatus.MPRV set
     - translation : machine (the access has the privilege of machine mode, and is not translated), bare
-      (satp selects no translation) or the scheme (sv32, sv39, sv48, sv57)
+      (satp selects no translation) or the scheme (sv32, sv39, sv48, sv57). two_stage for an access
+      made with virtualisation on, which is not modelled : nothing more is known of it
     - walk : the translation (:any:`Walk`), None if there was none
     - sum, mxr : mstatus.SUM and mstatus.MXR, as the access was made
     - physical : the physical address, None if the translation raised a fault
@@ -485,7 +486,7 @@ class Access:
 
 
 def access(state : dict[str, int], kind : str, address : int, size : int, mode : str, fault : str | None, read : Callable[[int, int], int],
-           write : Callable[[int, int, int], None] | None = None) -> Access:
+           write : Callable[[int, int, int], None] | None = None, virtual : bool = False) -> Access:
     """
     Work out how an access was translated and protected
 
@@ -505,6 +506,9 @@ def access(state : dict[str, int], kind : str, address : int, size : int, mode :
     :type read: Callable
     :param write: Function of (address, size, value) which writes physical memory, None to leave it
     :type write: Callable | None
+    :param virtual: The access is made with virtualisation on : by a virtual mode, a hypervisor load or
+                    store, or machine mode with mstatus.MPRV and MPV set
+    :type virtual: bool
     :return: The access
     :rtype: Access
     """
@@ -512,6 +516,12 @@ def access(state : dict[str, int], kind : str, address : int, size : int, mode :
     a = Access(kind, address, size, mode)
     a.fault = fault
     a.sum, a.mxr = bool(mstatus & (1 << 18)), bool(mstatus & (1 << 19))
+
+    # Two stage translation is not modelled
+    if virtual:
+        a.translation = "two_stage"
+        a.known = False
+        return a
 
     # MPRV : the loads and stores of machine mode are made as the mode of MPP
     if kind != "fetch" and mode == "M" and mstatus & (1 << 17):

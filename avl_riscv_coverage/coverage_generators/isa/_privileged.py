@@ -6,7 +6,7 @@ exceptions}`` and ``ISA/S/memory_management_fence``
 from avl_riscv_coverage import ISA, NoSnippet, Snippet, generator, operand_value
 
 
-@generator(r"ISA/[^/]+/trap_return/(?P<mnemonic>mret|sret)")
+@generator(r"ISA/(?:Machine|S)/trap_return/(?P<mnemonic>mret|sret)")
 def trap_return(g, target, mnemonic):
     point, name = target.point, target.bin
 
@@ -21,7 +21,7 @@ def trap_return(g, target, mnemonic):
     return None
 
 
-@generator(r"ISA/[^/]+/wait_for_interrupt/wfi")
+@generator(r"ISA/(?:Machine|S)/wait_for_interrupt/wfi")
 def wait_for_interrupt(g, target):
     point, name = target.point, target.bin
 
@@ -42,7 +42,7 @@ def wait_for_interrupt(g, target):
     return None
 
 
-@generator(r"ISA/[^/]+/memory_management_fence/sfence\.vma")
+@generator(r"ISA/(?:Machine|S)/memory_management_fence/sfence\.vma")
 def memory_management_fence(g, target):
     point, name = target.point, target.bin
 

@@ -133,6 +133,7 @@ it (:doc:`memory/pmp`, :doc:`memory/translation`); those of the whole are:
 - **Translation caches and address spaces.** When a translation is cached, sfence.vma and the ASID of satp are not
   covered: the model reads the page table for every access.
 - **Smepmp, the hypervisor extension, Svnapot and Svpbmt.** Not modelled. With mseccfg.MML or MMWP set no access is
-  covered by ``Memory/PMP``.
+  covered by ``Memory/PMP``. An access made with virtualisation on - by a guest, by a hypervisor load or store, or by
+  machine mode with mstatus.MPRV and MPV - is translated in two stages, and nothing of it is covered.
 - **Sequences.** Each access is covered alone: not the same page reached twice, nor an entry changed between two
   accesses.
