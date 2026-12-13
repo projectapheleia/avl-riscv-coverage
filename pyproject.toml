@@ -55,3 +55,4 @@ max-complexity = 40
 [project.scripts]
 avl-riscv-coverage = "avl_riscv_coverage.__main__:main"
 avl-riscv-coverage-report = "avl_riscv_coverage._report:main"
+avl-riscv-coverage-generate = "avl_riscv_coverage._generate:main"

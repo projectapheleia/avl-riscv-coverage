@@ -33,3 +33,7 @@ examples/**/*.log
 examples/regression/coverage/
 examples/regression/html/
 examples/regression/rank/
+examples/closure*/closure.S
+examples/closure/missing.txt
+examples/closure/coverage/
+examples/closure/html/
