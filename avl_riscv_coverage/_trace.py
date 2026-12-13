@@ -17,6 +17,8 @@ class Trace:
         or empty:
 
         - mode : privilege mode the instruction was executed in ('M', 'S' or 'U')
+        - virtual : True if it was executed with virtualisation on (the hypervisor extension : mode S is
+          then VS and U is VU), False if not, None if that cannot be told
         - committed : True if the instruction completed, False if it trapped
         - trap : exception the instruction raised (e.g. 'illegal_instruction', 'load_page_fault')
         - tval : trap value of an instruction which trapped - the address of a memory access, the
@@ -27,8 +29,13 @@ class Trace:
           first instruction of a handler itself trapped
         - state : the CSRs as they were last written, before the instruction, by name. Only those the
           trace has seen written : the value a CSR has from reset is not known
-        - src : value of each source register operand before the instruction, indexed by operand name
-        - dst : value written to each destination register operand, indexed by operand name
+        - src : value of each source register operand before the instruction, indexed by operand name.
+          A vector operand is the value of its register group at its largest, eight registers : the
+          register named is the least significant. Element i of width w is (value >> (i * w)) & mask.
+          A vector instruction also has v0, the mask register
+        - dst : value written to each destination register operand, indexed by operand name. A
+          vector operand is its register group after the instruction, as for src
+        - vlen : width of a vector register in bits, None if the trace has no vector register
         - writes : every register written, indexed by register ('x5', 'f10')
         - accesses : how each access to memory was translated and protected (:any:`Access`) : the fetch of the
           instruction, then its loads and stores, including one which raised a page or access fault.
@@ -52,6 +59,7 @@ class Trace:
         self.next = None
 
         self.mode = None
+        self.virtual = None
         self.committed = None
         self.trap = None
         self.tval = None
@@ -59,6 +67,7 @@ class Trace:
         self.state = {}
         self.src = {}
         self.dst = {}
+        self.vlen = None
         self.writes = {}
         self.mem = []
         self.accesses = []

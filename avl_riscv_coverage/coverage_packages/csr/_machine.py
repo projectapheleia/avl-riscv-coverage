@@ -74,12 +74,17 @@ MSTATUS = [
     enum("SXL", 35, 34, XL, "The width of supervisor mode. RV64 only.", "S", other="reserved"),
     bit("SBE", 36, "Supervisor mode is big-endian. RV64 : in mstatush in RV32.", "S"),
     bit("MBE", 37, "Machine mode is big-endian. RV64 : in mstatush in RV32."),
+    bit("GVA", 38, "Guest virtual address : the trap to machine mode wrote a guest virtual address to mtval. RV64 : in mstatush in RV32.", "RV64+H"),
+    bit("MPV", 39, "Virtualisation was on before the trap to machine mode, and mret turns it on again unless it returns to machine mode. RV64 : in "
+        "mstatush in RV32.", "RV64+H"),
     bit("SD", TOP, "The floating point or vector state is dirty : a summary of FS, VS and XS, read-only.", ("F", "V", "S")),
 ]
 
 MSTATUSH = [
     bit("SBE", 4, "Supervisor mode is big-endian.", "S"),
     bit("MBE", 5, "Machine mode is big-endian."),
+    bit("GVA", 6, "Guest virtual address : the trap to machine mode wrote a guest virtual address to mtval.", "H"),
+    bit("MPV", 7, "Virtualisation was on before the trap to machine mode, and mret turns it on again unless it returns to machine mode.", "H"),
 ]
 
 # The extensions of misa which the processor has : a bit for each letter

@@ -2,3 +2,4 @@
 _unprivileged.py
 _machine.py
 _supervisor.py
+_hypervisor.py

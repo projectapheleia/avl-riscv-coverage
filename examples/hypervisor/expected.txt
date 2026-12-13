@@ -1,0 +1,87 @@
+# The hypervisor extension : M, HS, U, VS and VU. Virtualisation is not in the commit log : it is
+# followed from the traps, their delegation and the trap returns
+
+# --- Hypervisor loads and stores : every bin
+ISA/H/hypervisor_load_store : covered : 100%
+ISA/H/hypervisor_load_store/hlv.d : mode : M : 2
+ISA/H/hypervisor_load_store/hlv.d : mode : U : 2
+# In U they are illegal unless hstatus.HU is set
+ISA/H/hypervisor_load_store/hlv.d : user_access : disabled : 1
+ISA/H/hypervisor_load_store/hlv.d : user_access : enabled : 1
+ISA/H/hypervisor_load_store/hlv.d : exception : illegal_instruction : 1
+# ... and in a guest, a virtual instruction
+ISA/H/hypervisor_load_store/hlv.d : exception : virtual_instruction : 12
+ISA/H/hypervisor_load_store/hsv.w : exception : virtual_instruction : 12
+# hstatus.SPVP : the mode the access is made as
+ISA/H/hypervisor_load_store/hlv.d : accessed_as : VS : >=1
+ISA/H/hypervisor_load_store/hlv.d : accessed_as : VU : >=1
+# Each offset from a doubleword, each a misaligned address
+ISA/H/hypervisor_load_store/hlv.d : alignment : offset_7 : 1
+ISA/H/hypervisor_load_store/hlv.d : exception : address_misaligned : 7
+# A byte is never misaligned
+ISA/H/hypervisor_load_store/hlv.b : alignment : absent
+ISA/H/hypervisor_load_store/hlv.b : exception : address_misaligned : absent
+# Both stages of translation : not mapped by the guest (as VS, and as VU), not mapped by the hypervisor
+ISA/H/hypervisor_load_store/hlv.d : exception : page_fault : 2
+ISA/H/hypervisor_load_store/hlv.d : exception : guest_page_fault : 2
+ISA/H/hypervisor_load_store/hsv.d : exception : guest_page_fault : 2
+ISA/H/hypervisor_load_store/hlvx.hu : exception : access_fault : 1
+
+# --- The fences
+ISA/H/hypervisor_fence : covered : 100%
+ISA/H/hypervisor_fence/hfence.gvma : scope : address_in_address_space : 8
+ISA/H/hypervisor_fence/hfence.gvma : exception : none : 16
+ISA/H/hypervisor_fence/hfence.gvma : exception : illegal_instruction : 8
+ISA/H/hypervisor_fence/hfence.vvma : exception : virtual_instruction : 8
+
+# --- Trap returns : each pair of modes
+ISA/H/trap_return : covered : 100%
+ISA/H/trap_return/mret : transition : M_to_VS : >=1
+ISA/H/trap_return/mret : transition : M_to_VU : >=1
+ISA/H/trap_return/mret : exception : illegal_instruction : 4
+ISA/H/trap_return/sret : transition : M_to_VS : 1
+ISA/H/trap_return/sret : transition : HS_to_VU : 1
+ISA/H/trap_return/sret : transition : VS_to_VS : 1
+ISA/H/trap_return/sret : transition : VS_to_VU : 1
+# sret is illegal in U, and a virtual instruction in VU and in VS with hstatus.VTSR
+ISA/H/trap_return/sret : exception : illegal_instruction : 1
+ISA/H/trap_return/sret : exception : virtual_instruction : 2
+# mret is never a virtual instruction
+ISA/H/trap_return/mret : exception : virtual_instruction : absent
+
+# --- What a hypervisor traps from its guest
+ISA/H/wait_for_interrupt : covered : 100%
+# wfi completes in M, HS and VS
+ISA/H/wait_for_interrupt/wfi : exception : none : 3
+ISA/H/wait_for_interrupt/wfi : exception : illegal_instruction : 1
+ISA/H/wait_for_interrupt/wfi : exception : virtual_instruction : 2
+ISA/H/memory_management_fence : covered : 100%
+ISA/H/memory_management_fence/sfence.vma : exception : virtual_instruction : 2
+
+# --- Environment calls : handled in M, in HS (medeleg) and in VS (hedeleg)
+ISA/H/environment_call : covered : 100%
+ISA/H/environment_call/ecall : mode : M : 1
+ISA/H/environment_call/ecall : taken_to : HS : 3
+ISA/H/environment_call/ecall : taken_to : VS : 1
+
+# --- Every exception of a guest
+ISA/H/exceptions : covered : 100%
+ISA/H/exceptions : VS : load_guest_page_fault : 1
+ISA/H/exceptions : VS : store_page_fault : 1
+ISA/H/exceptions : VU : store_guest_page_fault : 1
+ISA/H/exceptions : VU : breakpoint : 1
+
+# --- The base coverage counts VS as S, and VU as U
+ISA/H/instructions : supervisor_mode : hlv.d : >=1
+
+# --- CSRs : a hypervisor CSR named in a guest is a virtual instruction, in U an illegal one
+CSR/Hypervisor/hstatus : denied : virtual : 2
+CSR/Hypervisor/hstatus : denied : privilege : 2
+CSR/Hypervisor/vsstatus : denied : virtual : 2
+CSR/Hypervisor/hstatus : SPVP : 1 : >=1
+CSR/Hypervisor/hstatus : VTSR : 1 : 1
+CSR/Hypervisor/hedeleg : ecall_from_u : 1 : 1
+CSR/Machine/mstatus : MPV : 1 : >=1
+CSR/Machine/mcause : cause : virtual_instruction : >=1
+CSR/Machine/mcause : cause : load_guest_page_fault : 20
+CSR/Machine/mcause : cause : ecall_from_vs : 13

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from fractions import Fraction
 from typing import Any
 
 import avl
@@ -516,6 +517,190 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
             self.flags(cg, "flags", [f if mask >> i & 1 else None for i, f in enumerate(FP_FLAGS)], lambda t: t.fflags)
 
 
+# ---------------------------------------------------------------------------
+# Vector coverage
+# ---------------------------------------------------------------------------
+
+VECTOR_SEWS = [8, 16, 32, 64]
+"""Widths of a vector element, in bits"""
+
+VECTOR_LMULS = {"mf8": Fraction(1, 8), "mf4": Fraction(1, 4), "mf2": Fraction(1, 2), "m1": Fraction(1), "m2": Fraction(2), "m4": Fraction(4), "m8": Fraction(8)}
+"""Vector register group multipliers, by the name the assembler gives each"""
+
+_VLMUL_ = {0: "m1", 1: "m2", 2: "m4", 3: "m8", 5: "mf8", 6: "mf4", 7: "mf2"}
+
+
+class VectorType:
+
+    def __init__(self, vtype : int, vl : int, vstart : int, vlen : int) -> None:
+        """
+        The vector configuration an instruction executes with : vtype decoded, with vl and vstart
+
+        - vill : the type is not one the processor has
+        - sew : width of an element in bits
+        - lmul : register group multiplier, as a Fraction; lmul_name is its name (mf2, m4)
+        - tail_agnostic, mask_agnostic : the policies for tail and inactive elements
+        - vl, vstart : as the CSRs hold them
+        - vlmax : the number of elements of a register group
+
+        :param vtype: Value of the vtype CSR
+        :param vl: Value of the vl CSR
+        :param vstart: Value of the vstart CSR
+        :param vlen: Width of a vector register in bits
+        """
+        self.vill = vtype >> (xlen() - 1) & 1 == 1 or (vtype & 0x7) == 4
+        self.sew = 8 << ((vtype >> 3) & 0x7)
+        self.lmul_name = _VLMUL_.get(vtype & 0x7, None)
+        self.lmul = VECTOR_LMULS.get(self.lmul_name, None)
+        self.tail_agnostic = vtype >> 6 & 1 == 1
+        self.mask_agnostic = vtype >> 7 & 1 == 1
+        self.vl = vl
+        self.vstart = vstart
+        self.vlen = vlen
+        self.vlmax = None if self.vill else int(vlen * self.lmul) // self.sew
+
+
+def vector_type(trace : Trace) -> VectorType | None:
+    """
+    The vector configuration an instruction executes with
+
+    :param trace: Trace element
+    :return: Configuration, None if the trace has not seen vtype and vl written or has no vector register
+    """
+    if "vtype" not in trace.state or "vl" not in trace.state or not trace.vlen:
+        return None
+    return VectorType(trace.state["vtype"], trace.state["vl"], trace.state.get("vstart", 0), trace.vlen)
+
+
+def vector_active(trace : Trace, vt : VectorType) -> list[int]:
+    """
+    The elements a vector instruction works on : those of the body (from vstart, below vl) which
+    the mask does not make inactive
+
+    :param trace: Trace element
+    :param vt: Configuration (:any:`vector_type`)
+    :return: Element numbers
+    """
+    body = range(vt.vstart, vt.vl)
+    if trace.instr.operands.get("vm", 1) == 1:
+        return list(body)
+    mask = trace.src.get("v0", 0)
+    return [i for i in body if mask >> i & 1]
+
+
+def vector_elements(value : int | None, width : int, elements : Iterable[int]) -> list[int]:
+    """
+    Elements of a vector register group
+
+    :param value: Value of the group (src or dst of a :any:`Trace`), None if it is not known
+    :param width: Width of an element in bits
+    :param elements: Element numbers
+    :return: Value of each element, unsigned. Empty if the group is not known
+    """
+    if value is None:
+        return []
+    mask = (1 << width) - 1
+    return [(value >> (i * width)) & mask for i in elements]
+
+
+class VectorCoverPackage(InstructionCoverPackage):
+    """
+    Coverage of vector instructions : an :any:`InstructionCoverPackage` with the coverpoints every
+    vector chapter asks for - the configuration an instruction executes with, how it is masked, and
+    the values of the elements it works on
+    """
+
+    def setting(self, cg : avl.Covergroup, sews : list[int] | None = None, lmuls : list[str] | None = None, tail : bool = True) -> None:
+        """
+        Add the coverpoints of the configuration an instruction executes with : sew, lmul, vl (zero,
+        one, partial or vlmax) and tail (undisturbed or agnostic)
+
+        :param cg: Covergroup
+        :param sews: Element widths the instruction can execute with, None for no sew coverpoint
+        :param lmuls: Group multipliers it can execute with, None for no lmul coverpoint
+        :param tail: Add the tail coverpoint : the instruction writes a vector which has a tail
+        """
+        def of(fn : Callable[[VectorType], Any]) -> Callable[[Trace], Any]:
+            def sampled(t : Trace) -> Any:
+                vt = vector_type(t)
+                return None if vt is None or vt.vill else fn(vt)
+            return sampled
+
+        if sews:
+            self.point(cg, "sew", [str(w) for w in sews], of(lambda vt: str(vt.sew)))
+        if lmuls:
+            self.point(cg, "lmul", lmuls, of(lambda vt: vt.lmul_name))
+        self.point(cg, "vl", ["zero", "one", "partial", "vlmax"],
+                   of(lambda vt: "zero" if vt.vl == 0 else "vlmax" if vt.vl == vt.vlmax else "one" if vt.vl == 1 else "partial"))
+        if tail:
+            self.point(cg, "tail", ["undisturbed", "agnostic"], of(lambda vt: "agnostic" if vt.tail_agnostic else "undisturbed"))
+
+    def masking(self, cg : avl.Covergroup, enc : Encoding, inactive : bool = True) -> None:
+        """
+        Add the coverpoints of the masking of an instruction which can be masked : mask (unmasked, or
+        masked with the mask of its body all_set, mixed or all_clear) and inactive (the policy for
+        inactive elements when it is masked, undisturbed or agnostic)
+
+        :param cg: Covergroup
+        :param enc: Encoding of the instruction
+        :param inactive: Add the inactive coverpoint : the instruction writes a vector
+        """
+        if "vm" not in enc.operands:
+            return
+
+        def mask(t : Trace) -> str | None:
+            if t.instr.operands["vm"] == 1:
+                return "unmasked"
+            vt = vector_type(t)
+            if vt is None or vt.vill or vt.vl <= vt.vstart or "v0" not in t.src:
+                return None
+            active = len(vector_active(t, vt))
+            return "all_clear" if active == 0 else "all_set" if active == vt.vl - vt.vstart else "mixed"
+
+        def policy(t : Trace) -> str | None:
+            vt = vector_type(t)
+            if t.instr.operands["vm"] == 1 or vt is None or vt.vill:
+                return None
+            return "agnostic" if vt.mask_agnostic else "undisturbed"
+
+        self.point(cg, "mask", ["unmasked", "all_set", "mixed", "all_clear"], mask)
+        if inactive:
+            self.point(cg, "inactive", ["undisturbed", "agnostic"], policy)
+
+    def each(self, cg : avl.Covergroup, name : str, bins : list[str], operand : str, width : Callable[[VectorType], int],
+             classify : Callable[[int, int], str | None], result : bool = False, masked : bool = True) -> avl.Coverpoint:
+        """
+        Add a coverpoint of the elements of a vector operand which an instruction works on. Each
+        element is classified, and a sample hits the bin of every class one of them has
+
+        :param cg: Covergroup
+        :param name: Coverpoint name
+        :param bins: The classes
+        :param operand: Operand (vs2, vs1, vd ...)
+        :param width: Function of the configuration returning the width of an element of the operand in bits
+        :param classify: Function of an element (unsigned) and its width returning its class, or None
+        :param result: The operand is the destination : its elements after the instruction
+        :param masked: Only the elements the mask leaves active, otherwise all of the body
+        :return: Coverpoint
+        """
+        index = {b: i for i, b in enumerate(bins)}
+
+        def fn(t : Trace) -> int | None:
+            vt = vector_type(t)
+            value = (t.dst if result else t.src).get(operand, None)
+            if vt is None or vt.vill or value is None:
+                return None
+            w = width(vt)
+            hit = 0
+            for e in vector_elements(value, w, vector_active(t, vt) if masked else range(vt.vstart, vt.vl)):
+                c = classify(e, w)
+                if c in index:
+                    hit |= 1 << index[c]
+            return hit
+
+        return self.flags(cg, name, bins, fn, none=None)
+
+
 def modes() -> list[str]:
     """
     Privilege modes of the processor : M, S if the S extension is present and U if S or U is.
@@ -559,6 +744,13 @@ __all__ = [
     "CoverPackage",
     "InstructionCoverPackage",
     "FloatingPointCoverPackage",
+    "VectorCoverPackage",
+    "VectorType",
+    "VECTOR_SEWS",
+    "VECTOR_LMULS",
+    "vector_type",
+    "vector_active",
+    "vector_elements",
     "SIGNED_CLASSES",
     "UNSIGNED_CLASSES",
     "FP_CLASSES",

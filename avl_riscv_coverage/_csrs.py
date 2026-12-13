@@ -181,8 +181,10 @@ def number(name : str, msb : int, lsb : int, about : str, requires : str | Itera
 EXCEPTIONS = {
     0: ("instruction_address_misaligned", "!C"), 1: "instruction_access_fault", 2: "illegal_instruction", 3: "breakpoint",
     4: "load_address_misaligned", 5: "load_access_fault", 6: "store_address_misaligned", 7: "store_access_fault",
-    8: ("ecall_from_u", "U"), 9: ("ecall_from_s", "S"), 11: "ecall_from_m",
+    8: ("ecall_from_u", "U"), 9: ("ecall_from_s", "S"), 10: ("ecall_from_vs", "H"), 11: "ecall_from_m",
     12: ("instruction_page_fault", "S"), 13: ("load_page_fault", "S"), 15: ("store_page_fault", "S"),
+    20: ("instruction_guest_page_fault", "H"), 21: ("load_guest_page_fault", "H"), 22: ("virtual_instruction", "H"),
+    23: ("store_guest_page_fault", "H"),
 }
 """
 Exception codes of the cause CSRs. One which requires an extension is (name, extension). An
@@ -191,8 +193,10 @@ exception is one of a processor without C.
 """
 
 INTERRUPTS = {
-    1: ("supervisor_software", "S"), 3: "machine_software", 5: ("supervisor_timer", "S"), 7: "machine_timer",
-    9: ("supervisor_external", "S"), 11: "machine_external",
+    1: ("supervisor_software", "S"), 2: ("virtual_supervisor_software", "H"), 3: "machine_software",
+    5: ("supervisor_timer", "S"), 6: ("virtual_supervisor_timer", "H"), 7: "machine_timer",
+    9: ("supervisor_external", "S"), 10: ("virtual_supervisor_external", "H"), 11: "machine_external",
+    12: ("supervisor_guest_external", "H"),
 }
 """Interrupt codes of the cause CSRs. One which requires an extension is (name, extension)"""
 
@@ -489,6 +493,9 @@ class CsrCoverPackage(CoverPackage):
                 self.access(trace, csr, name)
             elif csr is not None and trace.trap == "illegal_instruction":
                 self.hit(csr.name, "denied", self.denial(trace, csr))
+            elif csr is not None and trace.trap == "virtual_instruction" and csr.denied is not None and csr.denied[0] == "virtual":
+                # A CSR of the hypervisor named in a virtual mode
+                self.hit(csr.name, "denied", "virtual")
 
         # A CSR changed by another instruction, or another CSR changed by a CSR instruction : a write
         # through a view (sstatus) is logged as, and changes, the CSR it is a view of (mstatus)
