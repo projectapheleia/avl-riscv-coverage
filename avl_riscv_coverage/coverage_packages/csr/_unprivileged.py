@@ -14,13 +14,16 @@ Specification
 - Unprivileged ISA, *"V" Standard Extension for Vector Operations* : *Vector Extension Programmer's
   Model*
 - Unprivileged ISA, *"Zicntr" and "Zihpm" Extensions for Counters*
+- Unprivileged ISA, *Cryptography Extensions: Scalar & Entropy Source Instructions* : *Entropy
+  Source*
+- Unprivileged ISA, *"Zc\*" Extension for Code Size Reduction* : *Zcmt*, *jvt overview*
 - Privileged ISA, *Control and Status Registers (CSRs)* : *CSR Listing* (the addresses)
 
 Requires
 --------
 
-- Zicsr. The floating point CSRs need F, the vector CSRs V; the counters Zicntr and Zihpm, which
-  an elf file does not record and are given with ``--extensions``
+- Zicsr. The floating point CSRs need F, the vector CSRs V, seed Zkr and jvt Zcmt; the counters
+  Zicntr and Zihpm, which an elf file does not record and are given with ``--extensions``
 - The commit log (spike -l --log-commits)
 
 Coverage
@@ -63,6 +66,12 @@ VS_OFF = ("vs_off", "The vector state is off : mstatus.VS is zero.")
 HIGH = "The upper 32 bits of {}, in RV32."
 V = '*"V" Standard Extension for Vector Operations* : *Vector Extension Programmer\'s Model*'
 
+SEED = "*Cryptography Extensions: Scalar & Entropy Source Instructions* : *Entropy Source*"
+OPST = {0: "BIST", 1: "WAIT", 2: "ES16", 3: "DEAD"}
+SEED_DENIED = ("not_permitted", "An instruction which would not write seed - it must be read and written together - or an access below machine mode which "
+                                "mseccfg.SSEED or mseccfg.USEED does not allow.")
+ZCMT = '*"Zc\\*" Extension for Code Size Reduction* : *jvt overview*'
+
 VXRM = {0: "rnu", 1: "rne", 2: "rdn", 3: "rod"}
 ROUND = "The fixed point rounding mode : to nearest up, to nearest even, down (truncate), to odd."
 
@@ -73,6 +82,15 @@ CSRS = [
         denied=FS_OFF),
     Csr("fcsr", 0x003, "The floating point control and status register : the rounding mode and the accrued exception flags.", F,
         FLAGS + [enum("frm", 7, 5, MODES, MODE, other="invalid")], requires="F", denied=FS_OFF),
+
+    Csr("seed", 0x015, "The entropy source : each read gives its status and, when it is ES16, sixteen bits of entropy. A read must also write, so that "
+                       "the entropy is given only once.", SEED,
+        [enum("OPST", 31, 30, OPST, "The status of the entropy source : self testing, waiting for entropy, sixteen bits of entropy given, or failed.")],
+        requires="ZKR", denied=SEED_DENIED),
+    Csr("jvt", 0x017, "The base of the table of the table jump instructions.", ZCMT, [
+        enum("mode", 5, 0, {0: "jump_table"}, "How the table is used. Only zero is defined : with any other a table jump is reserved.", other="reserved"),
+        number("base", TOP, 6, "The address of the table, which is a multiple of 64."),
+    ], requires="ZCMT"),
 
     Csr("vstart", 0x008, "The element a vector instruction starts at : that at which one which trapped resumes. Zero after any which completes.", V,
         [number("element", TOP, 0, "The element.")], requires="V", denied=VS_OFF),

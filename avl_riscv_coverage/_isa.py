@@ -169,6 +169,7 @@ _LEGAL_ = {
     'rm': (0, 1, 2, 3, 4, 7),           # Rounding mode : 5 and 6 are reserved
     'fm': (0, 8),                       # Fence mode : normal and TSO
     'c_rlist': tuple(range(4, 16)),     # Zcmp : 0-3 are reserved
+    'rnum': tuple(range(11)),           # AES round number : 11-15 are reserved
 }
 
 # Fields which the specification reserves, or whose canonical value is fixed. They are
@@ -629,6 +630,9 @@ def extract_isa(ref : str, arg_lut : str | None = None) -> None:
         base = list(set([e.split("_", 1)[0].upper() for e in v["extension"]]))
         assert len(base) == 1
         extensions = [e.split("_", 1)[1].upper() for e in v["extension"]]
+        # The reference gives the RV64 rev8 to Zbb alone. Zbkb has it too, as it has the RV32 one
+        if name == "rev8" and "ZBKB" not in extensions:
+            extensions.append("ZBKB")
 
         # Extract match and mask
         match = int(v["match"], 16)

@@ -43,3 +43,7 @@ ISA/Zcmt/table_jump/cm.jalt : instruction : cm.jalt : 5
 ISA/Zcmt/table_jump/cm.jalt : exception : access_fault : 2
 ISA/Zcmt/table_jump/cm.jalt : exception : illegal_instruction : 2
 ISA/Zcmt/table_jump/cm.jalt : table_mode : reserved : 2
+
+# --- The base of the table is a CSR : written three times, once with a mode which is reserved
+CSR/Unprivileged/jvt : mode : jump_table : 2
+CSR/Unprivileged/jvt : mode : reserved : 1

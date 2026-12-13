@@ -1,0 +1,44 @@
+# The directed test of the scalar cryptography coverage on RV32. Every value of the table is paired with every other, so each section is closed
+
+# --- The levels
+ISA/Zbkb/instructions : any_mode : covered : 100%
+ISA/Zbkc/instructions : any_mode : covered : 100%
+ISA/Zbkx/instructions : any_mode : covered : 100%
+ISA/Zkne/instructions : any_mode : covered : 100%
+ISA/Zknd/instructions : any_mode : covered : 100%
+ISA/Zknh/instructions : any_mode : covered : 100%
+ISA/Zksed/instructions : any_mode : covered : 100%
+ISA/Zksh/instructions : any_mode : covered : 100%
+
+# --- Zbkb, Zbkc : the instructions shared with the B extension
+ISA/Zbkb/logical_with_negate : covered : 100%
+ISA/Zbkb/rotation : covered : 100%
+ISA/Zbkb/byte_reverse : covered : 100%
+ISA/Zbkc/carry_less_multiplication : covered : 100%
+
+# --- Zbkb : zip and unzip are of RV32 alone, packw of RV64
+ISA/Zbkb/pack : covered : 100%
+ISA/Zbkb/pack/packw : absent
+ISA/Zbkb/bit_reverse : covered : 100%
+ISA/Zbkb/interleave : covered : 100%
+ISA/Zbkb/interleave/zip : halves : lower : >=1
+ISA/Zbkb/interleave/unzip : halves : upper : >=1
+
+# --- Zbkx : a nibble can index beyond the eight of a 32 bit register
+ISA/Zbkx/crossbar_permutation : covered : 100%
+ISA/Zbkx/crossbar_permutation/xperm4 : index : out_of_range : >=1
+
+# --- AES, a byte at a time : there is no key schedule instruction, and so no reserved round
+ISA/Zkne/aes : covered : 100%
+ISA/Zknd/aes : covered : 100%
+ISA/Zkne/aes/aes32esmi : selected_byte : ones : >=1
+ISA/Zknd/aes/aes32dsi : selected_byte : zero : >=1
+ISA/Zknd/aes/aes64ks1i : absent
+
+# --- SHA-2 : a doubleword of SHA-512 is two registers. A word is the whole of a register
+ISA/Zknh/sha2 : covered : 100%
+ISA/Zknh/sha2/sha512sig0h : rs2_value : min : >=1
+ISA/Zknh/sha2/sha512sig0 : absent
+ISA/Zknh/sha2/sha256sig0 : upper_bits : absent
+ISA/Zksed/sm4 : covered : 100%
+ISA/Zksh/sm3 : covered : 100%

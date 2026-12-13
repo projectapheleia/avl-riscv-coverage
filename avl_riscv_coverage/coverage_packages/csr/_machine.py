@@ -224,7 +224,9 @@ CSRS = [
         bit("MML", 0, "Machine mode lockdown : a locked entry applies to machine mode alone.", "SMEPMP"),
         bit("MMWP", 1, "Machine mode whitelist policy : machine mode is denied memory which no entry matches.", "SMEPMP"),
         bit("RLB", 2, "Rule locking bypass : locked entries can be changed.", "SMEPMP"),
-    ], requires="SMEPMP"),
+        bit("USEED", 8, "User mode can access the entropy source, seed.", "ZKR+U"),
+        bit("SSEED", 9, "Supervisor mode can access the entropy source, seed.", "ZKR+S"),
+    ], requires=("SMEPMP", "ZKR")),
 
     # Memory protection
     Csr("pmpcfg", PMPCFG, f"The configuration of the physical memory protection entries, eight bits for each : the first {PMP_ENTRIES} entries.",

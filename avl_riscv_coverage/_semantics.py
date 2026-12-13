@@ -81,6 +81,29 @@ _INTEGER_.update(_BIT_MANIPULATION_)
 _INTEGER_.update({
     # Zicond
     "czero.eqz": "Zero if rs2 is zero, otherwise rs1", "czero.nez": "Zero if rs2 is not zero, otherwise rs1",
+    # Zbkb, Zbkx
+    "pack": "Pack the lower halves of rs1 and rs2 into rd", "packh": "Pack the lowest bytes of rs1 and rs2 into the lowest halfword of rd",
+    "brev8": "Reverse the order of the bits of each byte", "zip": "Interleave the bits of the upper and lower halves of rs1",
+    "unzip": "Separate the odd and even bits of rs1 into the upper and lower halves of rd",
+    "xperm4": "Look up each nibble of rs2 in the nibbles of rs1", "xperm8": "Look up each byte of rs2 in the bytes of rs1",
+    # Zkne, Zknd
+    "aes64es": "The final round of AES encryption, on half the state", "aes64esm": "A middle round of AES encryption, on half the state",
+    "aes64ds": "The final round of AES decryption, on half the state", "aes64dsm": "A middle round of AES decryption, on half the state",
+    "aes64im": "The inverse MixColumns step of AES, for the decryption key schedule", "aes64ks1i": "The first part of a round of the AES key schedule",
+    "aes64ks2": "The second part of a round of the AES key schedule",
+    "aes32esi": "The final round of AES encryption, on one byte", "aes32esmi": "A middle round of AES encryption, on one byte",
+    "aes32dsi": "The final round of AES decryption, on one byte", "aes32dsmi": "A middle round of AES decryption, on one byte",
+    # Zknh
+    "sha256sig0": "The sigma0 function of SHA-256", "sha256sig1": "The sigma1 function of SHA-256",
+    "sha256sum0": "The Sum0 function of SHA-256", "sha256sum1": "The Sum1 function of SHA-256",
+    "sha512sig0": "The sigma0 function of SHA-512", "sha512sig1": "The sigma1 function of SHA-512",
+    "sha512sum0": "The Sum0 function of SHA-512", "sha512sum1": "The Sum1 function of SHA-512",
+    "sha512sig0h": "The upper half of the sigma0 function of SHA-512", "sha512sig0l": "The lower half of the sigma0 function of SHA-512",
+    "sha512sig1h": "The upper half of the sigma1 function of SHA-512", "sha512sig1l": "The lower half of the sigma1 function of SHA-512",
+    "sha512sum0r": "Half of the Sum0 function of SHA-512", "sha512sum1r": "Half of the Sum1 function of SHA-512",
+    # Zksed, Zksh
+    "sm4ed": "A round of SM4 encryption or decryption, on one byte", "sm4ks": "A round of the SM4 key schedule, on one byte",
+    "sm3p0": "The P0 permutation of SM3", "sm3p1": "The P1 permutation of SM3",
     # Zicbom, Zicboz
     "cbo.clean": "Write the cache block which holds the address in rs1 back to memory, if it has been changed",
     "cbo.flush": "Write the cache block which holds the address in rs1 back to memory, if it has been changed, and remove it from the cache",

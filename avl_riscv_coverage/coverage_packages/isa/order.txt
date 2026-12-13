@@ -9,6 +9,7 @@ _zfa.py
 _c.py
 _zc.py
 _b.py
+_zk.py
 _zicsr.py
 _zicond.py
 _zicbo.py
