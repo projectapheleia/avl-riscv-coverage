@@ -40,6 +40,8 @@ main:
     li      t0, 0x6000                          # mstatus.FS off
     csrc    mstatus, t0
     fadd.s  fa0, fa0, fa1, rne
+    c.fldsp fa0, 0(sp)                          # A compressed load and store
+    c.fsd   fa0, 0(s0)
     csrr    t0, fflags                          # A CSR of the state which is off
     li      t0, 0x2000
     csrs    mstatus, t0

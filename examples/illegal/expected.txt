@@ -1,16 +1,16 @@
-# Illegal instructions : 12 in machine mode and 4 in user mode, each skipped by the handler
+# Illegal instructions : 14 in machine mode and 4 in user mode, each skipped by the handler
 
 # --- Every one is traced, with its exception and the mode it was executed in. Two are all ones,
 #     which the elf file holds as data
-ISA/Machine/exceptions : M : illegal_instruction : 12
+ISA/Machine/exceptions : M : illegal_instruction : 14
 ISA/Machine/exceptions : U : illegal_instruction : 4
 ISA/Machine/exceptions : U : ecall : 1
-CSR/Machine/mcause : cause : illegal_instruction : 16
-Discontinuities/trap/taken : exception : M_to_M : 12
+CSR/Machine/mcause : cause : illegal_instruction : 18
+Discontinuities/trap/taken : exception : M_to_M : 14
 Discontinuities/trap/taken : exception : U_to_M : 5
 
 # --- The handler returns to the instruction after each
-Discontinuities/trap/return : mret : skipped : 16
+Discontinuities/trap/return : mret : skipped : 18
 Discontinuities/trap/return : mret : elsewhere : 0
 
 # --- Why each was illegal, and the trap value it left : the encoding, on spike and on QEMU
@@ -22,14 +22,14 @@ ISA/Machine/illegal : M : reserved_encoding : 3
 ISA/Machine/illegal : M : csr_read_only : 1
 ISA/Machine/illegal : M : csr_not_present : 1
 ISA/Machine/illegal : M : csr_state : 1
-ISA/Machine/illegal : M : floating_point : 2
+ISA/Machine/illegal : M : floating_point : 4
 ISA/Machine/illegal : M : csr_privilege : absent
 ISA/Machine/illegal : M : system : absent
 ISA/Machine/illegal : U : all_zeros : 1
 ISA/Machine/illegal : U : all_ones : 1
 ISA/Machine/illegal : U : csr_privilege : 1
 ISA/Machine/illegal : U : system : 1
-ISA/Machine/illegal : trap_value : encoding : 16
+ISA/Machine/illegal : trap_value : encoding : 18
 ISA/Machine/illegal : trap_value : other : 0
 
 # --- A reserved encoding of an instruction : a compressed immediate, a rounding mode
@@ -45,6 +45,9 @@ ISA/F/computational/fadd.s : rounding_mode : rne : 1
 ISA/F/instructions : any_mode : fadd.s : 4
 ISA/F/computational/fadd.s : exception : illegal_instruction : 4
 ISA/F/computational/fadd.s : exception : none : 0
+ISA/C/load_store/c.fldsp : exception : illegal_instruction : 1
+ISA/C/load_store/c.fsd : exception : illegal_instruction : 1
+ISA/C/load_store/c.ldsp : exception : illegal_instruction : absent
 
 # --- CSRs : one which does not exist, a write of a read-only one, a machine CSR from user mode
 ISA/Zicsr/csr_instructions/csrrs : exception : illegal_instruction : 3

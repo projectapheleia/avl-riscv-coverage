@@ -118,8 +118,10 @@ address and the exceptions of the access.
      - The base register is also the data register
    * - exception
      - All
-     - none, address_misaligned, access_fault, page_fault
-     - The exceptions of a memory access. page_fault only with S
+     - none, address_misaligned, access_fault, page_fault; the floating point loads and stores :
+       and illegal_instruction
+     - The exceptions of a memory access. page_fault only with S. A floating point load or
+       store is illegal with the floating point state off (mstatus.FS)
 
 ``ISA/C/control_transfer/<mnemonic>``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -325,7 +327,9 @@ class LoadStore(InstructionCoverPackage):
 
         self.alignment(cg, size)
         self.registers(cg, enc, ["rd_p", "rs2_p", "rs1_p"])
-        self.exception(cg, ["address_misaligned", "access_fault"] + (["page_fault"] if "S" in modes() else []))
+        # A floating point load or store is illegal with the floating point state off
+        self.exception(cg, (["illegal_instruction"] if mnemonic.startswith("c.f") else []) +
+                           ["address_misaligned", "access_fault"] + (["page_fault"] if "S" in modes() else []))
 
 
 class ControlTransfer(InstructionCoverPackage):
