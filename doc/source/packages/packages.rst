@@ -121,15 +121,15 @@ and its fields - and :any:`add_csr_coverage` makes the covergroups of a list of 
        extension the processor must have, ``view`` the CSR it is a view of, ``any_value`` says it holds whatever is written,
        ``denied`` names a reason an access is illegal beyond privilege and a write of a read-only CSR, and ``entries`` makes a
        covergroup of the fields for each entry of 8 bits
-   * - :any:`bit`
+   * - :any:`_csrs.bit`
      - A field of one bit: bins 0 and 1
-   * - :any:`enum`
+   * - :any:`_csrs.enum`
      - A field with a name for each value: a bin for each, and one for the values with no name if ``other`` is given
-   * - :any:`number`
+   * - :any:`_csrs.number`
      - A field which holds a number or an address: bins zero and non_zero, or with ``ones`` zero, all_ones and other
-   * - :any:`cause`
+   * - :any:`_csrs.cause`
      - The cause of a trap: a bin for each exception and interrupt, hit as the trap is taken to the level of the CSR
-   * - :any:`vector`
+   * - :any:`_csrs.vector`
      - How each trap taken to the level of a trap vector CSR was vectored: direct or vectored, exception or interrupt
    * - :any:`Field`
      - Any other field: the names of its bins, and a function of the value of the CSR which returns the bin hit
