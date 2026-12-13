@@ -156,6 +156,8 @@ main:
     fcvt.h.s fa2, fa0, \rm
     fcvt.w.h a2, fa2, \rm
     .endr
+    .insn   r 0x53, 5, 0x0e, fa2, fa0, fa1      # fdiv.h with rm = 5 : reserved
+    .insn   r 0x53, 6, 0x6a, fa2, a0, x2        # fcvt.h.l with rm = 6 : reserved
 
     # Dynamic. 5 is not a rounding mode : the instruction is illegal
     .irp    rm, 0, 1, 2, 3, 4, 5
@@ -187,6 +189,16 @@ main:
     li      a0, 0x40000000
     flh     fa0, 0(a0)              # Access fault
     fsh     fa0, 0(a0)
+
+    # The floating point state off (mstatus.FS) : every instruction is illegal
+    la      a0, scratch
+    li      t0, 0x6000
+    csrc    mstatus, t0
+    flh     fa0, 0(a0)
+    fsh     fa0, 8(a0)
+    fadd.h  fa2, fa1, fa0
+    li      t0, 0x2000
+    csrs    mstatus, t0
 
     li      a0, 0
     ret

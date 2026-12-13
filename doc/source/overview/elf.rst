@@ -24,7 +24,11 @@ Instructions
 All instructions (:any:`_instr.Instruction`), indexed by program counter are extracted into :any:`_elf.INSTRUCTIONS`.
 
 Instructions are read from the executable sections. Data placed among the code (literal pools, jump tables) is skipped where the toolchain \
-has marked it with mapping symbols ($d). Anything which is not an instruction of the ISA is kept with the mnemonic None.
+has marked it with mapping symbols ($d). Anything which is not an instruction of the ISA is kept with the mnemonic None. An encoding longer \
+than 32 bits is of no standard extension, and is read as one of 32 bits : all ones is an illegal instruction.
+
+What is executed in an executable section (:any:`_elf.EXECUTABLE`) where no instruction was read is traced from the encoding the trace gives : \
+an illegal instruction written as data (.word), or the middle of an instruction.
 
 This class provides the details of the pc, instruction encoding, operand values and previous / next instruction in programmatic order.
 

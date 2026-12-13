@@ -1,0 +1,57 @@
+# Illegal instructions : 12 in machine mode and 4 in user mode, each skipped by the handler
+
+# --- Every one is traced, with its exception and the mode it was executed in. Two are all ones,
+#     which the elf file holds as data
+ISA/Machine/exceptions : M : illegal_instruction : 12
+ISA/Machine/exceptions : U : illegal_instruction : 4
+ISA/Machine/exceptions : U : ecall : 1
+CSR/Machine/mcause : cause : illegal_instruction : 16
+Discontinuities/trap/taken : exception : M_to_M : 12
+Discontinuities/trap/taken : exception : U_to_M : 5
+
+# --- The handler returns to the instruction after each
+Discontinuities/trap/return : mret : skipped : 16
+Discontinuities/trap/return : mret : elsewhere : 0
+
+# --- Why each was illegal, and the trap value it left : the encoding, on spike and on QEMU
+ISA/Machine/illegal : M : covered : 100%
+ISA/Machine/illegal : M : all_zeros : 1
+ISA/Machine/illegal : M : all_ones : 1
+ISA/Machine/illegal : M : not_an_instruction : 2
+ISA/Machine/illegal : M : reserved_encoding : 3
+ISA/Machine/illegal : M : csr_read_only : 1
+ISA/Machine/illegal : M : csr_not_present : 1
+ISA/Machine/illegal : M : csr_state : 1
+ISA/Machine/illegal : M : floating_point : 2
+ISA/Machine/illegal : M : csr_privilege : absent
+ISA/Machine/illegal : M : system : absent
+ISA/Machine/illegal : U : all_zeros : 1
+ISA/Machine/illegal : U : all_ones : 1
+ISA/Machine/illegal : U : csr_privilege : 1
+ISA/Machine/illegal : U : system : 1
+ISA/Machine/illegal : trap_value : encoding : 16
+ISA/Machine/illegal : trap_value : other : 0
+
+# --- A reserved encoding of an instruction : a compressed immediate, a rounding mode
+ISA/C/encoding/c.addi4spn : encoding : reserved : 1
+ISA/C/encoding/c.addi4spn : exception : illegal_instruction : 1
+ISA/F/computational/fadd.s : rounding_mode : reserved : 2
+
+# --- State : a rounding mode in frm which is not one. With mstatus.FS off the instruction is
+#     executed, and traps
+ISA/F/computational/fadd.s : dynamic_rounding_mode : invalid : 1
+ISA/F/computational/fadd.s : rounding_mode : dyn : 1
+ISA/F/computational/fadd.s : rounding_mode : rne : 1
+ISA/F/instructions : any_mode : fadd.s : 4
+ISA/F/computational/fadd.s : exception : illegal_instruction : 4
+ISA/F/computational/fadd.s : exception : none : 0
+
+# --- CSRs : one which does not exist, a write of a read-only one, a machine CSR from user mode
+ISA/Zicsr/csr_instructions/csrrs : exception : illegal_instruction : 3
+ISA/Zicsr/csr_instructions/csrrw : exception : illegal_instruction : 1
+CSR/Machine/mvendorid : denied : read_only : 1
+CSR/Machine/mstatus : denied : privilege : 1
+
+# --- mret below machine mode
+ISA/Machine/trap_return/mret : exception : illegal_instruction : 1
+ISA/Machine/trap_return/mret : mode : U : 1

@@ -87,6 +87,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [rv32](rv32) | An RV32 program. The base is read from the elf; a test which closes the operand coverage of the shifts |
 | [extensions](extensions) | Extensions beyond GC (Zba, Zbb, Zbs, Zicond), taken from the architecture the elf was compiled for |
 | [privileged](privileged) | Supervisor mode instructions, which an elf does not record, added with `--extensions` |
+| [illegal](illegal) | Illegal instructions: each way an instruction is illegal, in machine and user mode, with all ones written as data and the elf also stripped |
 | [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [csr](csr) | The CSR coverage: a directed test which sweeps every CSR from each mode, and takes each exception and interrupt to machine and supervisor mode |
 | [memory](memory) | The memory coverage: a directed test which makes every PMP entry match, permit and refuse, and raises each reason for a page fault through Sv39, Sv48 and Sv57 |

@@ -53,9 +53,10 @@ A floating point instruction : its rounding mode, the class of each operand and 
      - Purpose
    * - rounding_mode
      - Instructions with a rounding mode
-     - rne, rtz, rdn, rup, rmm, dyn
+     - rne, rtz, rdn, rup, rmm, dyn, reserved
      - *Floating-Point Control and Status Register* : each static rounding mode of the rm field,
-       and the dynamic rounding mode
+       and the dynamic rounding mode. reserved : the encodings 5 and 6 of the field, with which
+       the instruction must raise an illegal instruction exception
    * - dynamic_rounding_mode
      - Instructions with a rounding mode
      - rne, rtz, rdn, rup, rmm, invalid
@@ -114,8 +115,14 @@ A floating point instruction : its rounding mode, the class of each operand and 
      - *Load and Store Instructions* : as the integer loads and stores
    * - exception
      - flw fsw fld fsd flh fsh
-     - none, address_misaligned, access_fault, page_fault
-     - As the integer loads and stores
+     - none, illegal_instruction, address_misaligned, access_fault, page_fault
+     - As the integer loads and stores; and illegal as every other instruction is
+   * - exception
+     - All but loads and stores
+     - none, illegal_instruction
+     - *Machine Status (mstatus and mstatush) Registers* : with the floating point state off
+       (mstatus.FS) every instruction of the extension is illegal. So is one with a reserved
+       rounding mode, or with the dynamic rounding mode and frm not valid
 
 The log shows fflags after an instruction, so only a flag which was clear before the instruction
 can be seen to be raised by it. A test covering flags must clear fflags first.
@@ -203,7 +210,7 @@ class FloatingPoint(FloatingPointCoverPackage):
         if mnemonic in MEMORY:
             size = MEMORY[mnemonic]
             self.alignment(cg, size)
-            self.exception(cg, ["address_misaligned", "access_fault"] + (["page_fault"] if "S" in modes() else []))
+            self.exception(cg, ["illegal_instruction", "address_misaligned", "access_fault"] + (["page_fault"] if "S" in modes() else []))
             return
 
         # fadd.s : one format. fcvt.d.s / fmv.x.w : destination then source
@@ -221,6 +228,7 @@ class FloatingPoint(FloatingPointCoverPackage):
                 self.result_class(cg, dst_width)
 
         self.raised(cg, can_raise(mnemonic))
+        self.exception(cg, ["illegal_instruction"])
 
         if op in ("fsgnj", "fsgnjn", "fsgnjx"):
             def signs(t):

@@ -24,7 +24,7 @@ import re
 
 from ._coverage import xlen
 from ._csrs import CSR_INSTRUCTIONS
-from ._elf import INSTRUCTIONS, MEMORY
+from ._elf import EXECUTABLE, INSTRUCTIONS, MEMORY
 from ._instr import Instruction
 from ._memory import PAGE, Access, access
 from ._trace import TRACE, Trace
@@ -281,6 +281,10 @@ def _lookup_(pc : int, encoding : int, stats : dict[str, int]) -> Instruction | 
     """
     Find the instruction of the elf at a pc
 
+    What is executed in the code of the elf where it has no instruction is the instruction the trace
+    gives : data placed among the code (an illegal instruction written with .word), or the middle of
+    an instruction.
+
     :param pc: Program counter
     :param encoding: Encoding executed
     :param stats: Statistics to update
@@ -289,8 +293,10 @@ def _lookup_(pc : int, encoding : int, stats : dict[str, int]) -> Instruction | 
     instr = INSTRUCTIONS.get(pc, None)
 
     if instr is None:
-        stats["ignored"] += 1
-        return None
+        if not any(start <= pc < end for start, end in EXECUTABLE):
+            stats["ignored"] += 1
+            return None
+        return Instruction(pc, encoding)
 
     # The instruction is not that of the elf
     size = 4 if (encoding & 0b11) == 0b11 else 2

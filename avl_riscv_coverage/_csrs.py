@@ -27,6 +27,13 @@ from ._trace import Trace
 _VIRTUAL_COPY_ = ("sstatus", "sie", "stvec", "sscratch", "sepc", "scause", "stval", "sip", "satp", "stimecmp", "stimecmph")
 
 CSR_INSTRUCTIONS = ("csrrw", "csrrs", "csrrc", "csrrwi", "csrrsi", "csrrci")
+
+CSRS: dict[int, str] = {}
+"""
+The CSRs of the processor which have coverage, by address : each is added as its coverage is made
+(:any:`CsrCoverPackage`). An address which is not here is of no CSR of the processor, once the
+CSR packages are loaded
+"""
 """The instructions which access a CSR by its address"""
 
 _MODE_LEVEL_ = {"U": 0, "S": 1, "M": 3}
@@ -419,6 +426,7 @@ class CsrCoverPackage(CoverPackage):
 
             for address, name in csr.members.items():
                 self.addresses[address] = (csr, name)
+                CSRS[address] = name
                 self.names[name] = csr
 
             if len(csr.members) > 1:
@@ -675,6 +683,7 @@ def add_csr_coverage(group : str, csrs : list[Csr]) -> None:
 
 __all__ = [
     "CSR_INSTRUCTIONS",
+    "CSRS",
     "TOP",
     "Field",
     "bit",

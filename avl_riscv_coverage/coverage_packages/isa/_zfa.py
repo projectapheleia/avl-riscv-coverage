@@ -23,6 +23,10 @@ Requires
 Coverage
 --------
 
+Every covergroup has the coverpoint ``exception`` (none, illegal_instruction), as the F and D
+coverage : an instruction is illegal with the floating point state off (mstatus.FS), with a
+reserved rounding mode, or with the dynamic rounding mode and frm not valid.
+
 ``ISA/Zfa/load_immediate/<mnemonic>``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -102,7 +106,7 @@ Rounding to an integer which stays in the floating point format, so has no range
      - Purpose
    * - rounding_mode, dynamic_rounding_mode
      - All
-     - rne, rtz, rdn, rup, rmm, dyn; rne, rtz, rdn, rup, rmm, invalid
+     - rne, rtz, rdn, rup, rmm, dyn, reserved; rne, rtz, rdn, rup, rmm, invalid
      - As the F and D coverage : the direction is that of the rm field
    * - value
      - All
@@ -283,6 +287,8 @@ class Additional(FloatingPointCoverPackage):
         # fli.s : one format. fcvtmod.w.d / fmvh.x.d / fmvp.d.x : destination then source
         op, *formats = mnemonic.split(".")
         width = FP_PRECISIONS[formats[0] if formats[0] in FP_PRECISIONS else formats[-1]]
+
+        self.exception(cg, ["illegal_instruction"])
 
         if op == "fli":
             self.result_class(cg, width, ["negative_normal"] + (["positive_subnormal"] if width == 16 else []) + ["positive_normal", "positive_infinity", "quiet_nan"])

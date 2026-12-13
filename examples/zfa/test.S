@@ -143,6 +143,10 @@ main:
     .endr
     csrwi   frm, 0
 
+    # 5 and 6 of the rm field are reserved : the instruction is illegal
+    .insn   r 0x53, 5, 0x21, fa2, fa0, x4       # fround.d with rm = 5
+    .insn   r 0x53, 6, 0x21, fa2, fa0, x5       # froundnx.d with rm = 6
+
     #-----------------------------------------------------------------------------------------
     # A single which is not NaN boxed is treated as a NaN
     #-----------------------------------------------------------------------------------------
@@ -168,6 +172,26 @@ main:
     bne     s0, s1, 1b
 
     fmvp.d.x fa1, a1, a1            # Both halves from one register
+
+    #-----------------------------------------------------------------------------------------
+    # The floating point state off (mstatus.FS) : every instruction is illegal
+    #-----------------------------------------------------------------------------------------
+    li      t0, 0x6000
+    csrc    mstatus, t0
+    .irp    f, s, d, h
+    fli.\f  fa2, 1.0
+    fminm.\f fa2, fa0, fa1
+    fmaxm.\f fa2, fa0, fa1
+    fround.\f fa2, fa0
+    froundnx.\f fa2, fa0
+    fleq.\f a2, fa0, fa1
+    fltq.\f a2, fa0, fa1
+    .endr
+    fcvtmod.w.d a2, fa0, rtz
+    fmvh.x.d a1, fa0
+    fmvp.d.x fa1, a0, a1
+    li      t0, 0x2000
+    csrs    mstatus, t0
 
     li      a0, 0
     ret

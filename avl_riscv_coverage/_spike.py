@@ -89,7 +89,9 @@ def parse_spike_log(fname : str) -> dict[str, int]:
 
     Only instructions executed from the elf file are traced, so the boot rom of the
     simulator is ignored. Where the trace holds a different encoding to the elf file
-    (self modifying code) the encoding of the trace is used.
+    (self modifying code), or the elf file has no instruction at an address of its code (data
+    placed among the code, as an illegal instruction written with .word is), the encoding of the
+    trace is used.
 
     The log of ``spike -l`` gives the instructions executed. With ``spike -l --log-commits``
     the privilege mode, traps, interrupts, register values and memory accesses of each instruction

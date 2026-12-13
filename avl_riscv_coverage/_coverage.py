@@ -533,15 +533,17 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
     def rounding(self, cg : avl.Covergroup, enc : Encoding) -> None:
         """
         Add the coverpoints of the rounding mode of an instruction which has one : rounding_mode, the
-        rm field (each static mode and dyn), and dynamic_rounding_mode, what frm held when it was dyn
-        (each mode and invalid)
+        rm field (each static mode, dyn and the reserved encodings), and dynamic_rounding_mode, what frm
+        held when it was dyn (each mode and invalid)
 
         :param cg: Covergroup
         :param enc: Encoding of the instruction
         """
         if "rm" not in enc.operands:
             return
-        self.point(cg, "rounding_mode", ROUNDING_MODES + ["dyn"], lambda t: "dyn" if t.instr.operands["rm"] == 7 else ROUNDING_MODES[t.instr.operands["rm"]])
+        # By the value of the rm field : 5 and 6 are reserved
+        field = ROUNDING_MODES + ["reserved", "reserved", "dyn"]
+        self.point(cg, "rounding_mode", ROUNDING_MODES + ["dyn", "reserved"], lambda t: field[t.instr.operands["rm"]])
         self.point(cg, "dynamic_rounding_mode", ROUNDING_MODES + ["invalid"],
                    lambda t: None if t.instr.operands["rm"] != 7 or t.frm is None else ROUNDING_MODES[t.frm] if t.frm < 5 else "invalid")
 

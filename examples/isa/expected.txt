@@ -25,8 +25,9 @@ ISA/D/classify/fclass.d : class : positive_subnormal : 1
 ISA/D/conversion_move/fcvt.w.d : flags : NV : 4
 ISA/D/conversion_move/fsgnj.d : signs : covered : 100%
 
-# --- F : every rounding mode, an invalid one, and a value which is not NaN boxed
+# --- F : every rounding mode, a reserved and an invalid one, and a value which is not NaN boxed
 ISA/F/computational/fdiv.s : rounding_mode : covered : 100%
+ISA/F/computational/fdiv.s : rounding_mode : reserved : 1
 ISA/F/computational/fdiv.s : dynamic_rounding_mode : covered : 100%
 ISA/F/computational/fdiv.s : dynamic_rounding_mode : invalid : 1
 ISA/F/computational/fadd.s : fs1_class : not_nan_boxed : 1
@@ -80,7 +81,7 @@ ISA/C/breakpoint/c.ebreak : mode : covered : 100%
 # --- Privileged : to user mode and back, and every exception in both modes
 # Into user mode once, and back to it after each of the 9 traps there which are not the ecall
 ISA/Machine/trap_return/mret : transition : M_to_U : 10
-ISA/Machine/trap_return/mret : transition : M_to_M : 25
+ISA/Machine/trap_return/mret : transition : M_to_M : 26
 ISA/Machine/trap_return/mret : mode : U : 1
 ISA/Machine/trap_return/mret : exception : illegal_instruction : 1
 ISA/Machine/exceptions : covered : 100%

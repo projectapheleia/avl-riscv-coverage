@@ -22,6 +22,12 @@ implied by another, or which were added by the user, have the version None.
 MEMORY: list[tuple[int, bytes]] = []
 """Initial contents of memory : the (address, data) of each loadable segment of the elf file. Any other memory is zero"""
 
+EXECUTABLE: list[tuple[int, int]] = []
+"""
+The (start, end) of each executable section of the elf file : its code, and the data placed among it.
+What is executed there and is not in :any:`INSTRUCTIONS` is traced from the encoding the trace gives
+"""
+
 # Prefixes of extensions with a multi-letter name
 _MULTI_LETTER_ = "zsx"
 
@@ -93,6 +99,28 @@ def _parse_riscv_attributes_(section) -> dict[str, str]:
 
     return {}
 
+def _executable_(elf : ELFFile) -> list[tuple[int | None, int, bytes]]:
+    """
+    Find the executable sections of the elf file
+
+    :param elf: Elf file
+    :return: List of (section index, address, bytes). Without section headers (stripped) it is the
+             executable segments, which have no index
+    """
+    SHF_EXECINSTR = 0x4
+
+    sections = []
+    for index, section in enumerate(elf.iter_sections()):
+        if section['sh_type'] == 'SHT_PROGBITS' and section['sh_flags'] & SHF_EXECINSTR and section['sh_size'] > 0:
+            sections.append((index, section['sh_addr'], section.data()))
+
+    if not sections:
+        PF_X = 0x1
+        return [(None, s['p_vaddr'], s.data()) for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD' and s['p_flags'] & PF_X]
+
+    return sections
+
+
 def _code_ranges_(elf : ELFFile) -> list[tuple[int, bytes]]:
     """
     Find the code in the elf file.
@@ -105,17 +133,7 @@ def _code_ranges_(elf : ELFFile) -> list[tuple[int, bytes]]:
     :return: List of (address, bytes)
     :rtype: list[tuple[int, bytes]]
     """
-    SHF_EXECINSTR = 0x4
-
-    sections = []
-    for index, section in enumerate(elf.iter_sections()):
-        if section['sh_type'] == 'SHT_PROGBITS' and section['sh_flags'] & SHF_EXECINSTR and section['sh_size'] > 0:
-            sections.append((index, section['sh_addr'], section.data()))
-
-    # No section headers (stripped) : use the executable segments
-    if not sections:
-        PF_X = 0x1
-        return [(s['p_vaddr'], s.data()) for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD' and s['p_flags'] & PF_X]
+    sections = _executable_(elf)
 
     # Mapping symbols : $x<isa> starts code, $d starts data
     mapping = {}
@@ -201,6 +219,9 @@ def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
             if segment['p_type'] == 'PT_LOAD' and segment['p_filesz'] > 0:
                 MEMORY.append((segment['p_paddr'], segment.data()))
 
+        EXECUTABLE.clear()
+        EXECUTABLE.extend((addr, addr + len(data)) for _, addr, data in _executable_(elf))
+
         # Extract instructions
         INSTRUCTIONS.clear()
         for addr, data in _code_ranges_(elf):
@@ -208,20 +229,15 @@ def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
             while offset + 2 <= len(data):
                 parcel = int.from_bytes(data[offset:offset + 2], "little")
 
-                if (parcel & 0b11) != 0b11:
-                    size = 2
-                elif (parcel & 0b11111) != 0b11111:
-                    size = 4
-                else:
-                    # Longer encodings are not defined by any standard extension : step over them
-                    size = 6 if (parcel & 0b111111) == 0b011111 else 8
+                # An encoding longer than 32 bits is of no standard extension : it is an illegal instruction of
+                # 32 bits (all ones), as the processor and Instruction take it to be
+                size = 2 if (parcel & 0b11) != 0b11 else 4
 
                 if offset + size > len(data):
                     break
 
-                if size <= 4:
-                    encoding = int.from_bytes(data[offset:offset + size], "little")
-                    INSTRUCTIONS[addr + offset] = Instruction(addr + offset, encoding)
+                encoding = int.from_bytes(data[offset:offset + size], "little")
+                INSTRUCTIONS[addr + offset] = Instruction(addr + offset, encoding)
 
                 offset += size
 
@@ -234,5 +250,6 @@ __all__ = [
     "INSTRUCTIONS",
     "EXTENSIONS",
     "MEMORY",
+    "EXECUTABLE",
     "parse_elf",
     ]

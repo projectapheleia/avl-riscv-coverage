@@ -76,10 +76,10 @@ specification, for the extensions which have a file below:
     Zicboz
     H             hypervisor_load_store, hypervisor_fence, trap_return, wait_for_interrupt,
                   memory_management_fence, environment_call; exceptions
-    Machine, S    trap_return, wait_for_interrupt, memory_management_fence; exceptions
+    Machine, S    trap_return, wait_for_interrupt, memory_management_fence; exceptions; illegal
 
 The unprivileged extensions come first, in the order of the ISA string, and the privileged levels last. ``Machine`` holds
-the instructions riscv-opcodes files under ``system`` (mret, wfi) and the exceptions.
+the instructions riscv-opcodes files under ``system`` (mret, wfi), the exceptions, and why an instruction was illegal.
 
 The report (:doc:`../overview/report`) shows this tree, with the coverage of every level: ``ISA/M`` is the coverage of
 multiplication and division, ``ISA`` that of everything. Every level, covergroup and coverpoint is described in the
@@ -172,7 +172,7 @@ coverpoints for modes have a bin for S or U only if ``--extensions S`` or ``U`` 
      - *"CMO" Extensions for Base Cache Management Operation ISA*
    * - :doc:`_privileged.py <isa/privileged>`
      - ISA/Machine, ISA/S
-     - *Machine-Level ISA*: privileged instructions, exception causes; *Supervisor-Level ISA*: sfence.vma
+     - *Machine-Level ISA*: privileged instructions, exception causes, illegal instructions; *Supervisor-Level ISA*: sfence.vma
    * - :doc:`_h.py <isa/h>`
      - ISA/H
      - *"H" Extension for Hypervisor Support*: the hypervisor instructions, and the privileged instructions and

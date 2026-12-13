@@ -20,7 +20,7 @@ ISA/Zfa/minimum_maximum/fminm.d : flags : NV : 2
 ISA/Zfa/minimum_maximum/fminm.d : result_class : signaling_nan : absent
 ISA/Zfa/minimum_maximum/fminm.s : special : covered : 100%
 ISA/Zfa/minimum_maximum/fminm.h : special : covered : 100%
-ISA/Zfa/minimum_maximum/fminm.s : fs1_class : not_nan_boxed : 1
+ISA/Zfa/minimum_maximum/fminm.s : fs1_class : not_nan_boxed : 2
 
 # --- Rounding to an integer : every mode, and only froundnx says the value changed
 ISA/Zfa/round_to_integer/fround.d : covered : 100%
@@ -35,7 +35,7 @@ ISA/Zfa/round_to_integer/fround.h : value : covered : 100%
 # --- The modular conversion : four values beyond a word, six which are not finite
 ISA/Zfa/modular_convert : covered : 100%
 ISA/Zfa/modular_convert/fcvtmod.w.d : case : modular : 4
-ISA/Zfa/modular_convert/fcvtmod.w.d : case : non_finite : 6
+ISA/Zfa/modular_convert/fcvtmod.w.d : case : non_finite : 7
 ISA/Zfa/modular_convert/fcvtmod.w.d : flags : NV : 10
 
 # --- A double in two halves : RV32 only
@@ -45,7 +45,12 @@ ISA/Zfa/move/fmvp.d.x : registers : same : 1
 # --- The quiet comparisons : a quiet NaN raises nothing
 ISA/Zfa/comparison/fleq.d : covered : 100%
 ISA/Zfa/comparison/fltq.d : covered : 100%
-ISA/Zfa/comparison/fltq.d : operands : quiet_nan : 2
+ISA/Zfa/comparison/fltq.d : operands : quiet_nan : 3
 ISA/Zfa/comparison/fltq.d : flags : NV : 2
 ISA/Zfa/comparison/fltq.s : operands : covered : 100%
 ISA/Zfa/comparison/fltq.h : operands : covered : 100%
+
+# --- With the floating point state off every instruction is illegal. Its operands are covered as it traps
+ISA/Zfa/load_immediate/fli.d : exception : illegal_instruction : 1
+ISA/Zfa/move/fmvh.x.d : exception : illegal_instruction : 1
+ISA/Zfa/comparison/fleq.s : exception : illegal_instruction : 1

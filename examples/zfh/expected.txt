@@ -22,6 +22,11 @@ ISA/Zfh/compare/feq.h : result : covered : 100%
 
 # --- Every rounding mode, and one which is not a rounding mode
 ISA/Zfh/computational/fdiv.h : rounding_mode : covered : 100%
+ISA/Zfh/computational/fdiv.h : rounding_mode : reserved : 1
+
+# --- With the floating point state off every instruction is illegal
+ISA/Zfhmin/load_store/flh : exception : illegal_instruction : 1
+ISA/Zfh/computational/fadd.h : exception : illegal_instruction : 1
 ISA/Zfh/computational/fdiv.h : dynamic_rounding_mode : covered : 100%
 ISA/Zfh/computational/fdiv.h : dynamic_rounding_mode : invalid : 1
 ISA/Zfh/conversion_move/fcvt.h.l : rounding_mode : covered : 100%

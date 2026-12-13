@@ -48,6 +48,10 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Extensions beyond GC (Zba, Zbb, Zbs, Zicond). They are taken from the architecture the elf was compiled for.
    * - privileged
      - Supervisor mode instructions, which an elf does not record, added with --extensions.
+   * - illegal
+     - Illegal instructions: an encoding which is not an instruction, a reserved encoding of one, state which is off or not \
+       valid, and an instruction its mode is not permitted, in machine and user mode. All ones is written as data, and the \
+       coverage is collected again from the elf stripped.
    * - isa
      - The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode.
    * - csr

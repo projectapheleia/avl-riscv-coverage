@@ -104,6 +104,7 @@ main:
     .irp    rm, rne, rtz, rdn, rup, rmm
     fdiv.s  fa2, fa0, fa1, \rm
     .endr
+    .insn   r 0x53, 5, 0x0c, fa2, fa0, fa1      # fdiv.s with rm = 5 : reserved
 
     # Dynamic. 5 is not a rounding mode : the instruction is illegal
     .irp    rm, 0, 1, 2, 3, 4, 5
