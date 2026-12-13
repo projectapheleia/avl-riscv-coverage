@@ -67,8 +67,6 @@ ISA/I/instructions : supervisor_mode : absent
 | [multicore](multicore) | Two harts in one trace |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
 | [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
-| [closure](closure) | Coverage closure: a test generated from the coverage of another (`avl-riscv-coverage-generate`), with a snippet for each bin it missed. The two merged cover every instruction in every mode, and every operand |
-| [closure_custom](closure_custom) | Coverage closure of your own coverage, with `--generators`: a generator for each covergroup of custom_package, and `--scope` to keep the test to them |
 | [api](api) | Using the library from python, without collecting coverage |
 
 `common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the startup code
