@@ -36,10 +36,13 @@ from ._generate import GENERATORS, Generator, NoSnippet, Snippet, Target, class_
 from ._instr import Instruction
 from ._isa import F_REGS, FIELDS, ISA, UNKNOWN, V_REGS, X_REGS, Encoding, Operand, extract_isa, prune_isa, resolve_extensions
 from ._memory import PAGE_FAULTS, PAGE_SIZES, PMP_RULES, SCHEMES, Access, AccessCoverPackage, Pmp, Walk, access, pmp_check, pmp_count, pmp_regions, scheme_of, schemes, translate
+from ._qemu import parse_qemu_log
 from ._report import read_coverage, write_report
 from ._semantics import what
+from ._simulators import SIMULATORS, parse_trace, trace_format
 from ._spike import parse_spike_log
 from ._trace import TRACE, Trace
+from ._tracer import Tracer
 from ._types import DISCONTINUITIES, INSTRUCTION_TYPES, access_size, discontinuity, instruction_type, memory_used, register_operands, registers_used
 
 # Add version
@@ -109,6 +112,11 @@ __all__ = [
     "Encoding",
     "Operand",
     "parse_spike_log",
+    "parse_qemu_log",
+    "SIMULATORS",
+    "parse_trace",
+    "trace_format",
+    "Tracer",
     "read_coverage",
     "write_report",
     "TRACE",

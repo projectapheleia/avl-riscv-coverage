@@ -15,6 +15,10 @@
 - The embedded vector subsets have no bin for vmulh, vmulhu, vmulhsu or vsmul of 64 bit elements.
 - With both Zbb and Zbkb, pack or packw with x0 is zext.h: the operand coverage of pack has no bin for it.
 - Without the commit log the values of the source registers are unknown, not zero: only the value of x0 is covered from a log of `spike -l` alone.
+- The execution log of QEMU is read as a trace, as an alternative to that of spike: `qemu-system-riscv64 -accel tcg,one-insn-per-tb=on -d exec,cpu,fpu,int,nochain`. `-d exec,int` gives the instructions executed and the traps taken; `cpu` and `fpu` add the privilege mode, register values, CSR writes and memory accesses, as the commit log of spike does, but for the vector registers and the CSRs QEMU does not log. The simulator is told from the trace, or given with `--simulator`.
+- The trace is built by a `Tracer` which the simulators share: `parse_spike_log` and `parse_qemu_log` only read a log, and give what it says to the tracer. `parse_trace` reads the log of either (`SIMULATORS`, `trace_format`).
+- The examples run on QEMU with `make sim SIM=qemu`. The startup code gives tohost a size, which the spike machine of QEMU needs.
+- Examples: qemu, the default flow on QEMU; qemu_spike, which checks that the coverage collected from an elf and its log is the same from spike and from QEMU: three elfs run on both, every bin which is hit compared hit by hit (`common/compare.py`).
 - Coverage closure: `avl-riscv-coverage-generate` reads one or more coverage.json files, merged, and writes an assembly test with a snippet for each bin which was not hit. The ISA and the privilege modes are read from the report; neither the elf file nor the trace is needed. The test is one function and its trap handler, run in machine, supervisor and user mode, and is linked with the startup code of any other test.
 - Generators for all of the ISA coverage (`coverage_generators/isa`): every instruction in every mode, every operand, and what the instructions do - values, results, flags, exceptions (misaligned, access fault, page fault), HINTs and reserved encodings. A bin which cannot be hit, or whose covergroup has no generator (the CSR and the memory protection and translation coverage), is reported with the reason (`--missing`, `--verbose`).
 - Generators for the hazard coverage (`coverage_generators/hazards`): the register dependencies of every type of instruction on every other, for each operand and register and across each discontinuity; the memory hazards; the CSR hazards.
@@ -55,6 +59,7 @@
 - `X_REGS`, `F_REGS` and `V_REGS` register names are exported.
 
 ### Changed
+- A floating point instruction is a write of fflags (and fcsr) only where it raises a flag which was clear. spike logs the raising of a flag which is already set as a write, which was sampled by the CSR coverage: it changes nothing, and is not in the log of QEMU. The hits of `CSR/Unprivileged/fflags` and `fcsr` are fewer.
 - Reference data regenerated from riscv-opcodes a97ddb2 (2026-12-03), ratified extensions only. Floating point registers are now named as such (fd, fs1 ...).
 - Operand field positions are read from the riscv-opcodes arg_lut.csv.
 - Operand values are decoded: compressed registers are register numbers, split immediates are joined, reordered, scaled and sign extended.

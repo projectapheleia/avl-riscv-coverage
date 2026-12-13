@@ -1,13 +1,14 @@
 # Examples
 
 Each example compiles a small bare metal program, runs it on spike with instruction logging
-and generates coverage from the elf and the log.
+and generates coverage from the elf and the log. QEMU can be used in place of spike.
 
 ## Requirements
 
 - The development build of avl-riscv-coverage (`pip install .[dev]`)
 - A RISCV GNU toolchain. The programs are bare metal and link no libraries, so any will do
 - [spike](https://github.com/riscv-software-src/riscv-isa-sim)
+- [QEMU](https://www.qemu.org) (`qemu-system-riscv64`), for the qemu and qemu_spike examples and for `make sim SIM=qemu`
 
 On macOS, with Homebrew:
 
@@ -15,6 +16,7 @@ On macOS, with Homebrew:
 brew install riscv64-elf-gcc
 brew tap riscv-software-src/riscv
 brew install riscv-isa-sim
+brew install qemu
 ```
 
 The toolchain is found on the PATH under any of the usual prefixes (`riscv64-unknown-elf-`,
@@ -38,6 +40,32 @@ make clean
 ```
 
 The report is `output/html/index.html` in the example directory.
+
+## Running on QEMU
+
+spike is the simulator of the examples. An example is run on QEMU with `SIM=qemu`:
+
+```sh
+cd basic
+make sim SIM=qemu
+```
+
+The elf is the same: it is run on the spike machine of QEMU, which has the memory map and host interface of spike.
+The log is `<test>.qemu.log` and the report `output_qemu/html/index.html`, so a test can be run on both. What is collected does not depend on the simulator: the coverage is the same from either wherever
+the two execute the test the same way, which the qemu_spike example checks. They do not everywhere, and the `expected.txt` of an example is what spike does:
+
+- the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
+- the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
+- the closure example does not end on QEMU: its generated test waits for an interrupt (wfi) which spike does not wait for
+- the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
+- the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
+- the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
+
+The others pass on both.
+
+`QEMU` is the simulator (default `qemu-system-riscv64`, or `qemu-system-riscv32` for an RV32 test) and `QEMU_FLAGS` anything else it is given.
+`QEMU_CPU` is its cpu, which by default is made from `MARCH` as the ISA of spike is: `rv64gc_zba_zicond` is `rv64,h=false,zba=true,zicond=true`.
+Only the hypervisor and vector extensions are taken from the base of `MARCH`: the cpu keeps the others QEMU gives it (F, D and C), whatever the base.
 
 ## Self checking
 
@@ -75,11 +103,13 @@ ISA/I/instructions : supervisor_mode : absent
 | [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, traps taken to HS and VS, and the cache block operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by henvcfg and by senvcfg |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [multicore](multicore) | Two harts in one trace |
+| [qemu](qemu) | The default flow, run on QEMU in place of spike |
+| [qemu_spike](qemu_spike) | The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin which is hit compared hit by hit (`common/compare.py`). The bins which differ because the simulators do are named in `differences*.txt`, each with its reason |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
 | [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
 | [closure](closure) | Coverage closure: a test generated from the coverage of another (`avl-riscv-coverage-generate`), with a snippet for each bin it missed. The two merged cover every instruction in every mode, and every operand |
 | [closure_custom](closure_custom) | Coverage closure of your own coverage, with `--generators`: a generator for each covergroup of custom_package, and `--scope` to keep the test to them |
 | [api](api) | Using the library from python, without collecting coverage |
 
-`common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the startup code
+`common` holds what the examples share: the make rules (`common.mk`), the coverage check (`check.py`), the comparison of two runs (`compare.py`), the startup code
 (`crt0.S`) and the linker script (`link.ld`). A program provides `main`, and returns 0 to pass.

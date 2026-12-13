@@ -32,7 +32,7 @@ Coverage
 A covergroup for each CSR. The coverpoints which every CSR has (access, mode, write,
 value_written, denied) are described in the plan of the CSR coverage; the rest are its fields. A
 CSR is sampled when a CSR instruction accesses it, and when another instruction changes it :
-fflags by a floating point instruction which raises a flag, vl and vtype by vsetvli.
+fflags by a floating point instruction which raises a flag that was clear, vl and vtype by vsetvli.
 
 Any mode has the privilege for these, but an access is still illegal when the state is off
 (mstatus.FS, mstatus.VS) or a counter is not enabled (mcounteren, scounteren) : the denied

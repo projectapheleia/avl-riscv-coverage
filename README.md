@@ -10,7 +10,7 @@ the compiled test code and trace files. Coverage can be generated from higher le
 
 - Although a default instr_dict.json is provided, it can be overridden on the commandline.
 
-- An elf file and spike trace are required. The elf file is read directly, no RISCV toolchain is needed.
+- An elf file and a trace are required: the log of [spike](https://github.com/riscv-software-src/riscv-isa-sim) or of [QEMU](https://www.qemu.org). The elf file is read directly, no RISCV toolchain is needed.
 
 - Coverage of all instructions executed, and of all operands of each instruction, is provided for the base and extensions of the elf file.
 
@@ -21,7 +21,7 @@ the compiled test code and trace files. Coverage can be generated from higher le
 - A test which completes the coverage can be generated from it: a snippet of assembly for each bin which was not hit (`avl-riscv-coverage-generate`).
 
 ```sh
-usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
+usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--html] [--verbose]
 
 options:
   -h, --help            show this help message and exit
@@ -33,7 +33,9 @@ options:
   --no-default-packages
                         Do not load the coverage packages provided with the tool
   --elf ELF             Elf file for testcase
-  --trace TRACE         Trace file (spike -l, with --log-commits for the coverage of values, modes and exceptions)
+  --trace TRACE         Trace file : the log of spike (-l, with --log-commits for the coverage of values, modes and exceptions) or of QEMU (one-insn-per-tb, -d exec,int,nochain, with cpu,fpu for the same)
+  --simulator {spike,qemu}
+                        Simulator which wrote the trace (default: told from the trace)
   --output OUTPUT       Output directory for report
   --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
@@ -108,7 +110,7 @@ make html
 ```
 ## 🏃 Examples
 
-In order to run all the examples you must have installed the development build, a RISCV GNU toolchain and [spike](https://github.com/riscv-software-src/riscv-isa-sim).
+In order to run all the examples you must have installed the development build, a RISCV GNU toolchain and [spike](https://github.com/riscv-software-src/riscv-isa-sim). The two examples which run on [QEMU](https://www.qemu.org) need it too.
 See [examples](examples/README.md) for what each example shows.
 
 To run all examples:

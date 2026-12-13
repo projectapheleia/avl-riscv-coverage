@@ -12,5 +12,5 @@ SIM_TARGET := report
 include ../common/common.mk
 
 .PHONY: report
-report: $(TEST).elf $(TEST).log
-	python3 report.py --elf $(TEST).elf --trace $(TEST).log
+report: $(TEST).elf $(LOG)
+	python3 report.py --elf $(TEST).elf --trace $(LOG)

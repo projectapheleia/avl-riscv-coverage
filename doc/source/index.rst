@@ -30,7 +30,7 @@ Apheleia Verification Library Documentation
 
 .. code-block:: bash
 
-    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--output OUTPUT] [--html] [--verbose]
+    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--html] [--verbose]
 
     options:
       -h, --help            show this help message and exit
@@ -42,7 +42,9 @@ Apheleia Verification Library Documentation
       --no-default-packages
                             Do not load the coverage packages provided with the tool
       --elf ELF             Elf file for testcase
-      --trace TRACE         Trace file (spike -l, with --log-commits for the coverage of values, modes and exceptions)
+      --trace TRACE         Trace file : the log of spike (-l, with --log-commits for the coverage of values, modes and exceptions) or of QEMU (one-insn-per-tb, -d exec,int,nochain, with cpu,fpu for the same)
+      --simulator {spike,qemu}
+                            Simulator which wrote the trace (default: told from the trace)
       --output OUTPUT       Output directory for report
       --html                Generate the hierarchical HTML report (<output>/html/index.html)
       --verbose             Verbose messages

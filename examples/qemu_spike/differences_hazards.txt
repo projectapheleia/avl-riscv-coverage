@@ -1,0 +1,38 @@
+# The bins of the hazards test which are not the same from spike and from QEMU, with those of
+# differences.txt
+
+# All are what the simulators do differently
+
+# A double precision register which has not been written is zero to QEMU, and not a boxed value to
+# spike, which reads it as a NaN : the test moves such registers (fsgnj.d, fsgnjn.d)
+ISA/D/conversion_move/fsgnj.d : fs1_class : positive_zero
+ISA/D/conversion_move/fsgnj.d : fs1_class : quiet_nan
+ISA/D/conversion_move/fsgnj.d : fs2_class : positive_zero
+ISA/D/conversion_move/fsgnj.d : fs2_class : quiet_nan
+ISA/D/conversion_move/fsgnj.d : result_class : positive_zero
+ISA/D/conversion_move/fsgnj.d : result_class : quiet_nan
+ISA/D/conversion_move/fsgnjn.d : fs1_class : negative_zero
+ISA/D/conversion_move/fsgnjn.d : fs1_class : positive_zero
+ISA/D/conversion_move/fsgnjn.d : fs1_class : quiet_nan
+ISA/D/conversion_move/fsgnjn.d : fs2_class : negative_zero
+ISA/D/conversion_move/fsgnjn.d : fs2_class : positive_zero
+ISA/D/conversion_move/fsgnjn.d : fs2_class : quiet_nan
+ISA/D/conversion_move/fsgnjn.d : result_class : negative_zero
+ISA/D/conversion_move/fsgnjn.d : result_class : positive_zero
+ISA/D/conversion_move/fsgnjn.d : result_class : quiet_nan
+
+# The boot rom of each leaves its own values in a1 (the address of the device tree) and a2, which
+# the test reads before it writes them : the values added are not the same, nor is whether a write changed a register
+Hazards/integer/read_after_write_across/computational : discontinuity : jump
+Hazards/integer/read_after_write_across/computational : rs1 : computational
+Hazards/integer/registers : read_after_write_across : a4
+ISA/I/computational/add : result : positive
+ISA/I/computational/add : result : zero
+ISA/I/computational/add : rs1_value : positive
+ISA/I/computational/add : rs1_value : zero
+ISA/I/computational/addi : result : one
+ISA/I/computational/addi : result : positive
+ISA/I/computational/addi : result : zero
+ISA/I/computational/addi : rs1_value : one
+ISA/I/computational/addi : rs1_value : positive
+ISA/I/computational/addi : rs1_value : zero

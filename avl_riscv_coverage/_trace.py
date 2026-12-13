@@ -13,7 +13,7 @@ class Trace:
         Constructor
 
         The instruction, and its place in the order of execution, are always known. Everything else
-        is only known if the trace format reports it (spike --log-commits), and is otherwise None
+        is only known if the trace format reports it (spike --log-commits, qemu -d cpu), and is otherwise None
         or empty:
 
         - mode : privilege mode the instruction was executed in ('M', 'S' or 'U')

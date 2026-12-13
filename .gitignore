@@ -25,11 +25,15 @@ venv/
 
 # Output
 output/
+output_qemu/
 temp/
 
 # Examples
 examples/**/*.elf
 examples/**/*.log
+examples/**/*.log.failed
+examples/qemu_spike/coverage/
+examples/qemu_spike/html/
 examples/regression/coverage/
 examples/regression/html/
 examples/regression/rank/

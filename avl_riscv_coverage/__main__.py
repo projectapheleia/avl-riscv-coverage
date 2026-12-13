@@ -13,7 +13,7 @@ from ._describe import descriptions, document
 from ._elf import EXTENSIONS, INSTRUCTIONS, parse_elf
 from ._isa import ISA, extract_isa
 from ._report import write_report
-from ._spike import parse_spike_log
+from ._simulators import SIMULATORS, parse_trace
 from ._trace import TRACE
 
 # Path of the current script (__main__.py) and reference json file
@@ -64,7 +64,9 @@ def main():
     parser.add_argument("--packages", nargs="*", action="extend", default=[], help="List of directories of python packages containing covergroups, in addition to those provided")
     parser.add_argument("--no-default-packages", action="store_true", help="Do not load the coverage packages provided with the tool")
     parser.add_argument("--elf", default=None, help="Elf file for testcase")
-    parser.add_argument("--trace", default=None, help="Trace file (spike -l, with --log-commits for the coverage of values, modes and exceptions)")
+    parser.add_argument("--trace", default=None, help="Trace file : the log of spike (-l, with --log-commits for the coverage of values, modes and exceptions) "
+                        "or of QEMU (one-insn-per-tb, -d exec,int,nochain, with cpu,fpu for the same)")
+    parser.add_argument("--simulator", choices=list(SIMULATORS), default=None, help="Simulator which wrote the trace (default: told from the trace)")
     parser.add_argument("--output", default="output", help="Output directory for report")
     parser.add_argument("--html", action="store_true", help="Generate the hierarchical HTML report (<output>/html/index.html)")
     parser.add_argument("--verbose", action="store_true", help="Verbose messages")
@@ -115,13 +117,13 @@ def main():
         _fail_(f"must supply a valid trace (searched for: {args.trace})")
 
     try:
-        stats = parse_spike_log(args.trace)
+        stats = parse_trace(args.trace, args.simulator)
     except Exception as e:
         _fail_(f"failed to parse {args.trace} : {e}")
 
     verbose(f"{stats['traced']} instructions on {len(TRACE)} cores ({stats['ignored']} outside the elf ignored, {stats['modified']} differ from the elf)")
     if stats["committed"] == 0:
-        verbose("No commit log (spike --log-commits) : values, modes and exceptions are not covered")
+        verbose("No commit log (spike --log-commits, qemu -d cpu) : values, modes and exceptions are not covered")
     else:
         verbose(f"Commit log : {stats['committed']} instructions completed, {stats['trapped']} trapped")
 

@@ -163,7 +163,7 @@ the CSR has of its own. That the instruction trapped is also in the ISA coverage
 (``ISA/Zicsr/csr_instructions/<instruction>``).
 
 **Another instruction which changes a CSR** samples its fields with the new value: fflags and fcsr by a floating point
-instruction which raises a flag, mstatus by a trap return, and by an instruction which makes the floating point state
+instruction which raises a flag that was clear (one which is already set is not a change), mstatus by a trap return, and by an instruction which makes the floating point state
 dirty.
 
 **A trap** samples the cause - and only a trap does. The ``cause`` coverpoint of mcause has a bin for each exception and
@@ -194,7 +194,7 @@ sample sstatus. A write through sstatus is a write of mstatus, though: it change
 them with their new values, as any other change of mstatus does. It is not an access of mstatus.
 
 fcsr is fflags and frm together. Each of the three is a CSR with its own address and its own covergroup; a floating point
-instruction which raises a flag samples both fflags and fcsr.
+instruction which raises a flag that was clear samples both fflags and fcsr.
 
 What the Trace Must Hold
 ------------------------

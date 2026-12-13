@@ -15,4 +15,9 @@ EXTENSIONS := S H
 MARCH      := rv64gch_zicbom_zicboz
 ISA        := rv64gch_zicbom_zicboz
 
+# QEMU does not take the test into the guest : it loops, and the log of QEMU grows without end
+ifeq ($(SIM)$(filter-out clean,$(or $(MAKECMDGOALS),sim)),qemusim)
+$(error The hypervisor example is not run on QEMU : the test does not end, and its log fills the disk)
+endif
+
 include ../common/common.mk

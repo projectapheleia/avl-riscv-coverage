@@ -1,0 +1,25 @@
+# The program of the basic example, run on QEMU : the checks are those of the basic example, as the
+# coverage does not depend on the simulator
+
+# The ISA is that of the elf : RV64GC, machine mode only
+ISA/I/instructions : any_mode : addi : >0
+ISA/C/instructions : any_mode : c.addi : >0
+ISA/I/instructions : any_mode : covered : >10%
+
+# One mode : there is no coverage by mode, which would repeat any_mode
+ISA/I/instructions : machine_mode : absent
+ISA/S : absent
+ISA/M : covered : >=0%
+ISA/D : covered : >=0%
+
+# With C, instructions of both sizes at both alignments
+ISA/C/alignment : instruction : covered : 100%
+
+# Nothing trapped
+ISA/Machine/exceptions : covered : 0%
+
+# The registers QEMU logs before each instruction give the values of the operands, and the
+# stores, whose address and data QEMU does not log, are worked out from them
+ISA/I/computational/addi : result : covered : >0%
+ISA/I/load_store/sd : value : covered : >0%
+ISA/I/load_store/sd : alignment : aligned : >0

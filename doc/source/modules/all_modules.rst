@@ -13,10 +13,13 @@ All Modules
    avl_riscv_coverage._instr
    avl_riscv_coverage._isa
    avl_riscv_coverage._memory
+   avl_riscv_coverage._qemu
    avl_riscv_coverage._report
    avl_riscv_coverage._semantics
+   avl_riscv_coverage._simulators
    avl_riscv_coverage._spike
    avl_riscv_coverage._trace
+   avl_riscv_coverage._tracer
    avl_riscv_coverage._types
    avl_riscv_coverage.coverage_generators.hazards._csr
    avl_riscv_coverage.coverage_generators.hazards._memory

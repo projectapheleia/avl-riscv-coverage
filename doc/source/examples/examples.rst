@@ -12,6 +12,8 @@ In order to run the examples you will need to have installed:
 
 - `spike <https://github.com/riscv-software-src/riscv-isa-sim>`_
 
+- `QEMU <https://www.qemu.org>`_ (qemu-system-riscv64), for the qemu and qemu_spike examples
+
 .. code-block:: bash
 
     cd examples
@@ -85,6 +87,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        and a trap return between the two, and with an instruction which those stop being executed.
    * - multicore
      - Two harts in one trace.
+   * - qemu
+     - The default flow, run on QEMU in place of spike.
+   * - qemu_spike
+     - The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin \
+       which is hit compared hit by hit. The bins which differ because the simulators do are named in differences*.txt, each with its reason.
    * - custom_package
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression
@@ -97,6 +104,31 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        keep the test to them.
    * - api
      - Using the library from python, without collecting coverage.
+
+Running on QEMU
+---------------
+
+spike is the simulator of the examples. An example is run on QEMU with SIM=qemu:
+
+.. code-block:: bash
+
+    cd basic
+    make sim SIM=qemu
+
+The elf is the same: it is run on the spike machine of QEMU, which has the memory map and host interface of spike. The log is \
+<test>.qemu.log and the report output_qemu/html/index.html, so a test can be run on both. The cpu of QEMU is made from MARCH (QEMU_CPU), as the ISA of spike is.
+
+See :doc:`../overview/trace` for where the two simulators differ. The expected.txt of an example is what spike does:
+
+- the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page \
+  where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
+- the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
+- the closure example does not end on QEMU: its generated test waits for an interrupt (wfi) which spike does not wait for
+- the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
+- the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
+- the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
+
+The others pass on both.
 
 Self Checking
 -------------

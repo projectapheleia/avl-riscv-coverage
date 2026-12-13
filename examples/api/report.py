@@ -6,7 +6,7 @@ The three steps are those of the avl-riscv-coverage command:
 1. extract_isa      Every instruction encoding of the reference (ISA)
 2. parse_elf        The extensions of the elf (EXTENSIONS), which ISA is reduced to, and the
                     instructions of the program (INSTRUCTIONS), linked in program order
-3. parse_spike_log  The instructions executed (TRACE), linked in execution order
+3. parse_trace      The instructions executed (TRACE), linked in execution order
 """
 
 import argparse
@@ -14,7 +14,7 @@ import os
 from collections import Counter
 
 import avl_riscv_coverage
-from avl_riscv_coverage import EXTENSIONS, INSTRUCTIONS, ISA, TRACE, extract_isa, parse_elf, parse_spike_log
+from avl_riscv_coverage import EXTENSIONS, INSTRUCTIONS, ISA, TRACE, extract_isa, parse_elf, parse_trace
 
 
 def main() -> None:
@@ -26,7 +26,7 @@ def main() -> None:
 
     extract_isa(os.path.join(os.path.dirname(avl_riscv_coverage.__file__), "instr_dict.json"))
     parse_elf(args.elf, args.extensions)
-    stats = parse_spike_log(args.trace)
+    stats = parse_trace(args.trace)
 
     print(f"Base       : {EXTENSIONS['base']}")
     print(f"Extensions : {' '.join(k for k in EXTENSIONS if k != 'base')}")

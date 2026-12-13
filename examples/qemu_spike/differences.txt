@@ -1,0 +1,25 @@
+# The bins of every test which are not the same from spike and from QEMU : the simulators do not
+# execute the end of a test the same way
+
+# A test ends by writing to tohost, then loops (exit, of common/crt0.S : 1: j 1b). QEMU stops at
+# the write, or a few times around the loop later. spike stops when it next looks at tohost, some
+# thousands of times around the loop later : the jump is executed that many times more
+ISA/C/instructions : *_mode : c.j
+ISA/C/operands/c.j : c_imm12 : zero
+ISA/C/control_transfer/c.j : direction : self
+ISA/C/alignment : instruction : 16_bit_aligned
+ISA/C/alignment : target : aligned
+
+# and its fetch, in machine mode, is checked that many times more. These bins also count the loads and
+# stores, which are compared where they are counted alone (access : load, access : store)
+Memory/Translation/access : translation : machine
+Memory/PMP/access : access : fetch
+Memory/PMP/access : mode : M
+Memory/PMP/access : rule : m_no_match
+Memory/PMP/access : rule : m_unlocked
+Memory/PMP/access : position : inside
+Memory/PMP/access : napot_size : all
+Memory/PMP/pmp0 : matching : napot
+Memory/PMP/pmp0 : match : whole
+Memory/PMP/pmp0 : applies : machine_unlocked
+Memory/PMP/pmp0 : priority : only
