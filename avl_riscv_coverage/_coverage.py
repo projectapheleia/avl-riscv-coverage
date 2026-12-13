@@ -6,6 +6,7 @@ from typing import Any
 
 import avl
 
+from ._elf import EXTENSIONS
 from ._isa import ISA, Encoding, Operand
 from ._trace import Trace
 
@@ -221,6 +222,20 @@ def fp_class(value : int | None, width : int, flen : int | None = None) -> str |
 
 _CSR_PRIVILEGE_ = ["user", "supervisor", "hypervisor", "machine"]
 
+def has_value_bins(operand : Operand, max_bins : int = 64) -> bool:
+    """
+    Whether :any:`add_operand_bins` gives each legal value of an operand a bin of its own
+
+    :param operand: Operand
+    :type operand: Operand
+    :param max_bins: Largest number of values to give a bin each
+    :type max_bins: int
+    :return: True for an operand other than a CSR address with no more than max_bins legal values
+    :rtype: bool
+    """
+    return operand.kind != "csr" and len(operand) <= max_bins
+
+
 def add_operand_bins(cp : avl.Coverpoint, operand : Operand, max_bins : int = 64) -> None:
     """
     Add the bins for the legal values of an operand to a coverpoint.
@@ -246,7 +261,7 @@ def add_operand_bins(cp : avl.Coverpoint, operand : Operand, max_bins : int = 64
             cp.add_bin(f"{privilege}_rw", *[range((a << 10) | (p << 8), ((a << 10) | (p << 8)) + 256) for a in range(3)])
             cp.add_bin(f"{privilege}_ro", range((3 << 10) | (p << 8), ((3 << 10) | (p << 8)) + 256))
 
-    elif len(operand) <= max_bins:
+    elif has_value_bins(operand, max_bins):
         for v in operand.values():
             cp.add_bin(operand.value_name(v), v)
 
@@ -287,6 +302,8 @@ class InstructionCoverPackage(CoverPackage):
         super().__init__(name)
 
         self.trace = None
+        self.kept = {}
+        self.kept_for = None
         self.cgs = {}
 
         for mnemonic in mnemonics:
@@ -320,6 +337,21 @@ class InstructionCoverPackage(CoverPackage):
             self.trace = trace
             cg.sample()
 
+    def kept_value(self, name : str, fn : Callable[[Trace], Any]) -> Any:
+        """
+        Value of a coverpoint for the trace element being sampled. avl asks for it once for each bin
+        of the coverpoint, so it is worked out once and kept until the next sample
+
+        :param name: Coverpoint name
+        :param fn: Function of the trace element returning the value
+        :return: Value
+        """
+        if self.kept_for is not self.trace:
+            self.kept, self.kept_for = {}, self.trace
+        if name not in self.kept:
+            self.kept[name] = fn(self.trace)
+        return self.kept[name]
+
     def point(self, cg : avl.Covergroup, name : str, bins : list[str], fn : Callable[[Trace], Any]) -> avl.Coverpoint:
         """
         Add a coverpoint with a bin for each of a list of names
@@ -331,7 +363,7 @@ class InstructionCoverPackage(CoverPackage):
         :return: Coverpoint
         """
         index = {b: i for i, b in enumerate(bins)}
-        cp = cg.add_coverpoint(name, lambda: index.get(fn(self.trace), None))
+        cp = cg.add_coverpoint(name, lambda: self.kept_value(name, lambda t: index.get(fn(t), None)))
         for b, i in index.items():
             cp.add_bin(b, i)
         return cp
@@ -348,7 +380,7 @@ class InstructionCoverPackage(CoverPackage):
         :return: Coverpoint
         """
         mask = sum(1 << i for i, b in enumerate(bins) if b is not None)
-        cp = cg.add_coverpoint(name, lambda: fn(self.trace))
+        cp = cg.add_coverpoint(name, lambda: self.kept_value(name, fn))
         if none is not None:
             cp.add_bin(none, lambda x: (x & mask) == 0)
         for i, b in enumerate(bins):
@@ -710,8 +742,6 @@ def modes() -> list[str]:
     :return: Modes, most privileged first
     :rtype: list[str]
     """
-    from ._elf import EXTENSIONS
-
     return ["M"] + (["S"] if "S" in EXTENSIONS else []) + (["U"] if "U" in EXTENSIONS or "S" in EXTENSIONS else [])
 
 
@@ -722,8 +752,6 @@ def xlen() -> int:
     :return: 32 or 64
     :rtype: int
     """
-    from ._elf import EXTENSIONS
-
     return 64 if EXTENSIONS.get("base", None) == "RV64" else 32
 
 
@@ -734,8 +762,6 @@ def flen() -> int | None:
     :return: 64 with D, 32 with F only, None without floating point
     :rtype: int
     """
-    from ._elf import EXTENSIONS
-
     return 64 if "D" in EXTENSIONS else 32 if "F" in EXTENSIONS else None
 
 
@@ -758,6 +784,7 @@ __all__ = [
     "ROUNDING_MODES",
     "FP_PRECISIONS",
     "add_operand_bins",
+    "has_value_bins",
     "sext",
     "zext",
     "value_class",

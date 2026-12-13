@@ -467,15 +467,15 @@ class CsrCoverPackage(CoverPackage):
         cp = cg.add_coverpoint(name, lambda: self.value)
         for i, b in enumerate(bins):
             cp.add_bin(b, i)
-        cps[name] = (cp, bins)
+        cps[name] = {b: (cp.get_child(b), i) for i, b in enumerate(bins)}
         describe(cg.name, about, coverpoint=name)
 
     def hit(self, key : str | tuple[str, int], name : str, b : str | None) -> None:
         """Hit a bin of a coverpoint of a covergroup - that of a CSR, or of (CSR, entry) - if it has it"""
-        cp, bins = self.cps[key].get(name, (None, ()))
-        if b in bins:
-            self.value = bins.index(b)
-            cp.sample()
+        # Only the bin named can be hit, so it alone is sampled : sampling the coverpoint would check every bin
+        found, self.value = self.cps[key].get(name, {}).get(b, (None, None))
+        if found is not None:
+            found.sample(self.value)
 
     def fields(self, csr : Csr, name : str, value : int | None) -> None:
         """

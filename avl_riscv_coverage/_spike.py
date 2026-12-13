@@ -30,6 +30,10 @@ _tval_ = re.compile(
 # core   0: 3 0x000000008000005a (0x02056407) e32 m2 l4 v8  0x100f0e0d0c0b0a090807060504030201 c8_vstart ...
 _vector_ = re.compile(r"\) e\d+ mf?\d l\d+ .*?\bv\d+\s+0x([0-9a-fA-F]+)")
 
+# x5, f10, v8 : a register written. c768_mstatus : a CSR written
+_register_ = re.compile(r"[xfv]\d+")
+_csr_ = re.compile(r"c\d+_\w+")
+
 
 def _vlen_(fname : str) -> int | None:
     """Width of a vector register : that of the first one the log shows written. None if none is"""
@@ -66,10 +70,10 @@ def _log_(log : str) -> tuple[dict[str, int], dict[str, int], list[tuple[int, in
             else:
                 mem.append((int(value, 16), int(data, 16), (len(data) - 2) // 2))
                 i += 3
-        elif re.fullmatch(r"[xfv]\d+", token) and value.startswith("0x"):
+        elif _register_.fullmatch(token) and value.startswith("0x"):
             writes[token] = int(value, 16)
             i += 2
-        elif re.fullmatch(r"c\d+_\w+", token) and value.startswith("0x"):
+        elif _csr_.fullmatch(token) and value.startswith("0x"):
             csrs[token.split("_", 1)[1]] = int(value, 16)
             i += 2
         else:

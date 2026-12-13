@@ -57,6 +57,7 @@
 - The examples check themselves: each has an `expected.txt` of what its coverage must be, and `make sim` fails if it differs.
 - Examples: basic, rv32, extensions, privileged, isa, multicore, custom_package, regression and api.
 - `X_REGS`, `F_REGS` and `V_REGS` register names are exported.
+- `has_value_bins`: whether `add_operand_bins` gives each value of an operand a bin of its own.
 
 ### Changed
 - A floating point instruction is a write of fflags (and fcsr) only where it raises a flag which was clear. spike logs the raising of a flag which is already set as a write, which was sampled by the CSR coverage: it changes nothing, and is not in the log of QEMU. The hits of `CSR/Unprivileged/fflags` and `fcsr` are fewer.
@@ -70,6 +71,7 @@
 - S implies U and Zicsr.
 - `--packages` adds to the provided packages instead of replacing them.
 - Mnemonics use `.` throughout (`c.jal`, not `c_jal`).
+- Coverage is collected about twice as fast from a long trace (the vector example: 77 s to 39 s). Where only one bin of a coverpoint can be hit, that bin alone is sampled. The coverage is unchanged.
 
 ### Fixed
 - The trap value of an exception was given to an earlier instruction which had trapped without one (an environment call).

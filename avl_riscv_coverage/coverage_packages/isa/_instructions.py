@@ -90,8 +90,8 @@ class Instructions(CoverPackage):
         # A processor with machine mode alone executes everything in it : a coverpoint for the mode would repeat any_mode
         each = modes() if len(modes()) > 1 else []
 
-        # (mode, mnemonic) -> (coverpoint, bin value). The mode None is any mode
-        self.cps = {}
+        # (mode, mnemonic) -> (bin, bin value). The mode None is any mode
+        self.bins = {}
         for extension, mnemonics in extensions.items():
             cg = avl.Covergroup(f"ISA/{extension}/instructions", None)
             describe(f"ISA/{extension}", f"The {extension} extension : its instructions and their operands. What the instructions do is not covered yet.", default=True)
@@ -102,7 +102,7 @@ class Instructions(CoverPackage):
                 cp = cg.add_coverpoint(MODE_NAMES[mode], lambda: self.index)
                 for index, k in enumerate(available):
                     cp.add_bin(k, index)
-                    self.cps[(mode, k)] = (cp, index)
+                    self.bins[(mode, k)] = (cp.get_child(k), index)
 
     @staticmethod
     def available(mnemonic : str, extension : str, mode : str) -> bool:
@@ -121,11 +121,12 @@ class Instructions(CoverPackage):
         return mode == "S" or extension not in SUPERVISOR_EXTENSIONS
 
     def sample(self, trace : Trace) -> None:
-        # In any mode, and in the mode when it is known
+        # In any mode, and in the mode when it is known. Only the bin of the instruction can be hit, so
+        # it alone is sampled : sampling the coverpoint would check the bin of every instruction
         for mode in (None,) if trace.mode is None else (None, trace.mode):
-            cp, self.index = self.cps.get((mode, trace.instr.encoding.mnemonic), (None, None))
-            if cp is not None:
-                cp.sample()
+            b, self.index = self.bins.get((mode, trace.instr.encoding.mnemonic), (None, None))
+            if b is not None:
+                b.sample(self.index)
 
 
 COVERPACKAGES.append(Instructions())

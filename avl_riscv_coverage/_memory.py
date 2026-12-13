@@ -13,12 +13,13 @@ says happened : an access they disagree about is marked (``known`` is False), an
 
 from __future__ import annotations
 
+import functools
 import os
 from collections.abc import Callable
 
 import avl
 
-from ._coverage import CoverPackage
+from ._coverage import CoverPackage, xlen
 
 PAGE = 4096
 
@@ -69,21 +70,17 @@ _PRIVILEGES_ = {0: "U", 1: "S", 3: "M"}
 V, R, W, X, U, G, A, D = (1 << i for i in range(8))
 
 
+@functools.cache
 def pmp_count() -> int:
     """
     The number of PMP entries covered : 16, or as the environment variable AVL_RISCV_PMP_ENTRIES gives
-    (0, or 8 to 64). It is not something an elf file records.
+    (0, or 8 to 64). It is not something an elf file records. Read once, on the first call.
 
     :return: Number of entries
     :rtype: int
     """
     count = int(os.environ.get("AVL_RISCV_PMP_ENTRIES", 16))
     return 0 if count <= 0 else min(64, max(8, count // 8 * 8))
-
-
-def _xlen_() -> int:
-    from ._coverage import xlen
-    return xlen()
 
 
 class AccessCoverPackage(CoverPackage):
@@ -99,6 +96,8 @@ class AccessCoverPackage(CoverPackage):
         super().__init__(name)
         self.cgs = {}
         self.values = {}
+        # Bin of each name, of each coverpoint, of each covergroup
+        self.bins = {}
 
     def group(self, path : str, points : dict[str, list[str]]) -> avl.Covergroup:
         """
@@ -112,6 +111,7 @@ class AccessCoverPackage(CoverPackage):
         :rtype: avl.Covergroup
         """
         cg = avl.Covergroup(path, None)
+        self.bins[path] = {}
         for point, bins in points.items():
             if not bins:
                 continue
@@ -119,6 +119,7 @@ class AccessCoverPackage(CoverPackage):
             cp = cg.add_coverpoint(point, lambda point=point, index=index: index.get(self.values.get(point, None), None))
             for b, i in index.items():
                 cp.add_bin(b, i)
+            self.bins[path][point] = {b: (cp.get_child(b), i) for b, i in index.items()}
         self.cgs[path] = cg
         return cg
 
@@ -130,9 +131,12 @@ class AccessCoverPackage(CoverPackage):
         :type path: str
         :param values: Bin hit of each coverpoint, by its name. None, or a name which is not a bin, hits nothing
         """
-        if path in self.cgs:
-            self.values = values
-            self.cgs[path].sample()
+        # Only the bin named can be hit, so it alone is sampled : sampling the covergroup would check every bin
+        self.values = values
+        for point, bins in self.bins.get(path, {}).items():
+            b, index = bins.get(values.get(point, None), (None, None))
+            if b is not None:
+                b.sample(index)
 
 
 def _has_(extension : str) -> bool:
@@ -151,7 +155,7 @@ def schemes() -> list[str]:
     """
     if not _has_("S"):
         return []
-    if _xlen_() == 32:
+    if xlen() == 32:
         return ["sv32"]
     given = [s for s in ("sv39", "sv48", "sv57") if _has_(s.upper())]
     return given or ["sv39", "sv48", "sv57"]
@@ -167,9 +171,14 @@ def pmp_regions(state : dict[str, int]) -> list[tuple[int, str, int, int, int]]:
     :rtype: list[tuple]
     """
     regions = []
-    per = _xlen_() // 8
+    per = xlen() // 8
+    count = pmp_count()
+    # Every pmpcfg holding an entry (0, 1, 2 ... on RV32; 0, 2, 4 ... on RV64) is zero, so no entry is on : the usual case,
+    # checked first as every access asks
+    if not any(state.get(f"pmpcfg{n}", 0) for n in range(0, count // 4, per // 4)):
+        return regions
     previous = 0
-    for i in range(pmp_count()):
+    for i in range(count):
         cfg = (state.get(f"pmpcfg{i // per * (per // 4)}", 0) >> (8 * (i % per))) & 0xff
         address = state.get(f"pmpaddr{i}", 0)
         matching = (cfg >> 3) & 3
@@ -320,7 +329,7 @@ def scheme_of(state : dict[str, int]) -> str | None:
     :rtype: str | None
     """
     satp = state.get("satp", 0)
-    if _xlen_() == 32:
+    if xlen() == 32:
         return "sv32" if satp >> 31 else None
     return _SATP_MODES_.get(satp >> 60, None)
 
@@ -352,14 +361,14 @@ def translate(state : dict[str, int], kind : str, mode : str, address : int, rea
         return None
 
     levels, bits, size, width = SCHEMES[scheme]
-    xlen = _xlen_()
+    register_width = xlen()
     mstatus = state.get("mstatus", 0)
     walk = Walk(scheme)
 
     # The bits above the virtual address must be copies of its highest bit
-    if width < xlen:
+    if width < register_width:
         upper = address >> (width - 1)
-        if upper not in (0, (1 << (xlen - width + 1)) - 1):
+        if upper not in (0, (1 << (register_width - width + 1)) - 1):
             walk.fault = "non_canonical"
             return walk
 
@@ -402,7 +411,7 @@ def translate(state : dict[str, int], kind : str, mode : str, address : int, rea
         mxr = bool(mstatus & (1 << 19))
         permitted = {"fetch": pte & X, "load": pte & R or (mxr and pte & X), "store": pte & R and pte & W}[kind]
         ppn = (pte >> 10) & ppn_mask
-        adue = (state.get("menvcfg", 0) >> 61) & 1 if xlen == 64 else (state.get("menvcfgh", 0) >> 29) & 1
+        adue = (state.get("menvcfg", 0) >> 61) & 1 if register_width == 64 else (state.get("menvcfgh", 0) >> 29) & 1
 
         if not permitted:
             walk.fault = "permission"

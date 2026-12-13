@@ -70,7 +70,7 @@ package.
 """
 
 import avl
-from avl_riscv_coverage import COVERPACKAGES, ISA, CoverPackage, Trace, add_operand_bins, describe, extension_name
+from avl_riscv_coverage import COVERPACKAGES, ISA, CoverPackage, Trace, add_operand_bins, describe, extension_name, has_value_bins
 
 REGISTERS = {"x": "integer", "f": "floating point", "v": "vector"}
 
@@ -82,6 +82,8 @@ class Operands(CoverPackage):
 
         self.operands = {}
         self.cgs = {}
+        # Coverpoints of each instruction, each with the bin of each value where every value has one of its own
+        self.points = {}
 
         for k, v in ISA.items():
             operands = [o for o in v.operands.values() if not o.reserved]
@@ -92,6 +94,8 @@ class Operands(CoverPackage):
             for o in operands:
                 cp = self.cgs[k].add_coverpoint(o.name, lambda name=o.name: self.operands[name])
                 add_operand_bins(cp, o)
+                each = {value: cp.get_child(o.value_name(value)) for value in o.values()} if has_value_bins(o) else None
+                self.points.setdefault(k, []).append((o.name, cp, each))
                 describe(self.cgs[k].name, self.about(o), coverpoint=o.name)
 
     @staticmethod
@@ -111,9 +115,13 @@ class Operands(CoverPackage):
         return f"The {'signed' if o.signed else 'unsigned'} immediate {o.name}{scaled} : each value if there are few, otherwise its extremes and the values between."
 
     def sample(self, trace : Trace) -> None:
-        cg = self.cgs.get(trace.instr.encoding.mnemonic, None)
-        if cg is not None:
-            self.operands = trace.instr.operands
-            cg.sample()
+        self.operands = trace.instr.operands
+        for name, cp, each in self.points.get(trace.instr.encoding.mnemonic, []):
+            value = self.operands[name]
+            if each is None:
+                cp.sample()
+            elif value in each:
+                # Only the bin of the value can be hit, so it alone is sampled : sampling the coverpoint would check every bin
+                each[value].sample(value)
 
 COVERPACKAGES.append(Operands())

@@ -355,6 +355,8 @@ class Registers(CoverPackage):
 
         self.value = None
         self.cache = {}
+        # Bin of each value, of each coverpoint
+        self.bins = {}
 
         describe("Hazards", "The dependencies between an instruction and the instruction executed before it : the cases a pipeline has to forward, stall "
                             "or keep in order. Covered by type of instruction. A level for each register file, for memory and for the CSRs.")
@@ -390,7 +392,7 @@ class Registers(CoverPackage):
                 cp = cg.add_coverpoint(relation, lambda: self.value)
                 for i, name in enumerate(names):
                     if (kind, i) != ("x", 0):
-                        cp.add_bin(name, i)
+                        self.add_bin(cp, name, i)
                 self.registers[(relation, kind)] = cp
                 describe(cg.name, f"The register an instruction {later} and {earlier} : every register of the file.", coverpoint=relation)
 
@@ -410,7 +412,7 @@ class Registers(CoverPackage):
                     for name in operands:
                         cp = cg.add_coverpoint(name, lambda: self.value)
                         for b, i in index.items():
-                            cp.add_bin(b, i)
+                            self.add_bin(cp, b, i)
                         self.points[(relation, kind, t, name)] = (cp, index)
                         describe(cg.name, f"{name} is {'the' if previous else 'a'} register {earlier} : the type of that instruction.", coverpoint=name)
 
@@ -418,14 +420,14 @@ class Registers(CoverPackage):
                         cp = cg.add_coverpoint("operands", lambda: self.value)
                         bins = {name: i for i, name in enumerate(operands + ["several"])}
                         for b, i in bins.items():
-                            cp.add_bin(b, i)
+                            self.add_bin(cp, b, i)
                         self.operands[(kind, t)] = (cp, bins)
                         describe(cg.name, "Which operands are the register the instruction before wrote : one alone, or several at once.", coverpoint="operands")
 
                     if relation in (ACROSS, SQUASHED):
                         cp = cg.add_coverpoint("discontinuity", lambda: self.value)
                         for i, b in enumerate(DISCONTINUITIES):
-                            cp.add_bin(b, i)
+                            self.add_bin(cp, b, i)
                         self.discontinuities[(relation, kind, t)] = cp
                         describe(cg.name, "What this instruction is the first instruction after : a taken branch, a jump, an instruction which "
                                           "trapped or a trap return.", coverpoint="discontinuity")
@@ -442,10 +444,17 @@ class Registers(CoverPackage):
             self.cache[instr] = (instruction_type(instr.encoding), *registers_used(instr))
         return self.cache[instr]
 
+    def add_bin(self, cp : avl.Coverpoint, name : str, value : int) -> None:
+        """Add a bin for a value to a coverpoint"""
+        cp.add_bin(name, value)
+        self.bins.setdefault(cp, {})[value] = cp.get_child(name)
+
     def hit(self, cp : avl.Coverpoint, value : int) -> None:
-        """Sample a coverpoint with a value"""
+        """Sample a coverpoint with a value. Only the bin of the value can be hit, so it alone is sampled : sampling the coverpoint would check every bin"""
         self.value = value
-        cp.sample()
+        b = self.bins.get(cp, {}).get(value, None)
+        if b is not None:
+            b.sample(value)
 
     def depends(self, relation : str, after : tuple, before : tuple, ignore : frozenset = frozenset()) -> dict:
         """
