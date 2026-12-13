@@ -666,8 +666,6 @@ _IMPLIES_ = {
     'ZKN': ['ZBKB', 'ZBKC', 'ZBKX', 'ZKNE', 'ZKND', 'ZKNH'],
     'ZKS': ['ZBKB', 'ZBKC', 'ZBKX', 'ZKSED', 'ZKSH'],
     'ZICFISS': ['ZIMOP', 'ZICSR'],
-    'ZICBOM': ['ZICBO'],                        # riscv-opcodes has one file for the cbo.* instructions
-    'ZICBOZ': ['ZICBO'],
     'H': ['S'],
     'S': ['U', 'ZICSR'],
 }
@@ -708,6 +706,11 @@ def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
         exts |= new
 
 
+def _cache_block_(enc : Encoding) -> str:
+    """Extension of a cache block instruction : cbo.zero is of Zicboz, the rest are of Zicbom"""
+    return "ZICBOZ" if enc.mnemonic == "cbo.zero" else "ZICBOM"
+
+
 def _enabled_(enc : Encoding, tag : str, exts : set[str]) -> bool:
     """
     Is an encoding available through one of the extension tags of the reference
@@ -730,6 +733,10 @@ def _enabled_(enc : Encoding, tag : str, exts : set[str]) -> bool:
         return "ZCF" in exts
     if parts[0] == "C":
         parts[0] = "ZCA"
+
+    # riscv-opcodes has one file for the cache block instructions of Zicbom and Zicboz
+    if parts == ["ZICBO"]:
+        return _cache_block_(enc) in exts
 
     # Zmmul is the multiply subset of M
     if parts == ["M"] and "M" not in exts:
@@ -768,6 +775,8 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
         # An instruction shared by several extensions belongs to the first which defines it, not to
         # one which only gathers others (rol is of Zbb or Zbkb, not Zkn)
         enc.extension = next((t for t in tags if t not in _GROUPS_), tags[0])
+        if enc.extension == "ZICBO":
+            enc.extension = _cache_block_(enc)
 
         # RV32E / RV64E
         if "E" in exts:

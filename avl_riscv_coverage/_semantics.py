@@ -81,6 +81,11 @@ _INTEGER_.update(_BIT_MANIPULATION_)
 _INTEGER_.update({
     # Zicond
     "czero.eqz": "Zero if rs2 is zero, otherwise rs1", "czero.nez": "Zero if rs2 is not zero, otherwise rs1",
+    # Zicbom, Zicboz
+    "cbo.clean": "Write the cache block which holds the address in rs1 back to memory, if it has been changed",
+    "cbo.flush": "Write the cache block which holds the address in rs1 back to memory, if it has been changed, and remove it from the cache",
+    "cbo.inval": "Remove the cache block which holds the address in rs1 from the cache, without writing it back",
+    "cbo.zero": "Fill the cache block which holds the address in rs1 with zeros",
 })
 
 _ATOMIC_ = {

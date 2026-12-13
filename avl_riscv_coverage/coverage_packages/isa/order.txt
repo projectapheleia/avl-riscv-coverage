@@ -11,4 +11,5 @@ _zc.py
 _b.py
 _zicsr.py
 _zicond.py
+_zicbo.py
 _privileged.py
