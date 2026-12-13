@@ -425,7 +425,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                     if trace is None:
                         # The fetch of an instruction, or of its second half on another page
                         a = access(state.csrs, kind, address, 2, mode, fault, _read_)
-                        a.part = "whole" if address == pc else "second_half"
+                        # Any other address is not of the instruction : the entry of a jump table (Zcmt)
+                        a.part = "second_half" if address == pc + 2 and pc % PAGE == PAGE - 2 else "whole"
                         state.faults.append(a)
                     else:
                         size = access_size(trace.instr.encoding.mnemonic) or 1

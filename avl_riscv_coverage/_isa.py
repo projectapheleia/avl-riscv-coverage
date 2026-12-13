@@ -180,6 +180,13 @@ _RESERVED_ = {
 }
 
 
+# Registers an instruction writes, which riscv-opcodes does not name as a destination
+_WRITTEN_ = {
+    ('cm.mvsa01', 'c_sreg1'),           # Zcmp : a0 and a1 are moved to the two saved registers
+    ('cm.mvsa01', 'c_sreg2'),
+}
+
+
 class Operand:
 
     def __init__(self, name : str, kind : str, fields : list[str], mnemonic : str | None = None) -> None:
@@ -214,7 +221,8 @@ class Operand:
         # Is the register read (src), written (dst) or both by the instruction
         self.role = None
         if kind in _REG_NAMES_:
-            self.role = "both" if name.startswith("rd_rs1") else "dst" if name[:2] in ("rd", "fd", "vd") else "src"
+            written = name[:2] in ("rd", "fd", "vd") or (mnemonic, name) in _WRITTEN_
+            self.role = "both" if name.startswith("rd_rs1") else "dst" if written else "src"
 
         # (lsb in encoding, mask, lsb in value) of each contiguous run of bits
         self._slices_ = []

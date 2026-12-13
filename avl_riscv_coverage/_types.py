@@ -70,6 +70,11 @@ _IMPLICIT_ = {
     "c.swsp": {"rs1": ("x", 2)}, "c.sdsp": {"rs1": ("x", 2)}, "c.fswsp": {"rs1": ("x", 2)}, "c.fsdsp": {"rs1": ("x", 2)},
     "c.jal": {"rd": ("x", 1)},
     "c.jalr": {"rd": ("x", 1)},
+    # Zcmp : the stack pointer, and the argument registers
+    "cm.push": {"rs1": ("x", 2), "rd": ("x", 2)}, "cm.pop": {"rs1": ("x", 2), "rd": ("x", 2)},
+    "cm.popret": {"rs1": ("x", 2), "rd": ("x", 2)}, "cm.popretz": {"rs1": ("x", 2), "rd": ("x", 2)},
+    "cm.mvsa01": {"rs1": ("x", 10), "rs2": ("x", 11)},
+    "cm.mva01s": {"rd": ("x", 10)},
 }
 
 # Instructions whose register fields are not registers they use
@@ -228,6 +233,14 @@ def access_size(mnemonic : str | None) -> int | None:
     if m is None:
         # lw, lbu, sd, flw, fsd, c.lwsp, c.fsdsp, c.lbu
         m = re.fullmatch(r"(?:c\.)?f?[ls]([bhwdq])u?(?:sp)?", mnemonic)
+    if m is None:
+        # hlv.b, hlvx.hu, hsv.d
+        m = re.fullmatch(r"h[ls]vx?\.([bhwd])u?", mnemonic)
+    if m is None and mnemonic in ("cm.push", "cm.pop", "cm.popret", "cm.popretz"):
+        # Zcmp : registers
+        from ._coverage import xlen
+
+        return xlen() // 8
     return _SIZES_[m.group(1)] if m else None
 
 

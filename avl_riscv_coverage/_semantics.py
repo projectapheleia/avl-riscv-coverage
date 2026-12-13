@@ -124,6 +124,17 @@ _COMPRESSED_ = {
     "c.jr": "Jump to the address in rs1", "c.jalr": "Jump to the address in rs1 and write the return address to x1",
     "c.beqz": "Branch if rs1 is zero", "c.bnez": "Branch if rs1 is not zero",
     "c.addi16sp": "Add the immediate, a multiple of 16, to the stack pointer", "c.addi4spn": "Add the immediate, a multiple of 4, to the stack pointer, into rd",
+    # Zcb
+    "c.zext.b": "Zero extend the lowest byte (a 16-bit instruction)", "c.zext.w": "Zero extend the lowest word (a 16-bit instruction)",
+    "c.not": "Invert every bit (a 16-bit instruction)",
+    # Zcmp
+    "cm.push": "Save the return address and saved registers on the stack, and move the stack pointer down",
+    "cm.pop": "Restore the return address and saved registers from the stack, and move the stack pointer up",
+    "cm.popret": "Restore the return address and saved registers from the stack, move the stack pointer up, and return",
+    "cm.popretz": "Restore the return address and saved registers from the stack, move the stack pointer up, and return zero",
+    "cm.mvsa01": "Copy a0 and a1 to two saved registers", "cm.mva01s": "Copy two saved registers to a0 and a1",
+    # Zcmt
+    "cm.jalt": "Jump to an address held in the jump table. An index of 32 or more also writes the return address to ra (cm.jalt); one below is cm.jt",
 }
 
 
@@ -146,6 +157,8 @@ def what(mnemonic : str) -> str | None:
         return _FLOAT_OTHER_[m]
 
     # Compressed : its own line, or that of the instruction it expands to. The sp forms address from the stack pointer
+    if m in _COMPRESSED_:
+        return _COMPRESSED_[m]
     if m.startswith("c."):
         if m in _COMPRESSED_:
             return _COMPRESSED_[m]

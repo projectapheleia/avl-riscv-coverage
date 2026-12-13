@@ -1,0 +1,45 @@
+# The directed test of the code size reduction coverage. Every check is of something the test does on purpose
+
+ISA/Zcb/instructions : any_mode : covered : 100%
+ISA/Zcmp/instructions : any_mode : covered : 100%
+ISA/Zcmt/instructions : any_mode : covered : 100%
+
+# --- Zcb : every value stored, loaded and extended; a halfword which is misaligned; no memory
+ISA/Zcb/load_store : covered : 100%
+ISA/Zcb/computational : covered : 100%
+ISA/Zcb/load_store/c.lh : exception : address_misaligned : 1
+ISA/Zcb/load_store/c.lbu : exception : address_misaligned : absent
+ISA/Zcb/load_store/c.sb : exception : access_fault : 1
+ISA/Zcb/load_store/c.lbu : alignment : absent
+ISA/Zcb/computational/c.mul : registers : same : 1
+
+# --- Zcmp : every list of registers with every amount of extra stack, pushed and popped
+ISA/Zcmp/push_pop/cm.push : covered : 100%
+ISA/Zcmp/push_pop/cm.pop : covered : 100%
+ISA/Zcmp/push_pop/cm.push : register_listXextra_stack : ra_s0_s11, 48 : >=1
+# The pops which return are not swept : the extremes of the list, and each amount
+ISA/Zcmp/push_pop/cm.popret : extra_stack : covered : 100%
+ISA/Zcmp/push_pop/cm.popretz : extra_stack : covered : 100%
+ISA/Zcmp/push_pop/cm.popret : register_list : ra_s0_s11 : 4
+ISA/Zcmp/push_pop/cm.popret : register_list : ra_s0_s5 : 0
+# A stack pointer which is not a multiple of sixteen, and one where there is no memory
+ISA/Zcmp/push_pop/cm.push : stack_alignment : unaligned : 3
+ISA/Zcmp/push_pop/cm.push : exception : access_fault : 1
+ISA/Zcmp/push_pop/cm.pop : exception : access_fault : 1
+ISA/Zcmp/push_pop/cm.popret : exception : access_fault : 1
+ISA/Zcmp/push_pop/cm.popretz : exception : access_fault : 1
+
+# --- Zcmp : the two-register moves. Both saved registers the same is reserved for cm.mvsa01
+ISA/Zcmp/move : covered : 100%
+ISA/Zcmp/move/cm.mva01s : registers : same : 1
+ISA/Zcmp/move/cm.mvsa01 : registers : same : 1
+ISA/Zcmp/move/cm.mvsa01 : exception : illegal_instruction : 1
+ISA/Zcmp/move/cm.mva01s : exception : absent
+
+# --- Zcmt : cm.jt and cm.jalt are one encoding. The table cannot be fetched; jvt has a reserved mode
+ISA/Zcmt/table_jump : covered : 100%
+ISA/Zcmt/table_jump/cm.jalt : instruction : cm.jt : 5
+ISA/Zcmt/table_jump/cm.jalt : instruction : cm.jalt : 5
+ISA/Zcmt/table_jump/cm.jalt : exception : access_fault : 2
+ISA/Zcmt/table_jump/cm.jalt : exception : illegal_instruction : 2
+ISA/Zcmt/table_jump/cm.jalt : table_mode : reserved : 2
