@@ -46,6 +46,10 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Supervisor mode instructions, which an elf does not record, added with --extensions.
    * - isa
      - The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode.
+   * - hazards
+     - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
+       memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
+       and a trap return between the two, and with an instruction which those stop being executed.
    * - multicore
      - Two harts in one trace.
    * - custom_package
@@ -90,7 +94,8 @@ The custom_package example adds two packages. The first finds whether a branch w
 .. literalinclude:: ../../../examples/custom_package/packages/_branch.py
     :language: python
 
-The second finds an instruction which reads the register written by the instruction executed before it:
+The second finds an instruction which reads the register written by the instruction executed before it. It is the idea of the \
+hazard coverage provided with the tool (:doc:`../coverage/hazards_plan`), at its simplest:
 
 .. literalinclude:: ../../../examples/custom_package/packages/_dependency.py
     :language: python

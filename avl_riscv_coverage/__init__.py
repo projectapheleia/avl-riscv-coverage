@@ -21,13 +21,14 @@ from ._coverage import (
     zext,
 )
 from ._describe import describe, descriptions, document
-from ._elf import EXTENSIONS, INSTRUCTIONS, parse_elf
+from ._elf import EXTENSIONS, INSTRUCTIONS, MEMORY, parse_elf
 from ._instr import Instruction
 from ._isa import F_REGS, FIELDS, ISA, UNKNOWN, V_REGS, X_REGS, Encoding, Operand, extract_isa, prune_isa, resolve_extensions
 from ._report import read_coverage, write_report
 from ._semantics import what
 from ._spike import parse_spike_log
 from ._trace import TRACE, Trace
+from ._types import DISCONTINUITIES, INSTRUCTION_TYPES, access_size, discontinuity, instruction_type, memory_used, register_operands, registers_used
 
 # Add version
 __version__ : str = "0.0.1"
@@ -59,6 +60,7 @@ __all__ = [
     "flen",
     "EXTENSIONS",
     "INSTRUCTIONS",
+    "MEMORY",
     "parse_elf",
     "Instruction",
     "FIELDS",
@@ -77,4 +79,12 @@ __all__ = [
     "write_report",
     "TRACE",
     "Trace",
+    "INSTRUCTION_TYPES",
+    "DISCONTINUITIES",
+    "discontinuity",
+    "instruction_type",
+    "register_operands",
+    "registers_used",
+    "access_size",
+    "memory_used",
 ]

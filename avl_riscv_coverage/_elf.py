@@ -19,6 +19,9 @@ Names are upper case. The base (RV32 / RV64) is held under the key 'base'. Exten
 implied by another, or which were added by the user, have the version None.
 """
 
+MEMORY: list[tuple[int, bytes]] = []
+"""Initial contents of memory : the (address, data) of each loadable segment of the elf file. Any other memory is zero"""
+
 # Prefixes of extensions with a multi-letter name
 _MULTI_LETTER_ = "zsx"
 
@@ -188,6 +191,12 @@ def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
         # Reduce the ISA to that of the elf, so the instructions decode without ambiguity
         prune_isa(base, [k for k in EXTENSIONS if k != "base"])
 
+        # Initial contents of memory
+        MEMORY.clear()
+        for segment in elf.iter_segments():
+            if segment['p_type'] == 'PT_LOAD' and segment['p_filesz'] > 0:
+                MEMORY.append((segment['p_paddr'], segment.data()))
+
         # Extract instructions
         INSTRUCTIONS.clear()
         for addr, data in _code_ranges_(elf):
@@ -220,5 +229,6 @@ def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
 __all__ = [
     "INSTRUCTIONS",
     "EXTENSIONS",
+    "MEMORY",
     "parse_elf",
     ]

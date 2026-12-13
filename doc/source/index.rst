@@ -20,6 +20,7 @@ Apheleia Verification Library Documentation
    overview/trace
    overview/report
    coverage/isa_plan
+   coverage/hazards_plan
    packages/packages
    examples/examples
    modules/all_modules

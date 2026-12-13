@@ -1,0 +1,3 @@
+# Order of the report : the architecture, then the sequences of instructions
+isa
+hazards

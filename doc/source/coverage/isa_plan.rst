@@ -15,9 +15,10 @@ The coverage is of the **architecture**, one instruction at a time:
   its tables, the encodings it reserves or makes a hint, and the exceptions it can raise
 - the privilege **mode** each of these happened in, where the specification makes the mode matter
 
-It is not coverage of an implementation. Nothing here depends on the sequence of instructions (forwarding, hazards,
-branch prediction, interrupts arriving at a particular instruction), which is pipeline coverage and is out of scope.
-The only use made of the next instruction is to tell where a branch or a trap return went.
+It is not coverage of an implementation. Nothing here depends on the sequence of instructions (branch prediction,
+interrupts arriving at a particular instruction). The only use made of the next instruction is to tell where a branch
+or a trap return went. An instruction which depends on the one before it is the hazard coverage, which has its own
+plan (:doc:`hazards_plan`).
 
 The plan follows these versions of the specification, section titles being those of the
 `RISC-V ISA manual <https://github.com/riscv/riscv-isa-manual>`_:

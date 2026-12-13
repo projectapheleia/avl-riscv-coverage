@@ -21,6 +21,34 @@ The following packages are provided, and are loaded unless --no-default-packages
 
 The ISA coverage is described in :doc:`../coverage/isa_plan`. Its packages are in ``coverage_packages/isa``, one file for each chapter of the specification.
 
+The hazard coverage - an instruction which uses a register, memory or a CSR the instruction before it used - is described in
+:doc:`../coverage/hazards_plan`. Its packages are in ``coverage_packages/hazards``.
+
+Coverage of Sequences
+---------------------
+
+A trace element knows the element executed before it (``prev``) and after it (``next``), so a package can cover a sequence of
+instructions. Coverage of a sequence is usually of types of instruction, not of every instruction:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Function
+     - Returns
+   * - :any:`instruction_type`
+     - The type of an encoding: computational, load, branch, float_divide ... (:any:`INSTRUCTION_TYPES`)
+   * - :any:`register_operands`
+     - The registers an encoding reads and writes, by the usual name of the operand (rs1, rs2, rd), those it implies included
+   * - :any:`registers_used`
+     - The registers an instruction reads and writes, as (register file, register number)
+   * - :any:`memory_used`
+     - The memory an instruction read and wrote, as (address, size)
+   * - :any:`access_size`
+     - The size of the memory access of a load, store or atomic instruction
+   * - :any:`discontinuity`
+     - What an instruction is the first instruction after: a taken branch, a jump, a trap or a trap return
+
 Coverage of Instructions
 ------------------------
 

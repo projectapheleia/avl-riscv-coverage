@@ -83,6 +83,11 @@ With the commit log it also holds what the instruction did:
      - CSRs written, by name
    * - frm, fflags
      - Rounding mode held in frm before the instruction; accrued exception flags it newly set
+   * - changes, csr_changes
+     - Registers ('x5', 'f10') and CSRs (by name) whose value the instruction changed. One written with the value it already
+       held is not one. Registers are followed from reset
+   * - stored
+     - True if the instruction changed the contents of memory, which are followed from those of the elf file
 
 Without the commit log these are None or empty.
 

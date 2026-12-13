@@ -1,0 +1,4 @@
+# Order of the report : registers, then memory, then the CSRs
+_registers.py
+_memory.py
+_csr.py

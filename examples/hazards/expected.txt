@@ -1,0 +1,124 @@
+# The directed test of the hazard coverage plan. Every check is of something the test does on purpose
+
+# --- Every register has been the register of each kind of dependency
+Hazards/integer/registers : covered : 100%
+Hazards/integer/registers : read_after_write : zero : absent
+Hazards/integer/registers : read_after_write : t6 : 2
+Hazards/integer/registers : write_after_write : t6 : 2
+Hazards/integer/registers : write_after_read : t6 : 2
+Hazards/integer/registers : read_after_write_across : t6 : 1
+Hazards/floating_point/registers : covered : 100%
+Hazards/floating_point/registers : read_after_write_across : ft11 : 1
+
+# A write of the value the register holds is not a hazard : t5 is as t6, though it is also written twice with 5 and then read
+Hazards/integer/registers : read_after_write : t5 : 2
+Hazards/integer/registers : write_after_write : t5 : 2
+
+# --- Integer read after write : every type after every type which writes
+Hazards/integer/read_after_write/computational : covered : 100%
+Hazards/integer/read_after_write/multiply : covered : 100%
+Hazards/integer/read_after_write/divide : covered : 100%
+Hazards/integer/read_after_write/branch : covered : 100%
+Hazards/integer/read_after_write/branch : rs1 : load : 1
+Hazards/integer/read_after_write/branch : rs2 : float_compare : 1
+Hazards/integer/read_after_write/branch : operands : several : 1
+Hazards/integer/read_after_write/csr : covered : 100%
+Hazards/integer/read_after_write/float_convert : covered : 100%
+
+# An address cannot come from a comparison, and data is not at the address a jump writes
+Hazards/integer/read_after_write/load : rs1 : jump : 1
+Hazards/integer/read_after_write/load : rs1 : float_compare : 0
+Hazards/integer/read_after_write/store : rs1 : load : 1
+Hazards/integer/read_after_write/store : rs1 : jump : 0
+Hazards/integer/read_after_write/store : rs2 : covered : 100%
+Hazards/integer/read_after_write/atomic : rs2 : covered : 100%
+Hazards/integer/read_after_write/float_load : rs1 : csr : 1
+Hazards/integer/read_after_write/float_store : rs1 : float_convert : 1
+
+# A jump after a jump, a computational instruction and a load. c.jr after c.jalr, whose ra is not in its encoding
+Hazards/integer/read_after_write/jump : rs1 : jump : 2
+Hazards/integer/read_after_write/jump : rs1 : load : 1
+Hazards/integer/read_after_write/jump : rs1 : computational : >=1
+Hazards/integer/read_after_write/jump : rs1 : multiply : 0
+
+# A type which does not write an integer register is not a bin, nor one which does not read a covergroup
+Hazards/integer/read_after_write/branch : rs1 : store : absent
+Hazards/integer/write_after_write/branch : absent
+Hazards/integer/write_after_write/store : absent
+
+# --- Integer write after write and write after read : every type after every type
+Hazards/integer/write_after_write : covered : 100%
+Hazards/integer/write_after_write/jump : rd : float_convert : 1
+Hazards/integer/write_after_read : covered : 100%
+
+# --- Integer read after write across a discontinuity : every type, a jump, every type. Then each discontinuity
+Hazards/integer/read_after_write_across/computational : covered : 100%
+Hazards/integer/read_after_write_across/branch : covered : 100%
+Hazards/integer/read_after_write_across/branch : rs1 : load : 1
+Hazards/integer/read_after_write_across/branch : rs2 : float_compare : 1
+Hazards/integer/read_after_write_across/branch : discontinuity : taken_branch : 2
+Hazards/integer/read_after_write_across/branch : discontinuity : trap : 2
+Hazards/integer/read_after_write_across/branch : discontinuity : trap_return : 1
+Hazards/integer/read_after_write_across/load : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/store : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/atomic : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/csr : covered : 100%
+Hazards/integer/read_after_write_across/float_load : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/float_store : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/float_convert : covered : 100%
+
+# A jump to an address written before each discontinuity : the handler jumps to what was written before the ecall
+Hazards/integer/read_after_write_across/jump : discontinuity : covered : 100%
+Hazards/integer/read_after_write_across/jump : discontinuity : trap : 2
+Hazards/integer/read_after_write_across/jump : rs1 : computational : >=4
+Hazards/integer/read_after_write_across/jump : rs1 : load : 0
+
+# --- Integer read after a write which was not executed : every type after a jump over every type. An instruction
+#     which is not executed can be of any type, so here every bin can be covered
+Hazards/integer/read_after_squashed_write : covered : 100%
+Hazards/integer/read_after_squashed_write/load : rs1 : float_compare : 1
+Hazards/integer/read_after_squashed_write/store : rs1 : jump : 1
+Hazards/integer/read_after_squashed_write/jump : rs1 : divide : 1
+Hazards/integer/read_after_squashed_write/branch : discontinuity : taken_branch : 1
+Hazards/integer/read_after_squashed_write/branch : discontinuity : trap : 1
+Hazards/integer/read_after_squashed_write/branch : discontinuity : trap_return : 1
+Hazards/integer/registers : read_after_squashed_write : t6 : 1
+
+# --- Floating point : every type after every type, for each operand, across each discontinuity and not executed
+Hazards/floating_point : covered : 100%
+Hazards/floating_point/read_after_write/float_computational : fs3 : float_divide : 1
+Hazards/floating_point/read_after_write/float_store : fs2 : float_load : >=1
+Hazards/floating_point/write_after_read/float_load : fd : float_store : >=1
+Hazards/floating_point/read_after_write_across/float_store : discontinuity : trap : 1
+Hazards/floating_point/read_after_write_across/float_store : discontinuity : trap_return : 1
+Hazards/floating_point/read_after_squashed_write/float_store : fs2 : float_divide : 1
+Hazards/floating_point/read_after_squashed_write/float_store : discontinuity : trap : 1
+
+# --- Memory : each overlap, each type of instruction, and a load across each discontinuity
+Hazards/memory : covered : 100%
+Hazards/memory/load_after_store : overlap : inside : 1
+Hazards/memory/load_after_store : overlap : covers : 1
+Hazards/memory/load_after_store : overlap : partial : >=1
+Hazards/memory/store_after_store : overlap : inside : 1
+Hazards/memory/store_after_load : overlap : covers : >=1
+Hazards/memory/store_after_load : store : atomic : >=1
+Hazards/memory/load_after_store_across : overlap : partial : 1
+Hazards/memory/load_after_store_across : discontinuity : taken_branch : 1
+Hazards/memory/load_after_store_across : discontinuity : trap : 1
+Hazards/memory/load_after_store_across : discontinuity : trap_return : 1
+
+# --- CSRs
+Hazards/csr : covered : 100%
+Hazards/csr/read_after_write : csr_instruction : csrrw : 1
+Hazards/csr/read_after_write : csr : view : 1
+Hazards/csr/read_after_write : rounding_mode : float_divide : 1
+Hazards/csr/read_after_write : flags : float_compare : 1
+Hazards/csr/read_after_write : trap_return : mret_mepc : >=1
+Hazards/csr/read_after_write : trap_return : mret_mstatus : 1
+Hazards/csr/read_after_write : trap_return : sret_sepc : absent
+
+# The processor has no vector registers
+Hazards/vector : absent
+
+# The ISA coverage is still collected
+ISA/I/instructions : any_mode : covered : >10%

@@ -28,6 +28,10 @@ class Trace:
         - csr : CSRs written, indexed by name ('mstatus', 'fflags')
         - frm : rounding mode held in the frm CSR before the instruction
         - fflags : accrued exception flags which the instruction newly set
+        - changes : registers whose value the instruction changed ('x5', 'f10'). A register written
+          with the value it already held is not one
+        - csr_changes : CSRs whose value the instruction changed, by name
+        - stored : True if the instruction changed the contents of memory
 
         :param instr: Executed Instruction
         :type instr: Instruction
@@ -48,6 +52,9 @@ class Trace:
         self.csr = {}
         self.frm = None
         self.fflags = None
+        self.changes = None
+        self.csr_changes = None
+        self.stored = None
 
     def __str__(self) -> str:
         """

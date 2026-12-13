@@ -1,6 +1,6 @@
 import re
 
-from ._elf import INSTRUCTIONS
+from ._elf import INSTRUCTIONS, MEMORY
 from ._instr import Instruction
 from ._trace import TRACE, Trace
 
@@ -28,6 +28,20 @@ _MODES_ = {0: "U", 1: "S", 3: "M"}
 
 # Mode an environment call was made from
 _ECALL_ = {"user_ecall": "U", "supervisor_ecall": "S", "virtual_supervisor_ecall": "S", "machine_ecall": "M"}
+
+
+# Bytes of memory which have been stored to, by address. Memory is shared by the cores
+_STORED_ = {}
+
+
+def _byte_(address : int) -> int:
+    """Byte of memory : as last stored, otherwise as the elf file loads it, otherwise zero"""
+    if address in _STORED_:
+        return _STORED_[address]
+    for base, data in MEMORY:
+        if base <= address < base + len(data):
+            return data[address - base]
+    return 0
 
 
 class _Core_:
@@ -147,6 +161,16 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
         else:
             i += 1
 
+    # What the instruction changed : a write of the value already held changes nothing
+    changes = {r for r, v in writes.items() if state.regs.get(r, 0) != v}
+    csr_changes = {c for c, v in csrs.items() if state.csrs.get(c, None) != v}
+    stored = False
+    for address, data, size in mem:
+        for i in range(size or 0):
+            byte = (data >> (8 * i)) & 0xff
+            stored |= _byte_(address + i) != byte
+            _STORED_[address + i] = byte
+
     old = dict(state.csrs)
     state.regs.update(writes)
     state.csrs.update(csrs)
@@ -171,6 +195,9 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
     trace.writes = writes
     trace.csr = csrs
     trace.mem = mem
+    trace.changes = changes
+    trace.csr_changes = csr_changes
+    trace.stored = stored
     trace.fflags = state.csrs.get("fflags", 0) & ~old.get("fflags", 0) if "fflags" in csrs or "fcsr" in csrs else 0
 
     for name, operand in trace.instr.encoding.operands.items():
@@ -191,7 +218,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
 
     The log of ``spike -l`` gives the instructions executed. With ``spike -l --log-commits``
     the privilege mode, traps, register values and memory accesses of each instruction
-    are also traced (see :any:`Trace`).
+    are also traced (see :any:`Trace`), and whether it changed the registers, CSRs and memory it
+    wrote : the registers are followed from reset, and memory from the contents of the elf file.
 
     :param fname: Filename of trace to parse
     :type fname: str
@@ -200,6 +228,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
     :rtype: dict[str, int]
     """
     cores = {}
+    _STORED_.clear()
     stats = {"traced": 0, "ignored": 0, "modified": 0, "committed": 0, "trapped": 0}
 
     with open(fname) as f:

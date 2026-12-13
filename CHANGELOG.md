@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- Hazard coverage plan, and the coverage packages which implement it (`coverage_packages/hazards`): an instruction which uses a register, memory or a CSR that the instruction executed before it used. Covered by type of instruction, for each operand: `Hazards/<registers>/{read_after_write, write_after_write, write_after_read}/<type>`, `Hazards/<registers>/registers`, `Hazards/memory/{load_after_store, store_after_store, store_after_load}` and `Hazards/csr/read_after_write`. A hazard is only counted if the write changed the value of the register, memory or CSR.
+- Hazards across a discontinuity: `Hazards/<registers>/read_after_write_across/<type>` and `Hazards/memory/load_after_store_across`, for the first instruction after a taken branch, jump, trap or trap return which uses what the instruction before it wrote. `discontinuity` says which, if any, an instruction is the first after.
+- Hazards with an instruction which was not executed: `Hazards/<registers>/read_after_squashed_write/<type>`, for the first instruction after a taken branch, jump, trap or trap return which reads a register the instruction placed after the discontinuity in the program would have written.
+- The trace says what each instruction changed: `Trace.changes` (registers), `Trace.csr_changes` and `Trace.stored` (memory). Registers are followed from reset and memory from the contents of the elf file (`MEMORY`).
+- `instruction_type` gives the type of an instruction (computational, load, branch, float_divide ...), `register_operands` and `registers_used` the registers it reads and writes - those a compressed instruction implies included - and `memory_used` and `access_size` its memory accesses.
+- Example: hazards, a directed test of the hazard coverage.
 - ISA coverage plan, and the coverage packages which implement it (`coverage_packages/isa`): the base integer ISA, M, A, F, D, C, Zicsr and the privileged instructions and exceptions, each documented against the sections of the specification it covers.
 - The spike commit log (`spike -l --log-commits`) is read: the privilege mode, register values, CSR writes, memory accesses and exceptions of each instruction are held in the trace.
 - `InstructionCoverPackage`, and helpers for coverage of values (`value_class`, `fp_class`, `relation`, `address`, `modes`, `xlen`, `flen`).

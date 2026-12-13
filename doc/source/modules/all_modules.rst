@@ -14,6 +14,10 @@ All Modules
    avl_riscv_coverage._semantics
    avl_riscv_coverage._spike
    avl_riscv_coverage._trace
+   avl_riscv_coverage._types
+   avl_riscv_coverage.coverage_packages.hazards._csr
+   avl_riscv_coverage.coverage_packages.hazards._memory
+   avl_riscv_coverage.coverage_packages.hazards._registers
    avl_riscv_coverage.coverage_packages.isa._a
    avl_riscv_coverage.coverage_packages.isa._c
    avl_riscv_coverage.coverage_packages.isa._f_d
