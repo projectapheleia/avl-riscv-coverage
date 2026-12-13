@@ -8,7 +8,13 @@
 - Hypervisor coverage (`ISA/H`, `_h.py`): the hypervisor loads, stores and fences, trap returns between M, HS, U, VS and VU, what a hypervisor traps from its guest, environment calls and the exceptions of a guest. `CSR/Hypervisor` (`coverage_packages/csr/_hypervisor.py`) is the hypervisor and virtual supervisor CSRs. `Trace.virtual` says whether virtualisation was on: it is not in the spike log, and is followed from the traps, their delegation and the trap returns. Two stage address translation is not modelled.
 - CSRs: seed (Zkr) and jvt (Zcmt); mseccfg.USEED and SSEED; mstatus.MPV and GVA; the causes and interrupts of the hypervisor extension.
 - The vector coverage follows the embedded subsets (Zve32x ... Zve64d): the widest element and the floating point formats are those the subset names.
-- Examples: bitmanip, zicond, zfh, zfa, zc, cbo, crypto, crypto32, vector and hypervisor.
+- Examples: bitmanip, zicond, zfh, zfa, zc, cbo, crypto, crypto32, vector, zvfh and hypervisor.
+- One line descriptions of the vector instructions in the report.
+- The cache block coverage follows the enables of a guest: henvcfg, and senvcfg for VU (`disabled_by_henvcfg`, `flush_by_henvcfg`).
+- The hazard coverage counts the register list of cm.push, cm.pop, cm.popret and cm.popretz (the operand `list`), and both registers cm.mvsa01, cm.mva01s and cm.popretz write.
+- The embedded vector subsets have no bin for vmulh, vmulhu, vmulhsu or vsmul of 64 bit elements.
+- With both Zbb and Zbkb, pack or packw with x0 is zext.h: the operand coverage of pack has no bin for it.
+- Without the commit log the values of the source registers are unknown, not zero: only the value of x0 is covered from a log of `spike -l` alone.
 - Coverage closure: `avl-riscv-coverage-generate` reads one or more coverage.json files, merged, and writes an assembly test with a snippet for each bin which was not hit. The ISA and the privilege modes are read from the report; neither the elf file nor the trace is needed. The test is one function and its trap handler, run in machine, supervisor and user mode, and is linked with the startup code of any other test.
 - Generators for all of the ISA coverage (`coverage_generators/isa`): every instruction in every mode, every operand, and what the instructions do - values, results, flags, exceptions (misaligned, access fault, page fault), HINTs and reserved encodings. A bin which cannot be hit, or whose covergroup has no generator (the CSR and the memory protection and translation coverage), is reported with the reason (`--missing`, `--verbose`).
 - Generators for the hazard coverage (`coverage_generators/hazards`): the register dependencies of every type of instruction on every other, for each operand and register and across each discontinuity; the memory hazards; the CSR hazards.

@@ -14,12 +14,20 @@
     .equ    SPP,    1 << 8              # sstatus
     .equ    VSSIP,  1 << 2
     .equ    SV39,   8 << 60
+    .equ    CBO,    0xf0                # envcfg : CBZE, CBCFE, and CBIE to invalidate
+    .equ    CBO_FLUSH, 0xd0             # envcfg : cbo.inval is executed as a flush
 
     # Pages a guest sees : 1G pages which map an address to itself. V R W X A D, and U
     .equ    PAGE,   0xcf
     .equ    USER,   0x10
 
     .data
+
+    # A cache block, for the cache block instructions
+    .balign 64
+block:
+    .fill   8, 8, -1
+
     .balign 16
 buf:
     .dword  0x8899aabbccddeeff, 0x0011223344556677
@@ -295,6 +303,32 @@ main:
     csrw    medeleg, x0
     csrw    hedeleg, x0
 
+    # ------------------------------------------------------------------
+    # The cache block instructions in a guest : enabled by menvcfg, by henvcfg and, for VU, by
+    # senvcfg. One which the hypervisor or the guest has not enabled is a virtual instruction
+    # ------------------------------------------------------------------
+    la      a0, block
+    li      t0, CBO
+    csrw    menvcfg, t0
+    csrw    henvcfg, x0
+    run     cache, 1, 1                 # VS : not enabled by henvcfg
+    li      t0, CBO_FLUSH
+    csrw    henvcfg, t0
+    run     cache, 1, 1                 # VS : cbo.inval is a flush
+    li      t0, CBO
+    csrw    henvcfg, t0
+    csrw    senvcfg, x0
+    run     cache, 1, 1                 # VS : enabled
+    run     cache, 0, 1                 # VU : not enabled by senvcfg
+    li      t0, CBO_FLUSH
+    csrw    senvcfg, t0
+    run     cache, 0, 1                 # VU : cbo.inval is a flush
+    li      t0, CBO
+    csrw    senvcfg, t0
+    run     cache, 0, 1                 # VU : enabled
+    csrw    menvcfg, x0
+    run     cache, 1, 1                 # VS : not enabled by menvcfg, which is an illegal instruction
+
     li      a0, 0
     mv      ra, s11
     ret
@@ -349,6 +383,13 @@ trapped:
     sret
     wfi
     sfence.vma
+    jr      s2
+
+cache:
+    cbo.clean (a0)
+    cbo.flush (a0)
+    cbo.inval (a0)
+    cbo.zero (a0)
     jr      s2
 
     # ------------------------------------------------------------------

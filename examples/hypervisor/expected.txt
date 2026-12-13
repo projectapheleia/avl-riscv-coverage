@@ -84,7 +84,7 @@ CSR/Hypervisor/hedeleg : ecall_from_u : 1 : 1
 CSR/Machine/mstatus : MPV : 1 : >=1
 CSR/Machine/mcause : cause : virtual_instruction : >=1
 CSR/Machine/mcause : cause : load_guest_page_fault : 20
-CSR/Machine/mcause : cause : ecall_from_vs : 13
+CSR/Machine/mcause : cause : ecall_from_vs : 17
 # hgatp in a guest, too
 CSR/Hypervisor/hgatp : denied : tvm_or_virtual : 2
 CSR/Hypervisor/hgatp : denied : privilege : 2
@@ -96,3 +96,16 @@ CSR/Supervisor/scause : cause : ecall_from_vs : 1
 CSR/Supervisor/scause : cause : ecall_from_u : 2
 # The guest reaches vsepc at the address of sepc : not an access of sepc. HS wrote sepc four times
 CSR/Supervisor/sepc : mode : S : 4
+
+# The cache block instructions of a guest : enabled by menvcfg, henvcfg and, for VU, senvcfg
+ISA/Zicbom/cache_block_management/cbo.inval : enable : disabled_by_henvcfg : 1
+ISA/Zicbom/cache_block_management/cbo.inval : enable : flush_by_henvcfg : 1
+ISA/Zicbom/cache_block_management/cbo.inval : enable : disabled_by_senvcfg : 1
+ISA/Zicbom/cache_block_management/cbo.inval : enable : flush_by_senvcfg : 1
+ISA/Zicbom/cache_block_management/cbo.inval : enable : invalidate : 2
+ISA/Zicbom/cache_block_management/cbo.inval : enable : disabled_by_menvcfg : 1
+ISA/Zicboz/cache_block_zero/cbo.zero : enable : disabled_by_henvcfg : 1
+ISA/Zicboz/cache_block_zero/cbo.zero : enable : enabled : 4
+# Not enabled by the hypervisor or the guest is a virtual instruction, by menvcfg an illegal one
+ISA/Zicboz/cache_block_zero/cbo.zero : exception : virtual_instruction : 2
+ISA/Zicboz/cache_block_zero/cbo.zero : exception : illegal_instruction : 1

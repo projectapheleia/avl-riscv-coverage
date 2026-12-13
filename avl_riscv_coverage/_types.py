@@ -77,6 +77,12 @@ _IMPLICIT_ = {
     "cm.mva01s": {"rd": ("x", 10)},
 }
 
+# Zcmp : the registers of a list, ra then s0 to s11, and how many of them each value of rlist names
+_LISTED_ = (1, 8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27)
+_LIST_LENGTH_ = {n: n - 3 for n in range(4, 15)} | {15: 13}
+# The instructions which read (0) or write (1) the registers of their list
+_LISTS_ = {"cm.push": 0, "cm.pop": 1, "cm.popret": 1, "cm.popretz": 1}
+
 # Instructions whose register fields are not registers they use
 _UNUSED_ = {"fence", "fence.tso", "pause", "fence.i"}
 
@@ -166,7 +172,7 @@ def _operand_(name : str, kind : str, source : bool) -> str:
     return _SOURCE_[kind] + (number.group(1) if number else "1")
 
 
-def register_operands(enc : Encoding) -> tuple[dict[str, tuple[str, str | int]], dict[str, tuple[str, str | int]]]:
+def register_operands(enc : Encoding, lists : bool = False) -> tuple[dict[str, tuple[str, str | int]], dict[str, tuple[str, str | int]]]:
     """
     Registers an encoding reads and writes, those it implies included
 
@@ -174,11 +180,19 @@ def register_operands(enc : Encoding) -> tuple[dict[str, tuple[str, str | int]],
     whatever the encoding calls it, and is (register file, field) : the file is x, f or v, and the
     field is the name of the operand of the encoding, or the register number of an implied register.
 
+    The register list of Zcmp is one operand, list, of several registers : it is given only if
+    asked for, as its field is not a register. :any:`registers_used` gives its registers.
+
     :param enc: Encoding
+    :param lists: Include the register list of cm.push, cm.pop, cm.popret and cm.popretz
+    :type lists: bool
     :return: Registers read, registers written
     :rtype: tuple[dict, dict]
     """
     reads, writes = {}, {}
+
+    if lists and enc.mnemonic in _LISTS_:
+        (reads, writes)[_LISTS_[enc.mnemonic]]["list"] = ("x", "c_rlist")
 
     if enc.mnemonic not in _UNUSED_:
         for name, o in enc.operands.items():
@@ -200,6 +214,10 @@ def registers_used(instr : Instruction) -> tuple[dict[str, tuple[str, int]], dic
     Each is indexed by the usual name of the operand (:any:`register_operands`) and is (register
     file, register number). The integer register zero is neither read nor written.
 
+    An operand of several registers has an entry for each, named <operand>#<register> : the
+    registers of a list of Zcmp are list#1, list#8 ..., and the second register cm.mva01s,
+    cm.mvsa01 and cm.popretz write is rd#<register>.
+
     :param instr: Instruction
     :type instr: Instruction
     :return: Registers read, registers written
@@ -213,6 +231,19 @@ def registers_used(instr : Instruction) -> tuple[dict[str, tuple[str, int]], dic
             if (kind, register) != ("x", 0):
                 used[name] = (kind, register)
         result.append(used)
+
+    # Zcmp : the registers of the list, and the instructions which write two registers
+    mnemonic = instr.encoding.mnemonic
+    if mnemonic in _LISTS_:
+        for register in _LISTED_[:_LIST_LENGTH_.get(instr.operands["c_rlist"], 0)]:
+            result[_LISTS_[mnemonic]][f"list#{register}"] = ("x", register)
+    if mnemonic == "cm.popretz":
+        result[1]["rd#10"] = ("x", 10)
+    elif mnemonic == "cm.mva01s":
+        result[1]["rd#11"] = ("x", 11)
+    elif mnemonic == "cm.mvsa01":
+        result[1] = {"rd": ("x", instr.operands["c_sreg1"]), f"rd#{instr.operands['c_sreg2']}": ("x", instr.operands["c_sreg2"])}
+
     return result[0], result[1]
 
 

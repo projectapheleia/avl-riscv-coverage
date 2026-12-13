@@ -71,9 +71,14 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - vector
      - The vector extension: every instruction at each element width and group size, masked and unmasked, with every class \
        of value, and the loads and stores which fault part way. The largest example : about a minute.
+   * - zvfh
+     - Half precision vectors (Zvfh): the test of the vector example on a processor with Zvfh, where the floating point \
+       instructions are legal, and covered, with elements of 16 bits.
    * - hypervisor
      - The hypervisor extension: the hypervisor loads, stores and fences in M, HS, U, VS and VU, page faults of both stages \
-       of translation, every trap return between the modes, and environment calls taken to M, HS and VS.
+       of translation, every trap return between the modes, environment calls taken to M, HS and VS, and the cache block \
+       operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by \
+       henvcfg and by senvcfg.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \

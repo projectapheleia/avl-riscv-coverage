@@ -239,7 +239,7 @@ Not Yet Covered
 These have instruction and operand coverage (``ISA/<extension>/instructions``, ``ISA/<extension>/operands``) but no coverage of what they do.
 The plan is to add a file for each in the same form.
 
-- The vector cryptography extensions, and Zvfh beyond the widths the vector coverage allows it
+- The vector cryptography extensions
 - "Q", Zfinx
 - Zcmop, Zimop
 - Zicbop, Zawrs, Zacas, Zabha, Zicfilp, Zicfiss

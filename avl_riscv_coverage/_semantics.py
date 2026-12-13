@@ -184,6 +184,140 @@ _COMPRESSED_ = {
 }
 
 
+# Vector : the operation, by the mnemonic without its operands (vadd.vv, vadd.vx and vadd.vi are vadd)
+_VECTOR_ = {
+    "vsetvli": "Set the vector length and type, the type from the instruction", "vsetivli": "Set the vector length and type, both from the instruction",
+    "vsetvl": "Set the vector length and type, the type from a register",
+    "vadd": "Add", "vsub": "Subtract", "vrsub": "Subtract, the operands reversed", "vand": "Bitwise AND", "vor": "Bitwise OR", "vxor": "Bitwise exclusive OR",
+    "vsll": "Shift left", "vsrl": "Shift right, filling with zeros", "vsra": "Shift right, filling with the sign",
+    "vadc": "Add with the carry in the mask", "vsbc": "Subtract with the borrow in the mask",
+    "vmadc": "The carry out of an addition, as a mask", "vmsbc": "The borrow out of a subtraction, as a mask",
+    "vmin": "The lesser, signed", "vminu": "The lesser, unsigned", "vmax": "The greater, signed", "vmaxu": "The greater, unsigned",
+    "vmul": "Multiply, keeping the lower half of the product", "vmulh": "Multiply signed, keeping the upper half of the product",
+    "vmulhu": "Multiply unsigned, keeping the upper half of the product", "vmulhsu": "Multiply signed by unsigned, keeping the upper half of the product",
+    "vdiv": "Divide, signed", "vdivu": "Divide, unsigned", "vrem": "Remainder, signed", "vremu": "Remainder, unsigned",
+    "vmacc": "Multiply and add to the destination", "vnmsac": "Multiply and subtract from the destination",
+    "vmadd": "Multiply the destination and add", "vnmsub": "Multiply the destination and subtract from a source",
+    "vmerge": "Choose each element from one of two sources by the mask",
+    "vsext": "Sign extend elements", "vzext": "Zero extend elements",
+    "vmseq": "Compare for equal, to a mask", "vmsne": "Compare for not equal, to a mask",
+    "vmslt": "Compare for less than, signed, to a mask", "vmsltu": "Compare for less than, unsigned, to a mask",
+    "vmsle": "Compare for less than or equal, signed, to a mask", "vmsleu": "Compare for less than or equal, unsigned, to a mask",
+    "vmsgt": "Compare for greater than, signed, to a mask", "vmsgtu": "Compare for greater than, unsigned, to a mask",
+    "vwadd": "Add signed, to elements of twice the width", "vwaddu": "Add unsigned, to elements of twice the width",
+    "vwsub": "Subtract signed, to elements of twice the width", "vwsubu": "Subtract unsigned, to elements of twice the width",
+    "vwmul": "Multiply signed, to elements of twice the width", "vwmulu": "Multiply unsigned, to elements of twice the width",
+    "vwmulsu": "Multiply signed by unsigned, to elements of twice the width",
+    "vwmacc": "Multiply signed and add to a destination of twice the width", "vwmaccu": "Multiply unsigned and add to a destination of twice the width",
+    "vwmaccsu": "Multiply signed by unsigned and add to a destination of twice the width",
+    "vwmaccus": "Multiply unsigned by signed and add to a destination of twice the width",
+    "vnsrl": "Shift right, filling with zeros, to elements of half the width", "vnsra": "Shift right, filling with the sign, to elements of half the width",
+    "vsadd": "Add signed, saturating", "vsaddu": "Add unsigned, saturating", "vssub": "Subtract signed, saturating", "vssubu": "Subtract unsigned, saturating",
+    "vaadd": "The average of a signed sum, rounded by the fixed point rounding mode, vxrm", "vaaddu": "The average of an unsigned sum, rounded by the fixed point rounding mode, vxrm",
+    "vasub": "Half of a signed difference, rounded by the fixed point rounding mode, vxrm", "vasubu": "Half of an unsigned difference, rounded by the fixed point rounding mode, vxrm",
+    "vsmul": "Multiply signed fractions, rounding and saturating",
+    "vssrl": "Shift right, filling with zeros, rounded by the fixed point rounding mode, vxrm", "vssra": "Shift right, filling with the sign, rounded by the fixed point rounding mode, vxrm",
+    "vnclip": "Shift right to signed elements of half the width, rounding and saturating",
+    "vnclipu": "Shift right to unsigned elements of half the width, rounding and saturating",
+    "vredsum": "The sum of the elements", "vredand": "The AND of the elements", "vredor": "The OR of the elements", "vredxor": "The exclusive OR of the elements",
+    "vredmin": "The least of the elements, signed", "vredminu": "The least of the elements, unsigned",
+    "vredmax": "The greatest of the elements, signed", "vredmaxu": "The greatest of the elements, unsigned",
+    "vwredsum": "The sum of the elements, signed, at twice the width", "vwredsumu": "The sum of the elements, unsigned, at twice the width",
+    "vmand": "AND of two masks", "vmnand": "NAND of two masks", "vmandn": "AND of a mask and the inverse of another", "vmor": "OR of two masks",
+    "vmnor": "NOR of two masks", "vmorn": "OR of a mask and the inverse of another", "vmxor": "Exclusive OR of two masks", "vmxnor": "Exclusive NOR of two masks",
+        "vmsbf": "Set the mask bits before the first bit set", "vmsif": "Set the mask bits up to and including the first bit set", "vmsof": "Set only the first bit set of a mask",
+    "viota": "For each element, the number of mask bits set before it", "vid": "The index of each element",
+    "vslideup": "Move the elements up by an offset", "vslidedown": "Move the elements down by an offset",
+    "vslide1up": "Move the elements up by one, and put a scalar in the first", "vslide1down": "Move the elements down by one, and put a scalar in the last",
+    "vfslide1up": "Move the elements up by one, and put a floating point scalar in the first",
+    "vfslide1down": "Move the elements down by one, and put a floating point scalar in the last",
+    "vrgather": "Gather elements by index", "vrgatherei16": "Gather elements by 16 bit indices", "vcompress": "Pack the elements the mask selects together",
+    "vfadd": "Add", "vfsub": "Subtract", "vfrsub": "Subtract, the operands reversed", "vfmul": "Multiply", "vfdiv": "Divide", "vfrdiv": "Divide, the operands reversed",
+    "vfwadd": "Add, to a format of twice the width", "vfwsub": "Subtract, to a format of twice the width", "vfwmul": "Multiply, to a format of twice the width",
+    "vfmacc": "Multiply and add to the destination", "vfnmacc": "Multiply, negate and subtract the destination",
+    "vfmsac": "Multiply and subtract the destination", "vfnmsac": "Multiply, negate and add the destination",
+    "vfmadd": "Multiply the destination and add", "vfnmadd": "Multiply the destination, negate and subtract",
+    "vfmsub": "Multiply the destination and subtract", "vfnmsub": "Multiply the destination, negate and add",
+    "vfwmacc": "Multiply and add to a destination of twice the width", "vfwnmacc": "Multiply, negate and subtract a destination of twice the width",
+    "vfwmsac": "Multiply and subtract a destination of twice the width", "vfwnmsac": "Multiply, negate and add a destination of twice the width",
+    "vfsqrt": "Square root", "vfrsqrt7": "An estimate of the reciprocal of the square root, to 7 bits", "vfrec7": "An estimate of the reciprocal, to 7 bits",
+    "vfmin": "The lesser", "vfmax": "The greater",
+    "vfsgnj": "The value of one operand with the sign of the other", "vfsgnjn": "The value of one operand with the inverse of the sign of the other",
+    "vfsgnjx": "The value of one operand with the exclusive OR of both signs",
+    "vmfeq": "Compare for equal, to a mask", "vmfne": "Compare for not equal, to a mask", "vmflt": "Compare for less than, to a mask",
+    "vmfle": "Compare for less than or equal, to a mask", "vmfgt": "Compare for greater than, to a mask", "vmfge": "Compare for greater than or equal, to a mask",
+    "vfclass": "Classify each element", "vfmerge": "Choose each element from a vector or a floating point scalar by the mask",
+    "vfredosum": "The sum of the elements, added in order", "vfredusum": "The sum of the elements, added in any order",
+    "vfredmin": "The least of the elements", "vfredmax": "The greatest of the elements",
+    "vfwredosum": "The sum of the elements at twice the width, added in order", "vfwredusum": "The sum of the elements at twice the width, added in any order",
+}
+
+# Vector : the operands, by the end of the mnemonic
+_VECTOR_OPERANDS_ = {
+    "vv": "two vectors", "vx": "a vector and an integer register", "vi": "a vector and an immediate", "vf": "a vector and a floating point register",
+    "vvm": "two vectors", "vxm": "a vector and an integer register", "vim": "a vector and an immediate", "vfm": None,
+    "wv": "a vector of twice the width and a vector", "wx": "a vector of twice the width and an integer register",
+    "wi": "a vector of twice the width and an immediate", "wf": "a vector of twice the width and a floating point register",
+    "vs": "starting from the first element of another vector", "vf2": "from half the width", "vf4": "from a quarter of the width", "vf8": "from an eighth of the width",
+}
+
+_VECTOR_OTHER_ = {
+    "vmv.v.v": "Copy a vector", "vmv.v.x": "Copy an integer register to every element", "vmv.v.i": "Copy an immediate to every element",
+    "vmv.x.s": "Copy the first element to an integer register", "vmv.s.x": "Copy an integer register to the first element",
+    "vfmv.v.f": "Copy a floating point register to every element", "vfmv.f.s": "Copy the first element to a floating point register",
+    "vfmv.s.f": "Copy a floating point register to the first element",
+    "vlm.v": "Load a mask", "vsm.v": "Store a mask",
+    # Of masks : vcpop.v, of Zvbb, counts the bits of each element
+    "vcpop.m": "Count the bits set in a mask", "vfirst.m": "The index of the first bit set in a mask, or -1",
+}
+
+_VECTOR_CONVERT_ = {"x": "signed integers", "xu": "unsigned integers", "f": "floating point"}
+
+
+def _vector_(m : str) -> str | None:
+    """What a vector instruction does, in one line. None if it is not known"""
+    if m in _VECTOR_:
+        return _VECTOR_[m]
+    if m in _VECTOR_OTHER_:
+        return _VECTOR_OTHER_[m]
+
+    # Whole registers : vl2re16.v, vs4r.v, vmv8r.v
+    found = re.fullmatch(r"v([ls])(\d)r(?:e\d+)?\.v", m)
+    if found:
+        return f"{'Load' if found.group(1) == 'l' else 'Store'} {found.group(2)} whole vector register{'s' if found.group(2) != '1' else ''}, whatever the vector length"
+    found = re.fullmatch(r"vmv(\d)r\.v", m)
+    if found:
+        return f"Copy {found.group(1)} whole vector register{'s' if found.group(1) != '1' else ''}, whatever the vector length"
+
+    # Loads and stores : vle8.v, vlse16.v, vluxei32.v, vlseg2e8ff.v, vsoxseg3ei64.v
+    found = re.fullmatch(r"v([ls])(s|ux|ox)?(?:seg(\d))?e(i?)(\d+)(ff)?\.v", m)
+    if found:
+        store, how, fields, indexed, width, first = found.groups()
+        what = f"segments of {fields} fields" if fields else "elements"
+        if indexed:
+            line = f"{what} at {width} bit offsets from a vector, {'in order' if how == 'ox' else 'in any order'}"
+        else:
+            line = f"{what} of {width} bits, {'a stride apart' if how == 's' else 'one after another'}"
+        return f"{'Load' if store == 'l' else 'Store'} {line}{', stopping at one which faults unless it is the first' if first else ''}"
+
+    # Conversions : vfcvt.x.f.v, vfwcvt.f.xu.v, vfncvt.rod.f.f.w
+    found = re.fullmatch(r"vf([wn]?)cvt\.(?:(rtz|rod)\.)?(xu?|f)\.(xu?|f)\.[vw]", m)
+    if found:
+        size, rounding, to, source = found.groups()
+        width = {"": "", "w": " of twice the width", "n": " of half the width"}[size]
+        rounded = {None: "", "rtz": ", rounding towards zero", "rod": ", rounding to odd"}[rounding]
+        return f"Convert {_VECTOR_CONVERT_[source]} to {_VECTOR_CONVERT_[to]}{width}{rounded}"
+
+    # An operation, and its operands : vadd.vx, vwsub.wv, vmand.mm, vfsqrt.v
+    base, _, operands = m.partition(".")
+    if base in _VECTOR_:
+        said = _VECTOR_OPERANDS_.get(operands, None)
+        # The operands after a colon; where the elements come from reads on from the operation
+        return f"{_VECTOR_[base]}{(', ' if said.startswith(('from', 'starting')) else ' : ') + said if said else ''}"
+
+    return None
+
+
 def what(mnemonic : str) -> str | None:
     """
     What an instruction does, in one line
@@ -232,6 +366,9 @@ def what(mnemonic : str) -> str | None:
     found = re.fullmatch(r"(f[a-z]+)\.([sdqh])", m)
     if found and found.group(1) in _FLOAT_:
         return f"{_FLOAT_[found.group(1)]}, in {_FORMATS_[found.group(2)]}"
+
+    if m.startswith("v"):
+        return _vector_(m)
 
     # The word forms of RV64 : addw, slliw, mulw, divuw ...
     if m.endswith("w") and m[:-1] in _INTEGER_:

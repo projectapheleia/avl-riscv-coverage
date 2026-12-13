@@ -431,7 +431,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
     are also traced (see :any:`Trace`), and whether it changed the registers, CSRs and memory it
     wrote : the registers are followed from reset, and memory from the contents of the elf file. Each
     access to memory is translated and checked against physical memory protection (``accesses`` :
-    :any:`Access`).
+    :any:`Access`). Without ``--log-commits`` the values of the source registers are not known,
+    and are left out : all but x0, which is always zero.
 
     :param fname: Filename of trace to parse
     :type fname: str
@@ -443,6 +444,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
     _STORED_.clear()
     vlen = _vlen_(fname)
     stats = {"traced": 0, "ignored": 0, "modified": 0, "committed": 0, "trapped": 0}
+    # Trace elements of this log, and whether it is a commit log
+    traced, commits = [], False
 
     with open(fname) as f:
         for line in f:
@@ -456,6 +459,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                 instr = _lookup_(pc, encoding, stats)
                 state.pending = _fetch_(state, core, instr, stats) if instr is not None else None
                 state.fetched = pc
+                if state.pending is not None and not commits:
+                    traced.append(state.pending)
                 state.partial = None
                 continue
 
@@ -473,6 +478,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                     instr = _lookup_(pc, encoding, stats)
                     trace = _fetch_(state, core, instr, stats) if instr is not None else None
 
+                commits = True
                 if trace is not None:
                     stats["committed"] += 1
                 _commit_log_(state, trace, mode, pc, len(m.group(4)) // 2, m.group(5))
@@ -567,6 +573,13 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                         size = access_size(trace.instr.encoding.mnemonic, vector_sew(state.csrs)) or 1
                         guest = virtual or _as_guest_(state.csrs, mode, trace.instr.encoding.mnemonic)
                         trace.accesses = trace.accesses + [access(state.csrs, kind, address, size, mode, fault, _read_, virtual=guest)]
+
+    # Without the commit log the registers were never seen written : the values of the sources are
+    # not known, and are not the zeros of reset. But for x0
+    if not commits:
+        for trace in traced:
+            operands, numbers = trace.instr.encoding.operands, trace.instr.operands
+            trace.src = {name: 0 for name in trace.src if name in operands and operands[name].kind == "x" and numbers[name] == 0}
 
     return stats
 

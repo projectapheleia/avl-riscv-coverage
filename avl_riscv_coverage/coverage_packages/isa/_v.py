@@ -22,7 +22,8 @@ Requires
 
 - V, or one of its embedded subsets : Zve32x, Zve32f, Zve64x, Zve64f, Zve64d. A subset has
   elements of up to 32 or 64 bits and the floating point formats its name gives; V has
-  elements of 64 bits and the formats of F and D. Zvfh adds half precision
+  elements of 64 bits and the formats of F and D. A subset has no vmulh, vmulhu, vmulhsu or
+  vsmul of 64 bit elements. Zvfh adds half precision
 - The commit log (spike -l --log-commits), which gives the vector registers. The width of a
   vector register (VLEN) is that of the first the log shows written
 
@@ -486,9 +487,8 @@ Limits
   covered as such : an implementation may raise an illegal instruction, which is covered
 - A fault part way through an instruction is seen only for loads and stores, which is where
   vstart is left non zero
-- Zvfh is supported by the widths the floating point coverage allows, and has no example
-- An embedded subset is told from V only if V is not also named. Zve64x, Zve64f and Zve64d have
-  no vmulh, vmulhu, vmulhsu or vsmul of 64 bit elements : their sew bin of 64 is not removed
+- An embedded subset named together with V is ignored : a compiler records every subset in the
+  elf file of a program for V, so the processor is taken to have all of V
 """
 
 import re
@@ -519,17 +519,17 @@ from avl_riscv_coverage import (
 
 XLEN = xlen()
 # The embedded subsets, Zve32x to Zve64d, name the widest element and the floating point formats.
-# V is Zve64d, and is taken to be all there is when none of them is named
+# They are named only for a processor without V itself (resolve_extensions)
 ZVE = [e for e in EXTENSIONS if e.startswith("ZVE")]
 ELEN = 64 if not ZVE or any(e.startswith("ZVE64") for e in ZVE) else 32
 
 # Element widths the processor has
 SEWS = [w for w in VECTOR_SEWS if w <= ELEN]
 
-# Formats of the floating point elements
 # Group multipliers the processor has : an element of 8 bits must fit
 LMULS = [n for n, v in VECTOR_LMULS.items() if 8 / v <= ELEN]
 
+# Formats of the floating point elements
 FP_SEWS = [w for w, has in ((16, "ZVFH" in EXTENSIONS and "F" in EXTENSIONS),
                             (32, "F" in EXTENSIONS and (not ZVE or any(e.endswith(("F", "D")) for e in ZVE))),
                             (64, "D" in EXTENSIONS and (not ZVE or "ZVE64D" in ZVE))) if has]
@@ -592,7 +592,9 @@ def sews(mnemonic : str) -> list[int]:
     wide = wide_source(mnemonic) or wide_result(mnemonic)
 
     if not floating:
-        return [w for w in SEWS if w >= 8 * fraction(mnemonic) and (not wide or 2 * w <= ELEN)]
+        # The embedded subsets have no high half of a 64 bit product : vmulh, vmulhu, vmulhsu, vsmul
+        widest = 32 if ZVE and re.match(r"vmulh|vsmul", mnemonic) else ELEN
+        return [w for w in SEWS if 8 * fraction(mnemonic) <= w <= widest and (not wide or 2 * w <= ELEN)]
 
     # A conversion with an integer : only the floating point side must be a format
     if re.match(r"vfwcvt\.f\.x", mnemonic) or re.match(r"vfncvt\.(rtz\.)?xu?\.f", mnemonic):

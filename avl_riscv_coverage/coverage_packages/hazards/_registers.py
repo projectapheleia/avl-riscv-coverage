@@ -145,15 +145,17 @@ the register file when it is needed : a pipeline must forward it, or stall until
      - Bins
      - Purpose
    * - <source operand>
-     - rs1, rs2, rs3; fs1, fs2, fs3; vs1, vs2, vs3 : each the type has
+     - rs1, rs2, rs3; fs1, fs2, fs3; vs1, vs2, vs3 : each the type has. list, with Zcmp
      - A bin for each type of instruction which can write a register of the file
      - The operand is the register the instruction before wrote, for each type of instruction
-       which produced it. The stack pointer which a compressed instruction implies is its rs1
+       which produced it. The stack pointer which a compressed instruction implies is its rs1.
+       list is the registers cm.push saves : any of them
    * - operands
      - Types with more than one source operand in the file
      - A bin for each source operand, and several
      - Which operands depend on the instruction before : one alone, or more than one at once
-       (the same register in two operands)
+       (the same register in two operands, or cm.mva01s writing both sources of the next
+       instruction)
 
 ``Hazards/<registers>/write_after_write/<type>``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -173,7 +175,7 @@ be the one which remains, whichever instruction finishes first.
      - Bins
      - Purpose
    * - <destination operand>
-     - rd; fd; vd
+     - rd; fd; vd. list, with Zcmp : the registers a pop restores
      - A bin for each type of instruction which can write a register of the file
      - The destination is the register the instruction before wrote, for each type of
        instruction which wrote it. The link register which c.jal and c.jalr imply is their rd
@@ -196,7 +198,7 @@ must have the old value, however soon the new one is written.
      - Bins
      - Purpose
    * - <destination operand>
-     - rd; fd; vd
+     - rd; fd; vd. list, with Zcmp : the registers a pop restores
      - A bin for each type of instruction which can read a register of the file
      - The destination is a register the instruction before read, for each type of instruction
        which read it
@@ -292,8 +294,11 @@ Limits
   operands : the dependency was there to be detected. It writes nothing, so is never the
   instruction which writes. The first instruction of a handler depends on the instruction before
   the one which trapped (``read_after_write_across``), not on the one which trapped.
-- **Zcmp.** The registers cm.push saves and cm.pop restores are not counted : only the stack
-  pointer is. Of the two registers cm.mvsa01 and cm.mva01s write, one is counted.
+- **Zcmp.** The registers cm.push saves and cm.pop, cm.popret and cm.popretz restore are one
+  operand, ``list`` : a dependency on any register of the list is a dependency of that operand.
+  Both of the registers cm.mvsa01 and cm.mva01s write, and the a0 cm.popretz clears, are of
+  ``rd``. The return address cm.popret and cm.popretz load and then jump to is not counted as
+  read : it is not a dependency on an earlier instruction.
 - **Masks and tails.** The mask register v0 and the old value of a vector destination are not
   counted as registers read.
 """
@@ -338,6 +343,11 @@ ACROSS = "read_after_write_across"
 SQUASHED = "read_after_squashed_write"
 
 
+def operand(name : str) -> str:
+    """The operand a register of an instruction belongs to : list#8, one register of a list of Zcmp, is of list"""
+    return name.partition("#")[0]
+
+
 class Registers(CoverPackage):
 
     def __init__(self) -> None:
@@ -352,7 +362,7 @@ class Registers(CoverPackage):
         # Operands of each type of instruction, in each register file : used[read / written][file][type] = [operand]
         used = ({k: {} for k in FILES}, {k: {} for k in FILES})
         for enc in ISA.values():
-            for table, operands in zip(used, register_operands(enc), strict=True):
+            for table, operands in zip(used, register_operands(enc, lists=True), strict=True):
                 for name, (kind, _) in operands.items():
                     names = table[kind].setdefault(instruction_type(enc), [])
                     if name not in names:
@@ -451,7 +461,8 @@ class Registers(CoverPackage):
         earlier = set(before[1 + previous].values()) - ignore
         shared = {name: register for name, register in after[1 + current].items() if register in earlier}
 
-        for name, (kind, _) in shared.items():
+        # An operand of several registers (the list of cm.push) is one operand, whichever of them is shared
+        for name, kind in {(operand(name), kind) for name, (kind, _) in shared.items()}:
             cp, index = self.points[(relation, kind, after[0], name)]
             self.hit(cp, index[before[0]])
 
@@ -492,7 +503,7 @@ class Registers(CoverPackage):
 
                 if relation == "read_after_write":
                     for kind in {kind for kind, _ in shared.values()}:
-                        names = [name for name, register in shared.items() if register[0] == kind]
+                        names = sorted({operand(name) for name, register in shared.items() if register[0] == kind})
                         cp, bins = self.operands.get((kind, after[0]), (None, None))
                         if cp is not None:
                             self.hit(cp, bins[names[0] if len(names) == 1 else "several"])

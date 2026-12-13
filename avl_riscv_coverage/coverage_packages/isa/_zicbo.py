@@ -53,15 +53,20 @@ back and forget it, forget it, or fill it with zeros.
      - The mode the instruction was executed in
    * - enable
      - cbo.clean cbo.flush cbo.zero, with more than one mode
-     - enabled, disabled_by_menvcfg; and disabled_by_senvcfg with S
+     - enabled, disabled_by_menvcfg; and disabled_by_henvcfg with H, disabled_by_senvcfg with S
      - *Control and Status Register State* : below machine mode the instruction needs its
-       enable in menvcfg (CBCFE for clean and flush, CBZE for zero), and in user mode also that
-       in senvcfg. Without it the instruction is illegal. Machine mode is always enabled
+       enable in menvcfg (CBCFE for clean and flush, CBZE for zero), a guest also that in
+       henvcfg, and user mode also that in senvcfg. If menvcfg disables the instruction,
+       execution below machine mode raises an illegal instruction exception. Otherwise, a
+       guest raises a virtual instruction exception if henvcfg disables it, or if senvcfg
+       disables it in VU mode. Machine mode is always enabled
    * - enable
      - cbo.inval, with more than one mode
-     - invalidate, flush, disabled_by_menvcfg; and flush_by_senvcfg, disabled_by_senvcfg with S
+     - invalidate, flush, disabled_by_menvcfg; and flush_by_henvcfg, disabled_by_henvcfg with
+       H, flush_by_senvcfg, disabled_by_senvcfg with S
      - The two-bit enable CBIE : 11 the instruction invalidates, 01 it is executed as a flush,
-       00 it is illegal. menvcfg decides for supervisor mode, and senvcfg as well for user mode
+       00 it is illegal. menvcfg decides for supervisor mode, henvcfg as well for a guest, and
+       senvcfg as well for user mode
    * - block
      - cbo.zero
      - changed, already_zero
@@ -74,7 +79,7 @@ back and forget it, forget it, or fill it with zeros.
        illegal instruction is that of a mode whose enable is clear, and the virtual instruction
        that of a guest whose enable in henvcfg, or for VU in senvcfg, is clear
 
-The bits of menvcfg and senvcfg are covered as fields of those CSRs by the CSR coverage; here
+The bits of menvcfg, henvcfg and senvcfg are covered as fields of those CSRs by the CSR coverage; here
 they are covered as what they do to the instructions. A CSR which the trace has not seen
 written is taken to be zero, as it is from reset.
 
@@ -83,9 +88,6 @@ Limits
 
 - The prefetches of Zicbop are hints encoded as ori with a destination of x0 : they are
   instructions of the base ISA to the reference encodings, and are not covered here
-- With the hypervisor extension the enable coverpoint is of the modes with virtualisation off :
-  the enables of a guest (henvcfg, and its senvcfg) are not followed, only the virtual
-  instruction exception they raise
 - What an operation does to a cache is not in the trace. Only cbo.zero changes what a program
   can see
 """
@@ -112,11 +114,13 @@ def block_size() -> int:
 
 def enable(t, mnemonic):
     """What the enables of the mode an instruction was executed in make of it. None if the mode is not known, or is machine mode"""
-    if t.mode not in ("S", "U") or t.virtual:
+    if t.mode not in ("S", "U"):
         return None
 
-    # The enable of each level which is above the mode
+    # The enable of each level which is above the mode : a guest is also below its hypervisor
     levels = [("menvcfg", t.state.get("menvcfg", 0))]
+    if t.virtual:
+        levels.append(("henvcfg", t.state.get("henvcfg", 0)))
     if t.mode == "U" and "S" in MODES:
         levels.append(("senvcfg", t.state.get("senvcfg", 0)))
 
@@ -130,7 +134,7 @@ def enable(t, mnemonic):
         if field == 0:
             return f"disabled_by_{name}"
         if field == 1 and result == "invalidate":
-            result = "flush" if name == "menvcfg" else "flush_by_senvcfg"
+            result = "flush" if name == "menvcfg" else f"flush_by_{name}"
     return result
 
 
@@ -152,11 +156,11 @@ class CacheBlock(InstructionCoverPackage):
 
         if len(MODES) > 1:
             self.point(cg, "mode", MODES, lambda t: t.mode)
-            by_s = "S" in MODES
+            below = (["henvcfg"] if "H" in EXTENSIONS else []) + (["senvcfg"] if "S" in MODES else [])
             if mnemonic == "cbo.inval":
-                bins = ["invalidate", "flush", "disabled_by_menvcfg"] + (["flush_by_senvcfg", "disabled_by_senvcfg"] if by_s else [])
+                bins = ["invalidate", "flush", "disabled_by_menvcfg"] + [f"{what}_by_{name}" for name in below for what in ("flush", "disabled")]
             else:
-                bins = ["enabled", "disabled_by_menvcfg"] + (["disabled_by_senvcfg"] if by_s else [])
+                bins = ["enabled", "disabled_by_menvcfg"] + [f"disabled_by_{name}" for name in below]
             self.point(cg, "enable", bins, lambda t: enable(t, mnemonic))
 
         if mnemonic == "cbo.zero":

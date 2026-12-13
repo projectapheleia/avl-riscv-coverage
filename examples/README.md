@@ -71,7 +71,8 @@ ISA/I/instructions : supervisor_mode : absent
 | [cbo](cbo) | The cache block operations (Zicbom, Zicboz) from each mode, with each enable of menvcfg and senvcfg |
 | [crypto](crypto), [crypto32](crypto32) | Scalar cryptography (Zk, Zks) in RV64 and RV32: the bit manipulation of cryptography, AES, SHA-2, SM3, SM4 and the entropy source |
 | [vector](vector) | The vector extension: every instruction at each element width and group size, masked and unmasked, with the loads and stores which fault part way |
-| [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, and traps taken to HS and VS |
+| [zvfh](zvfh) | Half precision vectors (Zvfh): the test of the vector example, with the floating point instructions legal, and covered, at 16 bits |
+| [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, traps taken to HS and VS, and the cache block operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by henvcfg and by senvcfg |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [multicore](multicore) | Two harts in one trace |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |

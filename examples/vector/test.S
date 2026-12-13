@@ -17,6 +17,11 @@
 #   int_vv ...      The blocks of instructions : each instruction once, unmasked and masked
 #   trap_handler    Skip the instruction which trapped
 #
+# Compiled with Zvfh (the zvfh example) the floating point values and scalars of 16 bits are
+# half precision, and the sweep of the scalars includes them. Without it they are integers,
+# and the floating point instructions are illegal at that width. With Zvfh the test also ends
+# with a half precision sum, and fails if the result is not the one expected.
+#
 # Instructions which trap are part of the test : an instruction is illegal with most of the
 # configurations it is run with, and a load or store is run where it must raise an exception.
 #
@@ -94,8 +99,22 @@ vs1_starts:
 
     .balign 8
 int_tables:     .dword  ints8, ints16, ints32, ints64
-fp_tables:      .dword  ints8, ints16, f32, f64         # There is no format of 8 or 16 bits
-wide_tables:    .dword  ints16, f32, f64, f64           # The format of twice the width
+    # Half precision, with Zvfh (the zvfh example) : the same values as f32
+#ifdef __riscv_zvfh
+f16:
+    .rept   8
+    .half   0x7c00, 0xfc00, 0x3e00, 0xc100                      # +inf, -inf, 1.5, -2.5
+    .half   0x0001, 0x8001, 0x8000, 0x0000                      # The smallest subnormals, -0, +0
+    .half   0x7c01, 0x7e00, 0x7bff, 0x0400                      # sNaN, qNaN, the largest and smallest normal
+    .half   0x3c00, 0xbc00, 0xfbff, 0x3555                      # 1, -1, the most negative, 1/3
+    .endr
+#define F16 f16
+#else
+#define F16 ints16
+#endif
+
+fp_tables:      .dword  ints8, F16, f32, f64            # There is no format of 8 bits, or without Zvfh of 16
+wide_tables:    .dword  F16, f32, f64, f64              # The format of twice the width
 seg_blocks:     .dword  seg_8, seg_16, seg_32, seg_64
 
     # The loads and stores which must raise an exception, or do something unusual : the address,
@@ -313,7 +332,11 @@ scalars:
 
     # The floating point scalars : the sixteen values, and one which is not NaN boxed. The
     # rounding mode is rmm, which no pass has, and then one which is not valid
+#ifdef __riscv_zvfh
+    li      s2, 1
+#else
     li      s2, 2
+#endif
     li      s3, 4                           # Groups of two registers : eight single precision elements
 float_scalars:
     li      s8, 0
@@ -326,6 +349,18 @@ float_scalars:
     slli    t1, s8, 3
     add     t0, t0, t1
     fld     fa2, 0(t0)                      # A double, which as a single is not NaN boxed
+#ifdef __riscv_zvfh
+    li      t0, 1
+    bne     s2, t0, .Lnot_half
+    li      t0, 16
+    beq     s8, t0, 2f
+    la      t0, f16
+    slli    t1, s8, 1
+    add     t0, t0, t1
+    flh     fa2, 0(t0)
+    j       2f
+.Lnot_half:
+#endif
     li      t0, 3
     beq     s2, t0, 2f
     li      t0, 16
@@ -582,7 +617,25 @@ overflow_cases:
     li      t0, 0x200
     csrs    mstatus, t0
 
+#ifdef __riscv_zvfh
+    # A half precision sum whose result is known : 1.5 + 1.0 is 2.5. The test fails if it is not,
+    # which it would be were the scalar or the elements not taken as half precision
+    li      t0, 4
+    vsetvli t0, t0, e16, m1, ta, ma
+    li      t0, 0x3e00
+    vmv.v.x v8, t0
+    li      t0, 0x3c00
+    fmv.h.x fa2, t0
+    fsrm    x0
+    vfadd.vf v8, v8, fa2
+    vmv.x.s t0, v8
+    li      t1, 0x4100
+    li      a0, 1
+    bne     t0, t1, .Ldone
+#endif
+
     li      a0, 0
+.Ldone:
     mv      ra, s11
     ret
 
@@ -672,6 +725,15 @@ load_fp:
     slli    t2, t0, 3
     add     t1, t1, t2
     fld     fa2, 0(t1)
+#ifdef __riscv_zvfh
+    li      t1, 1
+    bne     s2, t1, .Lnot_half_scalar
+    la      t1, f16
+    slli    t2, t0, 1
+    add     t1, t1, t2
+    flh     fa2, 0(t1)
+.Lnot_half_scalar:
+#endif
     li      t1, 2
     bne     s2, t1, load_narrow_vs1
     la      t1, f32

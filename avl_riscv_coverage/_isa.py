@@ -687,7 +687,10 @@ def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
     Expand a list of extensions with the extensions they imply.
 
     The result uses the names of riscv-opcodes, so it also holds SYSTEM (the machine mode
-    instructions mret and wfi, always present) and V for any of the Zve* subsets.
+    instructions mret and wfi, always present), and V for any Zve* subset, as riscv-opcodes
+    files their instructions under V. A compiler records every subset in the elf file of a
+    program for V, so when V itself is named the subsets are dropped. A Zve* left in the result
+    therefore means the processor has only that subset.
 
     :param base: RV32 or RV64
     :type base: str
@@ -697,6 +700,7 @@ def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
     :rtype: set[str]
     """
     exts = {e.upper() for e in extensions} | {"SYSTEM"}
+    vector = "V" in exts
 
     while True:
         new = {i for e in exts for i in _IMPLIES_.get(e, [])}
@@ -709,7 +713,7 @@ def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
         if any(e.startswith("ZVE") for e in exts):
             new.add("V")
         if new <= exts:
-            return exts
+            return {e for e in exts if not e.startswith("ZVE")} if vector else exts
         exts |= new
 
 
@@ -799,6 +803,13 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
                     o.restrict(range(16))
 
         keep[enc.mnemonic] = enc
+
+    # zext.h of Zbb is the pack (RV32) or packw (RV64) of Zbkb with a second source of x0. With
+    # both extensions the instruction is zext.h, so x0 is not a register pack can name
+    if "zext.h" in keep:
+        for enc in (keep.get(m, None) for m in ("pack", "packw")):
+            if enc is not None and keep["zext.h"].match & enc.mask == enc.match:
+                enc.operands["rs2"].restrict([v for v in enc.operands["rs2"].values() if v != 0])
 
     ISA.clear()
     ISA.update(keep)

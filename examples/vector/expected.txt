@@ -79,3 +79,7 @@ ISA/V/permutation/vslideup.vx : offset : vl_or_more : >=1
 
 # --- The vector CSRs are written by the instructions
 CSR/Unprivileged/vxsat : vxsat : 1 : >=1
+
+# V has the upper half of a 64 bit product, which its embedded subsets do not
+ISA/V/integer_arithmetic/vmulh.vv : sew : 64 : >=1
+ISA/V/fixed_point/vsmul.vx : sew : 64 : >=1

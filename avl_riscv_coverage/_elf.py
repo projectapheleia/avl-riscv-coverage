@@ -185,8 +185,12 @@ def parse_elf(elfpath : Path, extensions : Iterable[str] | None = None) -> None:
         # Add the user and implied extensions
         for e in extensions or []:
             EXTENSIONS.setdefault(e.upper(), None)
-        for e in sorted(resolve_extensions(base, [k for k in EXTENSIONS if k != "base"])):
+        resolved = resolve_extensions(base, [k for k in EXTENSIONS if k != "base"])
+        for e in sorted(resolved):
             EXTENSIONS.setdefault(e, None)
+        # The embedded vector subsets named with V itself say nothing more than V
+        for e in [k for k in EXTENSIONS if k.startswith("ZVE") and k not in resolved]:
+            del EXTENSIONS[e]
 
         # Reduce the ISA to that of the elf, so the instructions decode without ambiguity
         prune_isa(base, [k for k in EXTENSIONS if k != "base"])

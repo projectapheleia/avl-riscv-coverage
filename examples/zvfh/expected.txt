@@ -1,0 +1,40 @@
+# Half precision vectors (Zvfh) : the test of the vector example, with elements of 16 bits legal
+# for the floating point instructions
+
+# Every instruction, and every bin of every section, as without Zvfh
+ISA/V/instructions : covered : 100%
+ISA/V/floating_point : covered : 100%
+ISA/V/reduction : covered : 100%
+ISA/V/permutation : covered : 100%
+ISA/V/mask : covered : 100%
+ISA/V/integer_arithmetic : covered : 100%
+ISA/V/fixed_point : covered : 100%
+ISA/V/load_store : covered : 100%
+ISA/V/segment_load_store : covered : 100%
+ISA/V/configuration : covered : 100%
+
+# Half precision is a format of the elements
+ISA/V/floating_point/vfadd.vv : sew : 16 : >=1
+ISA/V/floating_point/vfclass.v : sew : 16 : >=1
+ISA/V/floating_point/vmfeq.vv : sew : 16 : >=1
+ISA/V/reduction/vfredosum.vs : sew : 16 : >=1
+
+# Widening from it, and narrowing to it
+ISA/V/floating_point/vfwadd.vv : sew : 16 : >=1
+ISA/V/floating_point/vfwadd.vv : sew : 64 : absent
+ISA/V/floating_point/vfwcvt.f.f.v : sew : 16 : >=1
+ISA/V/floating_point/vfncvt.f.f.w : sew : 16 : >=1
+ISA/V/reduction/vfwredosum.vs : sew : 16 : >=1
+
+# The largest half precision value is 65504 : an unsigned integer of 16 bits, or any integer of
+# 32 bits, can be larger, a signed integer of 16 bits cannot. Only with Zvfh can a conversion
+# from an integer overflow
+ISA/V/floating_point/vfcvt.f.xu.v : flags : OF : >=1
+ISA/V/floating_point/vfncvt.f.x.w : flags : OF : >=1
+ISA/V/floating_point/vfcvt.f.x.v : flags : OF : absent
+
+# The scalars at 16 bits are half precision values, loaded with flh : more of each class than the
+# vector example, which has them at 32 and 64 bits only, and still one which is not NaN boxed
+ISA/V/floating_point/vfadd.vf : fs1_class : negative_infinity : >8
+ISA/V/floating_point/vfadd.vf : fs1_class : signaling_nan : >8
+ISA/V/floating_point/vfadd.vf : fs1_class : not_nan_boxed : >=1

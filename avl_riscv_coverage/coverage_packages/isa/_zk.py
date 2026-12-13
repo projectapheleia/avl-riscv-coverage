@@ -68,6 +68,9 @@ of rs2.
      - all_different, rd_rs1, rd_rs2, rs1_rs2, all_same
      - The destination is also a source, or a value is packed with itself
 
+On a processor which also has Zbb, pack (RV32) or packw (RV64) with a second source of x0 is
+zext.h, and is covered as that : x0 is then not a register the operand coverage of rs2 has.
+
 ``ISA/Zbkb/bit_reverse/brev8``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

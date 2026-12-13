@@ -47,3 +47,10 @@ ISA/Zcmt/table_jump/cm.jalt : table_mode : reserved : 2
 # --- The base of the table is a CSR : written three times, once with a mode which is reserved
 CSR/Unprivileged/jvt : MODE : jump_table : 2
 CSR/Unprivileged/jvt : MODE : reserved : 1
+
+# The registers of a list are an operand of the hazard coverage : cm.push saves a register the
+# instruction before it wrote
+Hazards/integer/read_after_write/other : list : computational : 12
+Hazards/integer/read_after_write/other : operands : list : 12
+# Both of the registers cm.mva01s writes are counted : a1 is read by the cm.mvsa01 before it
+Hazards/integer/registers : write_after_read : a1 : 32
