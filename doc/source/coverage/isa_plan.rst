@@ -18,7 +18,8 @@ The coverage is of the **architecture**, one instruction at a time:
 It is not coverage of an implementation. Nothing here depends on the sequence of instructions (branch prediction,
 interrupts arriving at a particular instruction). The only use made of the next instruction is to tell where a branch
 or a trap return went. An instruction which depends on the one before it is the hazard coverage, which has its own
-plan (:doc:`hazards_plan`).
+plan (:doc:`hazards_plan`). The CSR instructions are covered here; the CSRs they access, and their fields, are the CSR
+coverage (:doc:`csr_plan`).
 
 The plan follows these versions of the specification, section titles being those of the
 `RISC-V ISA manual <https://github.com/riscv/riscv-isa-manual>`_:
@@ -191,5 +192,5 @@ The plan is to add a file for each in the same form.
 - Zfh, Zfa, "Q", Zfinx
 - Zcb, Zcmp, Zcmt, Zcmop, Zimop
 - Zicond, Zicbom / Zicbop / Zicboz, Zawrs, Zacas, Zabha, Zicfilp, Zicfiss
-- Privileged: the CSRs and their fields, interrupts, address translation (Sv39 ...), PMP, the hypervisor extension,
-  Svinval
+- Privileged: address translation (Sv39 ...), whether PMP allowed an access, the hypervisor extension, Svinval. The
+  CSRs and their fields, and the exceptions and interrupts taken to each level, are the CSR coverage (:doc:`csr_plan`)

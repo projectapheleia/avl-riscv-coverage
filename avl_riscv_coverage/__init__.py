@@ -20,6 +20,7 @@ from ._coverage import (
     xlen,
     zext,
 )
+from ._csrs import CSR_INSTRUCTIONS, EXCEPTIONS, INTERRUPTS, TOP, Csr, CsrCoverPackage, Field, add_csr_coverage, bit, cause, csr_plan, enum, number, vector
 from ._describe import describe, descriptions, document
 from ._elf import EXTENSIONS, INSTRUCTIONS, MEMORY, parse_elf
 from ._instr import Instruction
@@ -79,6 +80,20 @@ __all__ = [
     "write_report",
     "TRACE",
     "Trace",
+    "CSR_INSTRUCTIONS",
+    "TOP",
+    "Field",
+    "bit",
+    "enum",
+    "number",
+    "cause",
+    "vector",
+    "EXCEPTIONS",
+    "INTERRUPTS",
+    "Csr",
+    "CsrCoverPackage",
+    "csr_plan",
+    "add_csr_coverage",
     "INSTRUCTION_TYPES",
     "DISCONTINUITIES",
     "discontinuity",

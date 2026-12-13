@@ -71,6 +71,12 @@ With the commit log it also holds what the instruction did:
      - True if the instruction completed, False if it trapped
    * - trap, tval
      - The exception raised ('illegal_instruction', 'load_page_fault' ...) and its trap value
+   * - traps
+     - The traps taken since the instruction traced before, as (interrupt, code, mode): (False, 2, 'M') an illegal
+       instruction taken to machine mode, (True, 7, 'M') a machine timer interrupt. Usually one, on the first instruction
+       of a handler
+   * - state
+     - The CSRs as they were last written, before the instruction, by name. Only those the trace has seen written
    * - src
      - Value of each source register operand before the instruction, by operand name
    * - dst

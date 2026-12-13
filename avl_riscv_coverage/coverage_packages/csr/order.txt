@@ -1,0 +1,4 @@
+# Order of the report : the unprivileged CSRs, then each privilege level
+_unprivileged.py
+_machine.py
+_supervisor.py

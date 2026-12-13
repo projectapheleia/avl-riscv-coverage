@@ -21,6 +21,9 @@ The following packages are provided, and are loaded unless --no-default-packages
 
 The ISA coverage is described in :doc:`../coverage/isa_plan`. Its packages are in ``coverage_packages/isa``, one file for each chapter of the specification.
 
+The CSR coverage - how each CSR was accessed, the values of its fields, and the traps taken to each level - is described in
+:doc:`../coverage/csr_plan`. Its packages are in ``coverage_packages/csr``, one file for each privilege level.
+
 The hazard coverage - an instruction which uses a register, memory or a CSR the instruction before it used - is described in
 :doc:`../coverage/hazards_plan`. Its packages are in ``coverage_packages/hazards``.
 
@@ -48,6 +51,61 @@ instructions. Coverage of a sequence is usually of types of instruction, not of 
      - The size of the memory access of a load, store or atomic instruction
    * - :any:`discontinuity`
      - What an instruction is the first instruction after: a taken branch, a jump, a trap or a trap return
+
+Coverage of CSRs
+----------------
+
+Coverage of a CSR is not written as a package. The CSR is defined - its name, its address, the section of the specification
+and its fields - and :any:`add_csr_coverage` makes the covergroups of a list of them, named ``CSR/<group>/<csr>``
+(:any:`CsrCoverPackage`):
+
+.. code-block:: python
+
+    from avl_riscv_coverage import Csr, add_csr_coverage, bit, csr_plan, enum, number
+
+    CSRS = [
+        Csr("mycontrol", 0x7c0, "Control of the accelerator.", "Accelerator specification, *Control*", [
+            bit("EN", 0, "The accelerator is enabled."),
+            enum("MODE", 2, 1, {0: "idle", 1: "encrypt", 2: "decrypt"}, "What it does.", other="reserved"),
+            number("LENGTH", 31, 16, "The length of the block."),
+        ]),
+        Csr("mykey", {0x7c8 + i: f"mykey{i}" for i in range(4)}, "The key, in four registers.", "Accelerator specification, *Key*",
+            requires="ZKNE", any_value=True),
+    ]
+
+    __doc__ += csr_plan("Custom", CSRS)
+    add_csr_coverage("Custom", CSRS)
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 76
+
+   * - Function
+     - Makes
+   * - :any:`_csrs.Csr`
+     - A CSR: a covergroup, with the coverpoints every CSR has (access, mode, write). An address for each of several CSRs
+       which are the same but for a number makes one covergroup of them, with a register coverpoint. ``requires`` is the
+       extension the processor must have, ``view`` the CSR it is a view of, ``any_value`` says it holds whatever is written,
+       ``denied`` names a reason an access is illegal beyond privilege and a write of a read-only CSR, and ``entries`` makes a
+       covergroup of the fields for each entry of 8 bits
+   * - :any:`bit`
+     - A field of one bit: bins 0 and 1
+   * - :any:`enum`
+     - A field with a name for each value: a bin for each, and one for the values with no name if ``other`` is given
+   * - :any:`number`
+     - A field which holds a number or an address: bins zero and non_zero, or with ``ones`` zero, all_ones and other
+   * - :any:`cause`
+     - The cause of a trap: a bin for each exception and interrupt, hit as the trap is taken to the level of the CSR
+   * - :any:`vector`
+     - How each trap taken to the level of a trap vector CSR was vectored: direct or vectored, exception or interrupt
+   * - :any:`Field`
+     - Any other field: the names of its bins, and a function of the value of the CSR which returns the bin hit
+   * - :any:`csr_plan`
+     - The documentation of the CSRs, in the form the packages are documented in, to add to that of the file
+
+The privilege level which can access a CSR, and whether it is read-only, are taken from its address. A field can require an
+extension, as can a value of an :any:`enum`: ``"S"``, any of ``("F", "S")``, both of ``"RV32+ZICNTR"``, or a processor without
+one, ``"!C"``.
 
 Coverage of Instructions
 ------------------------

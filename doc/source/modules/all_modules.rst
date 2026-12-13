@@ -6,6 +6,7 @@ All Modules
    :caption: API Modules
 
    avl_riscv_coverage._coverage
+   avl_riscv_coverage._csrs
    avl_riscv_coverage._describe
    avl_riscv_coverage._elf
    avl_riscv_coverage._instr
@@ -15,6 +16,9 @@ All Modules
    avl_riscv_coverage._spike
    avl_riscv_coverage._trace
    avl_riscv_coverage._types
+   avl_riscv_coverage.coverage_packages.csr._machine
+   avl_riscv_coverage.coverage_packages.csr._supervisor
+   avl_riscv_coverage.coverage_packages.csr._unprivileged
    avl_riscv_coverage.coverage_packages.hazards._csr
    avl_riscv_coverage.coverage_packages.hazards._memory
    avl_riscv_coverage.coverage_packages.hazards._registers

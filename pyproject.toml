@@ -39,15 +39,16 @@ target-version = "py310"
 
 src = ["avl_riscv_coverage", "examples"]
 
-select = ["E", "F", "B", "I", "UP", "C90"]
-
 exclude = ["doc", "build", "dist", "venv"]
 
 line-length = 200
 
 fix = false
 
-[tool.ruff.mccabe]
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "C90"]
+
+[tool.ruff.lint.mccabe]
 max-complexity = 40
 
 

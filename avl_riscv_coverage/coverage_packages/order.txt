@@ -1,3 +1,4 @@
-# Order of the report : the architecture, then the sequences of instructions
+# Order of the report : the architecture, its CSRs, then the sequences of instructions
 isa
+csr
 hazards

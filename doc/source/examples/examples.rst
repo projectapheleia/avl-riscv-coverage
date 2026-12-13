@@ -46,6 +46,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Supervisor mode instructions, which an elf does not record, added with --extensions.
    * - isa
      - The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode.
+   * - csr
+     - The CSR coverage: a directed test which sweeps every CSR - read, write, set and clear - from each mode which can \
+       access it, then takes each exception and three interrupts to machine mode, and those delegated to supervisor mode.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \

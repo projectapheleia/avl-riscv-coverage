@@ -19,6 +19,11 @@ _exception_ = re.compile(
     r"core\s+(\d+):\s*exception\s+trap_(\w+),\s*epc\s+0x([0-9a-fA-F]+)"
 )
 
+# core   0: exception interrupt #7, epc 0x0000000080000a4c
+_interrupt_ = re.compile(
+    r"core\s+(\d+):\s*exception\s+interrupt\s+#(\d+),\s*epc\s+0x([0-9a-fA-F]+)"
+)
+
 # core   0:           tval 0x0000000080002001
 _tval_ = re.compile(
     r"core\s+(\d+):\s*tval\s+0x([0-9a-fA-F]+)"
@@ -28,6 +33,14 @@ _MODES_ = {0: "U", 1: "S", 3: "M"}
 
 # Mode an environment call was made from
 _ECALL_ = {"user_ecall": "U", "supervisor_ecall": "S", "virtual_supervisor_ecall": "S", "machine_ecall": "M"}
+
+# Exception code of each trap
+_CAUSES_ = {
+    "instruction_address_misaligned": 0, "instruction_access_fault": 1, "illegal_instruction": 2, "breakpoint": 3,
+    "load_address_misaligned": 4, "load_access_fault": 5, "store_address_misaligned": 6, "store_access_fault": 7,
+    "user_ecall": 8, "supervisor_ecall": 9, "virtual_supervisor_ecall": 10, "machine_ecall": 11,
+    "instruction_page_fault": 12, "load_page_fault": 13, "store_page_fault": 15,
+}
 
 
 # Bytes of memory which have been stored to, by address. Memory is shared by the cores
@@ -57,6 +70,22 @@ class _Core_:
         self.trapped = False            # The last instruction trapped
         self.trap_from = None           # Mode it trapped from, when it can be told
         self.trap_trace = None          # Trace element which trapped, until its trap value is seen
+        self.traps = []                 # (interrupt, code, mode) of the traps taken, until an instruction is traced
+
+
+def _taken_to_(state : _Core_, interrupt : bool, code : int) -> str:
+    """
+    Mode a trap is taken to : supervisor mode if it was raised below machine mode and is delegated,
+    otherwise machine mode. Used until the first instruction of the handler commits and gives it, and
+    for a handler whose first instruction traps and so never does.
+
+    :param state: State of the core
+    :param interrupt: The trap is an interrupt
+    :param code: Exception or interrupt code
+    :return: 'M' or 'S'
+    """
+    delegated = state.csrs.get("mideleg" if interrupt else "medeleg", 0)
+    return "S" if state.trap_from in ("U", "S") and (delegated >> code) & 1 else "M"
 
 
 def _lookup_(pc : int, encoding : int, stats : dict[str, int]) -> Instruction | None:
@@ -103,6 +132,10 @@ def _fetch_(state : _Core_, core : int, instr : Instruction, stats : dict[str, i
 
     trace.frm = state.csrs.get("frm", 0)
     trace.mode = state.mode
+    trace.state = state.csrs
+
+    # The traps taken to reach the instruction
+    trace.traps, state.traps = state.traps, []
 
     if core not in TRACE:
         TRACE[core] = trace
@@ -134,7 +167,12 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
                 mstatus = (mstatus & ~(0x3 << 11)) | (previous << 11)
             else:
                 mstatus = (mstatus & ~(0x1 << 8)) | ((previous & 1) << 8)
-            state.csrs["mstatus"] = mstatus
+            state.csrs = {**state.csrs, "mstatus": mstatus}
+
+        # The mode of the handler is now known, not worked out from the delegation
+        taken = trace.traps if trace is not None else state.traps
+        if taken and mode in _MODES_:
+            taken[-1] = (*taken[-1][:2], _MODES_[mode])
         state.trapped = False
 
     tokens = log.split()
@@ -171,12 +209,17 @@ def _commit_log_(state : _Core_, trace : Trace | None, mode : int, log : str) ->
             stored |= _byte_(address + i) != byte
             _STORED_[address + i] = byte
 
-    old = dict(state.csrs)
+    # The CSRs are held by the trace elements (state), so are replaced and not changed
+    old = state.csrs
     state.regs.update(writes)
-    state.csrs.update(csrs)
+    if csrs:
+        state.csrs = {**state.csrs, **csrs}
     if "fcsr" in csrs:
         state.csrs["frm"] = (csrs["fcsr"] >> 5) & 0x7
         state.csrs["fflags"] = csrs["fcsr"] & 0x1f
+    elif "frm" in csrs or "fflags" in csrs:
+        # A write of fcsr is logged as its two fields : fcsr is what they make
+        csrs["fcsr"] = state.csrs["fcsr"] = (state.csrs.get("frm", 0) << 5) | state.csrs.get("fflags", 0)
 
     # Mode of the next instruction. A trap return goes to the mode held in mstatus
     state.mode = _MODES_.get(mode, None)
@@ -217,7 +260,7 @@ def parse_spike_log(fname : str) -> dict[str, int]:
     (self modifying code) the encoding of the trace is used.
 
     The log of ``spike -l`` gives the instructions executed. With ``spike -l --log-commits``
-    the privilege mode, traps, register values and memory accesses of each instruction
+    the privilege mode, traps, interrupts, register values and memory accesses of each instruction
     are also traced (see :any:`Trace`), and whether it changed the registers, CSRs and memory it
     wrote : the registers are followed from reset, and memory from the contents of the elf file.
 
@@ -273,6 +316,8 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                 trace = state.pending
                 state.trapped = True
                 state.trap_from = _ECALL_.get(trap, state.mode)
+                if trap in _CAUSES_:
+                    state.traps.append((False, _CAUSES_[trap], _taken_to_(state, False, _CAUSES_[trap])))
                 if trace is not None and trace.instr.pc == pc:
                     trace.committed = False
                     trace.trap = trap
@@ -280,8 +325,21 @@ def parse_spike_log(fname : str) -> dict[str, int]:
                     stats["trapped"] += 1
                     state.trap_trace = trace
 
-                # The mode of the handler is that of its first instruction to commit
-                state.mode = None
+                # The mode of the handler is that of its first instruction to commit. Until then, it is
+                # worked out from the delegation
+                state.mode = state.traps[-1][2] if trap in _CAUSES_ and state.trap_from is not None else None
+                state.pending = None
+                state.fetched = None
+                continue
+
+            # Interrupt taken, in place of the instruction which was next. No instruction trapped
+            m = _interrupt_.search(line)
+            if m:
+                state = cores.setdefault(int(m.group(1)), _Core_())
+                state.trapped = True
+                state.trap_from = state.mode
+                state.traps.append((True, int(m.group(2)), _taken_to_(state, True, int(m.group(2)))))
+                state.mode = state.traps[-1][2] if state.trap_from is not None else None
                 state.pending = None
                 state.fetched = None
                 continue

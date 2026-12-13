@@ -1,0 +1,222 @@
+# The directed test of the CSR coverage plan. Every check is of something the test does on purpose
+
+# --- A level for the CSRs of each privilege level. What is left open is what spike does not have
+CSR/Unprivileged : covered : 100%
+CSR/Machine : covered : >95
+CSR/Supervisor : covered : >89
+
+# --- Unprivileged. A sweep in each mode : 1 read and 7 instructions which read and write
+CSR/Unprivileged/fflags : mode : M : >=8
+CSR/Unprivileged/fflags : mode : S : 8
+CSR/Unprivileged/fflags : mode : U : 8
+CSR/Unprivileged/fflags : access : set : 6
+CSR/Unprivileged/fflags : access : clear : 6
+
+# All ones is not what the five flags hold : 2 writes in each of 3 sweeps
+CSR/Unprivileged/fflags : write : legalised : 6
+
+# Each rounding mode is written once. A reserved mode is held, and is not legal : 5, and the 7 of a sweep
+CSR/Unprivileged/frm : frm : rdn : 1
+CSR/Unprivileged/frm : frm : rup : 1
+CSR/Unprivileged/frm : frm : rmm : 1
+CSR/Unprivileged/frm : frm : invalid : >=1
+
+# spike logs a write of fcsr as its two fields : it is still a write of fcsr. A flag raised by an
+# instruction is seen in fflags and in fcsr
+CSR/Unprivileged/fcsr : write : as_written : >=1
+CSR/Unprivileged/fcsr : write : legalised : 6
+CSR/Unprivileged/fcsr : DZ : 1 : >=1
+CSR/Unprivileged/fflags : OF : 1 : >=1
+CSR/Unprivileged/fflags : UF : 1 : >=1
+
+# The vector CSRs need V
+CSR/Unprivileged/vtype : absent
+
+# The counters are read-only, and read once from each mode
+CSR/Unprivileged/cycle : access : read : 3
+CSR/Unprivileged/cycle : access : write : absent
+CSR/Unprivileged/cycle : write : absent
+CSR/Unprivileged/time : mode : U : 1
+CSR/Unprivileged/instret : mode : S : 1
+
+# One covergroup for the 29 hardware performance monitoring counters : all read in M, two below
+CSR/Unprivileged/hpmcounter : register : covered : 100%
+CSR/Unprivileged/hpmcounter : register : hpmcounter3 : 3
+CSR/Unprivileged/hpmcounter : register : hpmcounter4 : 1
+CSR/Unprivileged/hpmcounter : register : hpmcounter31 : 3
+CSR/Unprivileged/hpmcounter : mode : U : 2
+
+# --- Machine. Identification is read-only, and only machine mode can read it : there is no mode
+CSR/Machine/mvendorid : access : read : 1
+CSR/Machine/mvendorid : mode : absent
+CSR/Machine/mvendorid : write : absent
+CSR/Machine/mhartid : hart : zero : >=1
+CSR/Machine/mhartid : hart : non_zero : 0
+
+# misa can be written : a bit for each extension the processor has. spike lets A be turned off, and
+# keeps the others
+CSR/Machine/misa : access : write : 3
+CSR/Machine/misa : write : legalised : >=1
+CSR/Machine/misa : A : 0 : >=1
+CSR/Machine/misa : C : 1 : >=1
+CSR/Machine/misa : C : 0 : 0
+CSR/Machine/misa : V : absent
+CSR/Machine/misa : MXL : 64 : >=1
+
+# What a sweep asks a CSR to hold : all ones, zero, and bit 0 alone
+CSR/Machine/mtvec : value_written : all_ones : 2
+CSR/Machine/mtvec : value_written : zero : >=1
+CSR/Machine/mtvec : value_written : other : >=1
+CSR/Unprivileged/cycle : value_written : absent
+
+# mstatus : each field takes each value, but those spike holds fixed : the endianness and widths
+CSR/Machine/mstatus : TSR : covered : 100%
+CSR/Machine/mstatus : TVM : covered : 100%
+CSR/Machine/mstatus : MPRV : covered : 100%
+CSR/Machine/mstatus : MBE : 1 : 0
+CSR/Machine/mstatus : SXL : 64 : >=1
+CSR/Machine/mstatus : SXL : 32 : 0
+CSR/Machine/mstatus : MPP : S : >=1
+CSR/Machine/mstatus : FS : initial : >=1
+CSR/Machine/mstatus : FS : clean : >=1
+
+# mscratch holds whatever is written : it has no bin for a write which is legalised
+CSR/Machine/mscratch : write : as_written : 7
+CSR/Machine/mscratch : write : legalised : absent
+CSR/Machine/mscratch : covered : 100%
+CSR/Machine/mcycle : write : legalised : absent
+
+# A write which spike does not log changed nothing : mhpmcounter3 is zero, whatever is written
+CSR/Machine/mhpmcounter : write : as_written : 3
+CSR/Machine/mhpmcounter : write : legalised : 3
+CSR/Machine/mhpmevent : event : non_zero : 0
+
+# The cause of each trap taken to machine mode. Not the values a sweep writes to mcause. The
+# illegal instructions are an encoding which is not one, and 12 CSR instructions which are refused
+CSR/Machine/mcause : cause : illegal_instruction : 13
+CSR/Machine/mcause : cause : breakpoint : 1
+CSR/Machine/mcause : cause : instruction_access_fault : 1
+CSR/Machine/mcause : cause : load_address_misaligned : 1
+CSR/Machine/mcause : cause : load_access_fault : 1
+CSR/Machine/mcause : cause : store_address_misaligned : 1
+CSR/Machine/mcause : cause : store_access_fault : 1
+CSR/Machine/mcause : cause : ecall_from_u : 1
+CSR/Machine/mcause : cause : ecall_from_s : 2
+CSR/Machine/mcause : cause : ecall_from_m : 2
+
+# An instruction address cannot be misaligned with C : there is no such cause, and nothing to delegate
+CSR/Machine/mcause : cause : instruction_address_misaligned : absent
+CSR/Supervisor/scause : cause : instruction_address_misaligned : absent
+CSR/Machine/medeleg : instruction_address_misaligned : absent
+CSR/Machine/mcause : cause : load_page_fault : 0
+
+# ... and of each interrupt : supervisor software (not delegated), machine software and timer
+CSR/Machine/mcause : cause : supervisor_software_interrupt : 2
+CSR/Machine/mcause : cause : machine_software_interrupt : 1
+CSR/Machine/mcause : cause : machine_timer_interrupt : 1
+CSR/Machine/mcause : cause : machine_external_interrupt : 0
+
+# An interrupt the CLINT makes pending is seen when mip is read. There is no external interrupt
+CSR/Machine/mip : MSIP : 1 : 1
+CSR/Machine/mip : MTIP : 0 : >=1
+CSR/Machine/mip : MTIP : 1 : >=1
+CSR/Machine/mip : MEIP : 1 : 0
+CSR/Machine/mie : MEIE : covered : 100%
+
+# How each trap was vectored : an interrupt and an environment call with mtvec vectored, and with stvec
+CSR/Machine/mtvec : trap : vectored_interrupt : 1
+CSR/Machine/mtvec : trap : vectored_exception : 1
+CSR/Machine/mtvec : trap : direct_interrupt : 3
+CSR/Machine/mtvec : trap : direct_exception : >=1
+CSR/Supervisor/stvec : trap : covered : 100%
+CSR/Supervisor/stvec : trap : vectored_interrupt : 1
+CSR/Supervisor/stvec : trap : direct_interrupt : 1
+
+# mepc after the breakpoint at an address which is not a multiple of four
+CSR/Machine/mepc : alignment : two_bytes : >=1
+CSR/Machine/mepc : alignment : four_bytes : >=1
+CSR/Machine/mtval : value : zero : >=1
+CSR/Machine/mtval : value : non_zero : >=1
+CSR/Machine/mtvec : MODE : vectored : >=1
+
+# Delegation
+CSR/Machine/medeleg : covered : 100%
+CSR/Machine/mideleg : covered : 100%
+
+# The accesses of pmpcfg0 and pmpcfg2, and a covergroup for each of the 16 entries : every entry is
+# each kind of region, and is locked. All ones is not held : two bits of an entry are reserved
+CSR/Machine/pmpcfg : covered : 100%
+CSR/Machine/pmpcfg/registers : register : pmpcfg0 : >=1
+CSR/Machine/pmpcfg/registers : register : pmpcfg2 : >=1
+CSR/Machine/pmpcfg/registers : register : pmpcfg1 : absent
+CSR/Machine/pmpcfg/registers : write : legalised : >=1
+CSR/Machine/pmpcfg/pmp0cfg : A : covered : 100%
+CSR/Machine/pmpcfg/pmp9cfg : A : tor : 1
+CSR/Machine/pmpcfg/pmp9cfg : A : na4 : 1
+CSR/Machine/pmpcfg/pmp15cfg : L : 1 : >=1
+CSR/Machine/pmpcfg/pmp16cfg : absent
+CSR/Machine/pmpaddr : register : covered : 100%
+CSR/Machine/pmpaddr : register : pmpaddr15 : 8
+
+# spike is not given Smepmp, so there is no mseccfg
+CSR/Machine/mseccfg : absent
+
+# --- An access which is refused, by why. A machine CSR below machine mode, a supervisor CSR in user mode
+CSR/Machine/mstatus : denied : privilege : 3
+CSR/Machine/mscratch : denied : privilege : 1
+CSR/Machine/pmpaddr : denied : privilege : 1
+CSR/Supervisor/sstatus : denied : privilege : 1
+CSR/Supervisor/satp : denied : privilege : 1
+CSR/Unprivileged/fflags : denied : privilege : absent
+
+# A write of a CSR which is read-only
+CSR/Machine/mvendorid : denied : read_only : 1
+CSR/Unprivileged/cycle : denied : read_only : 1
+CSR/Machine/mscratch : denied : read_only : absent
+
+# The floating point CSRs with the floating point state off, satp in supervisor mode with TVM set, and
+# the counters in supervisor mode with mcounteren clear
+CSR/Unprivileged/fflags : denied : fs_off : 1
+CSR/Unprivileged/frm : denied : fs_off : 1
+CSR/Unprivileged/fcsr : denied : fs_off : 1
+CSR/Supervisor/satp : denied : tvm : 1
+CSR/Unprivileged/cycle : denied : not_enabled : 1
+CSR/Unprivileged/hpmcounter : denied : not_enabled : 1
+
+# --- Supervisor. Swept from machine and from supervisor mode
+CSR/Supervisor/sscratch : mode : M : 8
+CSR/Supervisor/sscratch : mode : S : 8
+CSR/Supervisor/sscratch : mode : U : absent
+
+# sstatus is a view of mstatus, and is logged as mstatus : its fields are sampled, but not whether a
+# write was legalised
+CSR/Supervisor/sstatus : SUM : covered : 100%
+CSR/Supervisor/sstatus : UXL : 32 : 0
+CSR/Supervisor/sstatus : write : absent
+CSR/Supervisor/sstatus : value_written : all_ones : >=1
+CSR/Supervisor/sstatus : FS : initial : 1
+CSR/Supervisor/sstatus : FS : clean : 1
+CSR/Supervisor/sie : covered : 100%
+CSR/Supervisor/sie : write : absent
+CSR/Supervisor/sip : SSIP : 1 : >=1
+CSR/Supervisor/sip : STIP : 1 : 0
+
+# Each address translation scheme, written from machine mode
+CSR/Supervisor/satp : MODE : sv39 : 1
+CSR/Supervisor/satp : MODE : sv48 : 1
+CSR/Supervisor/satp : MODE : sv57 : 1
+CSR/Supervisor/satp : ASID : all_ones : >=1
+CSR/Supervisor/satp : ASID : other : 1
+CSR/Supervisor/satp : covered : 100%
+
+# The traps delegated to supervisor mode : a breakpoint, the CSR instructions which are refused below
+# machine mode, two environment calls from user mode, and the supervisor software interrupt, with
+# stvec direct and vectored. The others went to machine mode
+CSR/Supervisor/scause : cause : breakpoint : 1
+CSR/Supervisor/scause : cause : illegal_instruction : >=1
+CSR/Supervisor/scause : cause : ecall_from_u : 2
+CSR/Supervisor/scause : cause : supervisor_software_interrupt : 2
+CSR/Supervisor/scause : cause : ecall_from_s : 0
+CSR/Supervisor/scause : cause : load_access_fault : 0
+CSR/Supervisor/scause : cause : ecall_from_m : absent
+CSR/Supervisor/scause : cause : machine_timer_interrupt : absent

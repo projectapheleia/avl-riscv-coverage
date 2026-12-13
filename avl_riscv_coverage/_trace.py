@@ -21,6 +21,12 @@ class Trace:
         - trap : exception the instruction raised (e.g. 'illegal_instruction', 'load_page_fault')
         - tval : trap value of an instruction which trapped - the address of a memory access, the
           encoding of an illegal instruction
+        - traps : the traps taken since the instruction traced before this one, each as (interrupt,
+          code, mode) - (False, 2, 'M') an illegal instruction taken to machine mode, (True, 7, 'M') a
+          machine timer interrupt. Usually one, on the first instruction of a handler; two where the
+          first instruction of a handler itself trapped
+        - state : the CSRs as they were last written, before the instruction, by name. Only those the
+          trace has seen written : the value a CSR has from reset is not known
         - src : value of each source register operand before the instruction, indexed by operand name
         - dst : value written to each destination register operand, indexed by operand name
         - writes : every register written, indexed by register ('x5', 'f10')
@@ -45,6 +51,8 @@ class Trace:
         self.committed = None
         self.trap = None
         self.tval = None
+        self.traps = []
+        self.state = {}
         self.src = {}
         self.dst = {}
         self.writes = {}
