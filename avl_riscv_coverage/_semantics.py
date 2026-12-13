@@ -78,6 +78,11 @@ _BIT_MANIPULATION_ = {
 
 _INTEGER_.update(_BIT_MANIPULATION_)
 
+_INTEGER_.update({
+    # Zicond
+    "czero.eqz": "Zero if rs2 is zero, otherwise rs1", "czero.nez": "Zero if rs2 is not zero, otherwise rs1",
+})
+
 _ATOMIC_ = {
     "lr": "Load, and reserve the address", "sc": "Store if the reservation is still held, and write success or failure to rd",
     "amoswap": "Atomically swap memory with rs2", "amoadd": "Atomically add rs2 to memory", "amoand": "Atomically AND rs2 into memory",

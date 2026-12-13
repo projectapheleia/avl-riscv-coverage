@@ -8,4 +8,5 @@ _f_d.py
 _c.py
 _b.py
 _zicsr.py
+_zicond.py
 _privileged.py
