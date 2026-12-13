@@ -1,0 +1,50 @@
+# The directed test of the bit manipulation coverage. Every value of the table is paired with every other, so each section is closed
+
+# --- The levels : B is Zba, Zbb and Zbs. Zbc is not part of it
+ISA/Zba/instructions : any_mode : covered : 100%
+ISA/Zbb/instructions : any_mode : covered : 100%
+ISA/Zbc/instructions : any_mode : covered : 100%
+ISA/Zbs/instructions : any_mode : covered : 100%
+
+# --- Zba : the upper half of an index is ignored, a shifted index loses bits, the addition wraps
+ISA/Zba/address_generation : covered : 100%
+ISA/Zba/address_generation/add.uw : upper_bits : non_zero : >=1
+ISA/Zba/address_generation/sh3add : shifted_out : non_zero : >=1
+ISA/Zba/address_generation/sh3add.uw : carry : carry : >=1
+# A word shifted by three bits loses none; a shifted word is never all ones
+ISA/Zba/address_generation/sh3add.uw : shifted_out : absent
+ISA/Zba/address_generation/add.uw : shifted_out : absent
+ISA/Zba/address_generation/slli.uw : result : minus_one : absent
+
+# --- Zbb
+ISA/Zbb/logical_with_negate : covered : 100%
+ISA/Zbb/count : covered : 100%
+# The count of an operand of zero is the width of the operation : one of the values is zero ...
+ISA/Zbb/count/clz : count : all : 1
+# ... and the lower word of three more is
+ISA/Zbb/count/clzw : count : all : 4
+ISA/Zbb/count/clz : upper_bits : absent
+ISA/Zbb/minimum_maximum : covered : 100%
+ISA/Zbb/minimum_maximum/minu : signs : rs1_set : >=1
+ISA/Zbb/extension : covered : 100%
+ISA/Zbb/extension/zext.h : sign : absent
+ISA/Zbb/rotation : covered : 100%
+ISA/Zbb/rotation/rorw : rotate_amount : max : >=1
+ISA/Zbb/rotation/rori : upper_bits : absent
+ISA/Zbb/or_combine : covered : 100%
+ISA/Zbb/byte_reverse : covered : 100%
+
+# --- Zbc
+ISA/Zbc/carry_less_multiplication : covered : 100%
+
+# --- Zbs : the result of the instructions which change a bit is not covered, the bit they change is
+ISA/Zbs/single_bit : covered : 100%
+ISA/Zbs/single_bit/bset : bit : set : >=1
+ISA/Zbs/single_bit/bset : result : absent
+ISA/Zbs/single_bit/bext : result : covered : 100%
+
+# --- Every rotate amount and bit index of the immediate instructions
+ISA/Zbb/operands/rori : shamtd : covered : 100%
+ISA/Zbb/operands/roriw : shamtw : covered : 100%
+ISA/Zbs/operands/bseti : shamtd : covered : 100%
+ISA/Zba/operands/slli.uw : shamtd : covered : 100%

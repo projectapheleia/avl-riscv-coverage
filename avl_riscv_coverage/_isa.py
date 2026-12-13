@@ -665,6 +665,10 @@ _IMPLIES_ = {
 }
 
 
+# Extensions which only gather others : they define no instruction of their own
+_GROUPS_ = ("ZK", "ZKN", "ZKS")
+
+
 def resolve_extensions(base : str, extensions : Iterable[str]) -> set[str]:
     """
     Expand a list of extensions with the extensions they imply.
@@ -752,7 +756,10 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
             continue
 
         assert enc.mnemonic not in keep, f"Duplicate encoding of {enc.mnemonic}"
-        enc.extension = tags[0]
+
+        # An instruction shared by several extensions belongs to the first which defines it, not to
+        # one which only gathers others (rol is of Zbb or Zbkb, not Zkn)
+        enc.extension = next((t for t in tags if t not in _GROUPS_), tags[0])
 
         # RV32E / RV64E
         if "E" in exts:

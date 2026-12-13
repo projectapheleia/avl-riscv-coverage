@@ -54,6 +54,30 @@ _INTEGER_ = {
     "dret": "Return from debug mode",
 }
 
+_BIT_MANIPULATION_ = {
+    # Zba
+    "sh1add": "Add rs1, shifted left by one bit, to rs2", "sh2add": "Add rs1, shifted left by two bits, to rs2", "sh3add": "Add rs1, shifted left by three bits, to rs2",
+    "add.uw": "Add the unsigned lower word of rs1 to rs2", "sh1add.uw": "Add the unsigned lower word of rs1, shifted left by one bit, to rs2",
+    "sh2add.uw": "Add the unsigned lower word of rs1, shifted left by two bits, to rs2", "sh3add.uw": "Add the unsigned lower word of rs1, shifted left by three bits, to rs2",
+    "slli.uw": "Shift the unsigned lower word of rs1 left by the immediate",
+    # Zbb
+    "andn": "Bitwise AND of rs1 and the inverse of rs2", "orn": "Bitwise OR of rs1 and the inverse of rs2", "xnor": "Bitwise exclusive NOR of rs1 and rs2",
+    "clz": "Count the zero bits above the highest set bit", "ctz": "Count the zero bits below the lowest set bit", "cpop": "Count the set bits",
+    "min": "The lesser of rs1 and rs2, signed", "max": "The greater of rs1 and rs2, signed", "minu": "The lesser of rs1 and rs2, unsigned", "maxu": "The greater of rs1 and rs2, unsigned",
+    "sext.b": "Sign extend the lowest byte", "sext.h": "Sign extend the lowest halfword", "zext.h": "Zero extend the lowest halfword",
+    "rol": "Rotate rs1 left by the amount in rs2", "ror": "Rotate rs1 right by the amount in rs2", "rori": "Rotate rs1 right by the immediate",
+    "orc.b": "Set every bit of each byte which has a bit set", "rev8": "Reverse the order of the bytes",
+    # Zbc
+    "clmul": "Carry-less multiply rs1 by rs2 : the lower half of the product", "clmulh": "Carry-less multiply rs1 by rs2 : the upper half of the product",
+    "clmulr": "Carry-less multiply rs1 by rs2 : the product reversed",
+    # Zbs
+    "bclr": "Clear the bit of rs1 indexed by rs2", "bclri": "Clear the bit of rs1 indexed by the immediate", "bext": "Extract the bit of rs1 indexed by rs2",
+    "bexti": "Extract the bit of rs1 indexed by the immediate", "binv": "Invert the bit of rs1 indexed by rs2", "binvi": "Invert the bit of rs1 indexed by the immediate",
+    "bset": "Set the bit of rs1 indexed by rs2", "bseti": "Set the bit of rs1 indexed by the immediate",
+}
+
+_INTEGER_.update(_BIT_MANIPULATION_)
+
 _ATOMIC_ = {
     "lr": "Load, and reserve the address", "sc": "Store if the reservation is still held, and write success or failure to rd",
     "amoswap": "Atomically swap memory with rs2", "amoadd": "Atomically add rs2 to memory", "amoand": "Atomically AND rs2 into memory",
