@@ -30,6 +30,8 @@ ISA_hazards  := rv64gc_zicclsm
 
 EXTENSIONS := S
 
+include ../common/held.mk
+
 .PHONY: sim clean
 .DEFAULT_GOAL := sim
 
@@ -41,10 +43,10 @@ sim: html/index.html
 # One run of the common flow for each test on each simulator, without its own html report. The run
 # on QEMU follows that on spike, as the two share the elf
 output/%/spike/coverage.json: $(SRCS_modes) $(SRCS_program) $(SRCS_hazards)
-	$(MAKE) -f ../common/common.mk TEST=$* SRCS=$(SRCS_$*) $(if $(ISA_$*),ISA=$(ISA_$*)) SIM=spike OUTPUT=output/$*/spike EXTENSIONS="$(EXTENSIONS)" COVERAGE_FLAGS=--verbose EXPECTED= sim
+	$(call held,$(MAKE) -f ../common/common.mk TEST=$* SRCS=$(SRCS_$*) $(if $(ISA_$*),ISA=$(ISA_$*)) SIM=spike OUTPUT=output/$*/spike EXTENSIONS="$(EXTENSIONS)" COVERAGE_FLAGS=--verbose EXPECTED= sim)
 
 output/%/qemu/coverage.json: output/%/spike/coverage.json
-	$(MAKE) -f ../common/common.mk TEST=$* SRCS=$(SRCS_$*) SIM=qemu OUTPUT=output/$*/qemu EXTENSIONS="$(EXTENSIONS)" COVERAGE_FLAGS=--verbose EXPECTED= sim
+	$(call held,$(MAKE) -f ../common/common.mk TEST=$* SRCS=$(SRCS_$*) SIM=qemu OUTPUT=output/$*/qemu EXTENSIONS="$(EXTENSIONS)" COVERAGE_FLAGS=--verbose EXPECTED= sim)
 
 # Fails if a bin is not the same from the two simulators
 output/%/compared: output/%/spike/coverage.json output/%/qemu/coverage.json differences.txt $(wildcard differences_*.txt)

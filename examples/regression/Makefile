@@ -13,6 +13,8 @@
 
 TESTS := arith logic memory
 
+include ../common/held.mk
+
 .PHONY: sim clean
 .DEFAULT_GOAL := sim
 
@@ -20,7 +22,7 @@ sim: html/index.html
 
 # One run of the common flow for each test, without its own html report
 coverage/%.json: %.S
-	$(MAKE) -f ../common/common.mk TEST=$* SRCS=$*.S OUTPUT=output/$* COVERAGE_FLAGS=--verbose EXPECTED= sim
+	$(call held,$(MAKE) -f ../common/common.mk TEST=$* SRCS=$*.S OUTPUT=output/$* COVERAGE_FLAGS=--verbose EXPECTED= sim)
 	mkdir -p coverage
 	cp output/$*/coverage.json $@
 	cp output/$*/coverage.descriptions coverage/$*.descriptions

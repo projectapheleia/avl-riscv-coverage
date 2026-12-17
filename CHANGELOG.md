@@ -9,6 +9,9 @@
 - Example: fp_classes, a directed test of the floating point class crosses in half, single and double precision, which runs on spike and on QEMU.
 - The qemu_spike example names the toggle bins of the hazards test which differ between spike and QEMU: those of the double precision registers it moves before writing, and of the address of the device tree.
 
+### Fixed
+- The examples run together (`make -j 8 sim`) no longer mix their output: each prints one line, `<example>: PASSED`, or if it fails `<example>: FAILED` and all its output (`examples/common/held.mk`). The runs within qemu_spike, regression and rvfi are held until each ends, when run in parallel.
+
 ## [v1.0.0] - 2026-12-13
 
 ### Added

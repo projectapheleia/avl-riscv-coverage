@@ -46,6 +46,7 @@ CUSTOM_COMPILE_DEPS += $(CURDIR)/Makefile
 export PYTHONPATH   := $(CURDIR)/cocotb$(if $(PYTHONPATH),:$(PYTHONPATH))
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
+include ../common/held.mk
 
 sim: check
 
@@ -69,7 +70,7 @@ output/rvfi/coverage.json: $(COCOTB_RESULTS_FILE)
 # The same, from the RVFI on two retire channels. It runs after the first, as both write coverage.json here
 output/rvfi_nret2/coverage.json: output/rvfi/coverage.json
 	rm -f results_nret2.xml
-	$(MAKE) NRET=2 COCOTB_RESULTS_FILE=results_nret2.xml results_nret2.xml
+	$(call held,$(MAKE) NRET=2 COCOTB_RESULTS_FILE=results_nret2.xml results_nret2.xml)
 	mkdir -p $(dir $@)
 	mv coverage.json $@
 
