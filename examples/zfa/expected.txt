@@ -13,8 +13,20 @@ ISA/Zfa/load_immediate/fli.h : result_class : positive_subnormal : 2
 ISA/Zfa/load_immediate/fli.s : result_class : positive_subnormal : absent
 
 # --- Minimum and maximum : a NaN in one operand gives a NaN, and only a signaling NaN is invalid
-ISA/Zfa/minimum_maximum/fminm.d : covered : 100%
-ISA/Zfa/minimum_maximum/fmaxm.d : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : exception : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : special : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : fs1_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : fs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : result_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : flags : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : exception : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : special : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : fs1_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : fs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : result_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : flags : covered : 100%
+# The cross of the classes of the sources is closed by the fp_classes example
+ISA/Zfa/minimum_maximum/fminm.d : fs1_classXfs2_class : covered : <100%
 ISA/Zfa/minimum_maximum/fminm.d : special : one_nan : 2
 ISA/Zfa/minimum_maximum/fminm.d : flags : NV : 2
 ISA/Zfa/minimum_maximum/fminm.d : result_class : signaling_nan : absent
@@ -43,8 +55,18 @@ ISA/Zfa/move : covered : 100%
 ISA/Zfa/move/fmvp.d.x : registers : same : 1
 
 # --- The quiet comparisons : a quiet NaN raises nothing
-ISA/Zfa/comparison/fleq.d : covered : 100%
-ISA/Zfa/comparison/fltq.d : covered : 100%
+ISA/Zfa/comparison/fleq.d : exception : covered : 100%
+ISA/Zfa/comparison/fleq.d : operands : covered : 100%
+ISA/Zfa/comparison/fleq.d : result : covered : 100%
+ISA/Zfa/comparison/fleq.d : fs1_class : covered : 100%
+ISA/Zfa/comparison/fleq.d : fs2_class : covered : 100%
+ISA/Zfa/comparison/fleq.d : flags : covered : 100%
+ISA/Zfa/comparison/fltq.d : exception : covered : 100%
+ISA/Zfa/comparison/fltq.d : operands : covered : 100%
+ISA/Zfa/comparison/fltq.d : result : covered : 100%
+ISA/Zfa/comparison/fltq.d : fs1_class : covered : 100%
+ISA/Zfa/comparison/fltq.d : fs2_class : covered : 100%
+ISA/Zfa/comparison/fltq.d : flags : covered : 100%
 ISA/Zfa/comparison/fltq.d : operands : quiet_nan : 3
 ISA/Zfa/comparison/fltq.d : flags : NV : 2
 ISA/Zfa/comparison/fltq.s : operands : covered : 100%

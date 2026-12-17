@@ -5,6 +5,8 @@
 ### Added
 - Toggle coverage plan, and the coverage package which implements it (`coverage_packages/toggles`): every bit of every integer and floating point register an instruction reads or writes has been both 0 and 1, by type of instruction (`Toggles/<registers>/<type>`, a coverpoint for each operand, a bin for each bit clear and set). A bit no instruction of the type can set without trapping has only the bin of being clear: above bit 9 of the result of a floating point comparison or fclass, the bits of the address of an atomic below its smallest access, and bit 0 of a return address (bit 1 too without C). The coverage packages are loaded, and reported, in the order ISA, CSR, memory, discontinuities, hazards, toggles.
 - Example: toggles, a directed test of the toggle coverage, which runs on spike and on QEMU. The base of a load, store or atomic is given every bit by translating its accesses (machine mode with mstatus.MPRV) through a page at each end of the address space.
+- The floating point arithmetic, minimum and maximum, and comparison instructions (F, D, Zfh, and fminm, fmaxm, fleq, fltq of Zfa) cross the classes of their sources: `fs1_classXfs2_class`, and for the fused multiply-adds also `fs1_classXfs3_class` and `fs2_classXfs3_class`. `FloatingPointCoverPackage.operand_classes` makes the crosses when asked, and returns the coverpoints of the classes.
+- Example: fp_classes, a directed test of the floating point class crosses in half, single and double precision, which runs on spike and on QEMU.
 - The qemu_spike example names the toggle bins of the hazards test which differ between spike and QEMU: those of the double precision registers it moves before writing, and of the address of the device tree.
 
 ## [v1.0.0] - 2026-12-13

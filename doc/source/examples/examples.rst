@@ -67,6 +67,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Zicond: the conditional zero instructions, with each condition and value.
    * - zfh
      - Half precision floating point (Zfh): the floating point coverage at a third precision.
+   * - fp_classes
+     - The floating point class crosses: every class of value against every other as the sources of the arithmetic, \
+       minimum and maximum, fused multiply-add and comparison instructions, in half, single and double precision.
    * - zfa
      - Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons.
    * - zc

@@ -78,6 +78,16 @@ A floating point instruction : its rounding mode, the class of each operand and 
      - *NaN Generation and Propagation*, *Subnormal Arithmetic* : each class of value as each
        source. not_nan_boxed, for a source narrower than the registers : *NaN Boxing of Narrower
        Values* - a value whose upper bits are not all ones must be treated as the canonical NaN
+   * - fs1_classXfs2_class; fs1_classXfs3_class, fs2_classXfs3_class
+     - fadd fsub fmul fdiv fmin fmax feq flt fle; and the fused multiply-adds, which cross
+       each pair of their three sources
+     - Each class of one source with each class of the other, "<class of the first>, <class
+       of the second>" : 100 bins, or 121 with not_nan_boxed
+     - *NaN Generation and Propagation*, *Subnormal Arithmetic* : the result of these
+       instructions depends on the classes of the sources together - 0 x inf and inf - inf are
+       invalid, x / 0 divides by zero, a subnormal is the smaller or larger, a NaN against each
+       value. A fused multiply-add is crossed by pairs, not as a cube of 1,000 bins : fs1 and
+       fs2 give the product, and each with fs3 the sum
    * - result_class
      - Instructions with a floating point result, but fmv
      - negative_infinity, negative_normal, negative_subnormal, negative_zero, positive_zero,
@@ -157,6 +167,9 @@ SECTIONS = {
     "classify": ("fclass",),
 }
 
+# Instructions whose sources are crossed by class : the result depends on the class of each
+CROSSED = ("fadd", "fsub", "fmul", "fdiv", "fmin", "fmax", "fmadd", "fmsub", "fnmadd", "fnmsub", "feq", "flt", "fle")
+
 # The extensions covered, in the order of the report
 EXTENSIONS = ["F", "D", "Zfhmin", "Zfh"]
 
@@ -223,7 +236,7 @@ class FloatingPoint(FloatingPointCoverPackage):
 
         # fmv moves bits, whatever they are
         if op != "fmv":
-            self.operand_classes(cg, enc, src_width)
+            self.operand_classes(cg, enc, src_width, op in CROSSED)
             if "fd" in enc.operands:
                 self.result_class(cg, dst_width)
 

@@ -79,6 +79,10 @@ operand is.
      - All
      - negative_infinity ... quiet_nan; and not_nan_boxed
      - Each class of value as each source, as the F and D coverage
+   * - fs1_classXfs2_class
+     - All
+     - Each class of fs1 with each class of fs2
+     - As the F and D coverage : a NaN against each value, and the two zeros
    * - result_class
      - All
      - negative_infinity ... quiet_nan, without signaling_nan
@@ -229,6 +233,11 @@ for any NaN, these only for a signaling NaN.
      - All
      - negative_infinity ... quiet_nan; and not_nan_boxed
      - Each class of value as each source
+   * - fs1_classXfs2_class
+     - All
+     - Each class of fs1 with each class of fs2
+     - As the F and D coverage : each value against a quiet and a signaling NaN, and against
+       each other value
    * - flags
      - All
      - none, NV
@@ -295,7 +304,7 @@ class Additional(FloatingPointCoverPackage):
 
         if op in ("fminm", "fmaxm"):
             self.special(cg, width)
-            self.operand_classes(cg, enc, width)
+            self.operand_classes(cg, enc, width, cross=True)
             self.result_class(cg, width, [c for c in FP_CLASSES if c != "signaling_nan"])
             self.raised(cg, NV)
 
@@ -345,7 +354,7 @@ class Additional(FloatingPointCoverPackage):
 
             self.point(cg, "operands", ["ordered", "quiet_nan", "signaling_nan"], operands)
             self.point(cg, "result", ["false", "true"], lambda t: None if "rd" not in t.dst else "true" if t.dst["rd"] else "false")
-            self.operand_classes(cg, enc, width)
+            self.operand_classes(cg, enc, width, cross=True)
             self.raised(cg, NV)
 
 

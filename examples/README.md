@@ -94,6 +94,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [bitmanip](bitmanip) | Bit manipulation (Zba, Zbb, Zbc, Zbs): a directed test of what each instruction does |
 | [zicond](zicond) | Zicond: the conditional zero instructions, with each condition and value |
 | [zfh](zfh) | Half precision floating point (Zfh): the floating point coverage at a third precision |
+| [fp_classes](fp_classes) | The floating point class crosses: every class of value against every other as the sources of the arithmetic, minimum and maximum, fused multiply-add and comparison instructions, in half, single and double precision |
 | [zfa](zfa) | Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons |
 | [zc](zc) | Code size reduction (Zcb, Zcmp, Zcmt): the compressed loads and stores, push and pop of each register list, and the jump table |
 | [cbo](cbo) | The cache block operations (Zicbom, Zicboz) from each mode, with each enable of menvcfg and senvcfg |

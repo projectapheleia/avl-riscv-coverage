@@ -547,21 +547,34 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
         self.point(cg, "dynamic_rounding_mode", ROUNDING_MODES + ["invalid"],
                    lambda t: None if t.instr.operands["rm"] != 7 or t.frm is None else ROUNDING_MODES[t.frm] if t.frm < 5 else "invalid")
 
-    def operand_classes(self, cg : avl.Covergroup, enc : Encoding, width : int) -> None:
+    def operand_classes(self, cg : avl.Covergroup, enc : Encoding, width : int, cross : bool = False) -> dict[str, avl.Coverpoint]:
         """
         Add a coverpoint for the class of each floating point source of an instruction
         (:any:`fp_class`) : fs1_class, fs2_class, fs3_class. Where the registers are wider than the
         format there is a not_nan_boxed bin
 
+        With cross, each pair of the sources is also crossed : fs1_classXfs2_class, and for three
+        sources fs1_classXfs3_class and fs2_classXfs3_class. A bin of a cross is the class of each
+        source, named "<class of the first>, <class of the second>"
+
         :param cg: Covergroup
         :param enc: Encoding of the instruction
         :param width: Width of the format of the sources in bits
+        :param cross: Cross each pair of the sources
+        :return: Coverpoint of each source, by its name
         """
         registers = flen()
+        points = {}
         for name in ("fs1", "fs2", "fs3"):
             if name in enc.operands:
-                self.point(cg, f"{name}_class", FP_CLASSES + (["not_nan_boxed"] if registers > width else []),
-                           lambda t, name=name: fp_class(t.src.get(name, None), width, registers))
+                points[name] = self.point(cg, f"{name}_class", FP_CLASSES + (["not_nan_boxed"] if registers > width else []),
+                                          lambda t, name=name: fp_class(t.src.get(name, None), width, registers))
+        if cross:
+            names = list(points)
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    cg.add_covercross(f"{a}_classX{b}_class", points[a], points[b])
+        return points
 
     def result_class(self, cg : avl.Covergroup, width : int, classes : list[str] | None = None) -> None:
         """

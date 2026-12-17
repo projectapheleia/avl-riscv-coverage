@@ -1,0 +1,97 @@
+# The directed test of the floating point class crosses : every pair of classes of the sources of every
+# crossed instruction, in double, single and half precision
+
+# --- Each cross is closed
+ISA/D/compare/feq.d : fs1_classXfs2_class : covered : 100%
+ISA/D/compare/fle.d : fs1_classXfs2_class : covered : 100%
+ISA/D/compare/flt.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fadd.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fdiv.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fmadd.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fmadd.d : fs1_classXfs3_class : covered : 100%
+ISA/D/computational/fmadd.d : fs2_classXfs3_class : covered : 100%
+ISA/D/computational/fmax.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fmin.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fmsub.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fmsub.d : fs1_classXfs3_class : covered : 100%
+ISA/D/computational/fmsub.d : fs2_classXfs3_class : covered : 100%
+ISA/D/computational/fmul.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fnmadd.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fnmadd.d : fs1_classXfs3_class : covered : 100%
+ISA/D/computational/fnmadd.d : fs2_classXfs3_class : covered : 100%
+ISA/D/computational/fnmsub.d : fs1_classXfs2_class : covered : 100%
+ISA/D/computational/fnmsub.d : fs1_classXfs3_class : covered : 100%
+ISA/D/computational/fnmsub.d : fs2_classXfs3_class : covered : 100%
+ISA/D/computational/fsub.d : fs1_classXfs2_class : covered : 100%
+ISA/F/compare/feq.s : fs1_classXfs2_class : covered : 100%
+ISA/F/compare/fle.s : fs1_classXfs2_class : covered : 100%
+ISA/F/compare/flt.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fadd.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fdiv.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fmadd.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fmadd.s : fs1_classXfs3_class : covered : 100%
+ISA/F/computational/fmadd.s : fs2_classXfs3_class : covered : 100%
+ISA/F/computational/fmax.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fmin.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fmsub.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fmsub.s : fs1_classXfs3_class : covered : 100%
+ISA/F/computational/fmsub.s : fs2_classXfs3_class : covered : 100%
+ISA/F/computational/fmul.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fnmadd.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fnmadd.s : fs1_classXfs3_class : covered : 100%
+ISA/F/computational/fnmadd.s : fs2_classXfs3_class : covered : 100%
+ISA/F/computational/fnmsub.s : fs1_classXfs2_class : covered : 100%
+ISA/F/computational/fnmsub.s : fs1_classXfs3_class : covered : 100%
+ISA/F/computational/fnmsub.s : fs2_classXfs3_class : covered : 100%
+ISA/F/computational/fsub.s : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/compare/feq.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/compare/fle.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/compare/flt.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fadd.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fdiv.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fmadd.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fmadd.h : fs1_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fmadd.h : fs2_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fmax.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fmin.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fmsub.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fmsub.h : fs1_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fmsub.h : fs2_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fmul.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fnmadd.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fnmadd.h : fs1_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fnmadd.h : fs2_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fnmsub.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfh/computational/fnmsub.h : fs1_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fnmsub.h : fs2_classXfs3_class : covered : 100%
+ISA/Zfh/computational/fsub.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fleq.d : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fleq.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fleq.s : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fltq.d : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fltq.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/comparison/fltq.s : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.d : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fmaxm.s : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.d : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfa/minimum_maximum/fminm.s : fs1_classXfs2_class : covered : 100%
+
+# --- Each pair (i, j) is executed once, so each bin of fs1 against fs2 is hit once
+ISA/D/computational/fmul.d : fs1_classXfs2_class : positive_zero, positive_infinity : 1
+ISA/D/computational/fadd.d : fs1_classXfs2_class : positive_infinity, negative_infinity : 1
+ISA/D/compare/feq.d : fs1_classXfs2_class : signaling_nan, quiet_nan : 1
+ISA/Zfa/minimum_maximum/fminm.d : fs1_classXfs2_class : quiet_nan, negative_zero : 1
+# and with fs3 entry (i + j) mod n, each pair with fs3 is hit once too
+ISA/D/computational/fmadd.d : fs1_classXfs3_class : positive_infinity, negative_infinity : 1
+ISA/D/computational/fnmsub.d : fs2_classXfs3_class : negative_subnormal, positive_subnormal : 1
+
+# --- A value not NaN boxed is a source of its own in the narrower formats, and absent in double precision
+ISA/F/computational/fmax.s : fs1_classXfs2_class : not_nan_boxed, signaling_nan : 1
+ISA/Zfh/compare/flt.h : fs1_classXfs2_class : quiet_nan, not_nan_boxed : 1
+ISA/Zfa/comparison/fltq.s : fs1_classXfs2_class : not_nan_boxed, not_nan_boxed : 1
+ISA/D/computational/fadd.d : fs1_classXfs2_class : not_nan_boxed, positive_zero : absent
+
+# --- The sign injections, square root and conversions have no cross
+ISA/D/conversion_move/fsgnj.d : fs1_classXfs2_class : absent
