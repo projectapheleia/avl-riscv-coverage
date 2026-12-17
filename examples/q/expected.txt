@@ -1,0 +1,26 @@
+# The directed test of Q, on spike : quad precision is covered as single and double precision are
+
+# --- Every instruction, and the cases of each section
+ISA/Q/instructions : any_mode : covered : 100%
+ISA/Q/computational/fadd.q : fs1_class : covered : 100%
+ISA/Q/computational/fadd.q : fs1_classXfs2_class : covered : 100%
+ISA/Q/classify/fclass.q : class : covered : 100%
+ISA/Q/computational/fdiv.q : flags : covered : 100%
+ISA/Q/computational/fsqrt.q : flags : covered : 100%
+ISA/Q/computational/fmin.q : special : covered : 100%
+ISA/Q/compare/feq.q : result : covered : 100%
+ISA/Q/conversion_move/fsgnjx.q : signs : covered : 100%
+
+# --- Each rounding mode : static, dynamic, reserved, and frm not valid
+ISA/Q/computational/fdiv.q : rounding_mode : covered : 100%
+ISA/Q/computational/fdiv.q : dynamic_rounding_mode : covered : 100%
+
+# --- The conversions : to double precision raises each flag; from it, a register which does not
+# hold a NaN boxed double is the canonical NaN
+ISA/Q/conversion_move/fcvt.d.q : flags : covered : 100%
+ISA/Q/conversion_move/fcvt.q.d : fs1_class : covered : 100%
+
+# --- Loads and stores of 16 bytes : misaligned, and where there is no memory
+ISA/Q/load_store/flq : exception : covered : 100%
+ISA/Q/load_store/fsq : exception : covered : 100%
+ISA/Q/load_store/flq : alignment : offset_8 : 1

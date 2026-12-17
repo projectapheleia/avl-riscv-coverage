@@ -34,6 +34,7 @@ All Modules
    avl_riscv_coverage.coverage_packages.hazards._registers
    avl_riscv_coverage.coverage_packages.isa._a
    avl_riscv_coverage.coverage_packages.isa._b
+   avl_riscv_coverage.coverage_packages.isa._bf16
    avl_riscv_coverage.coverage_packages.isa._c
    avl_riscv_coverage.coverage_packages.isa._f_d
    avl_riscv_coverage.coverage_packages.isa._h
@@ -43,12 +44,15 @@ All Modules
    avl_riscv_coverage.coverage_packages.isa._privileged
    avl_riscv_coverage.coverage_packages.isa._rv_i
    avl_riscv_coverage.coverage_packages.isa._v
+   avl_riscv_coverage.coverage_packages.isa._za
    avl_riscv_coverage.coverage_packages.isa._zc
    avl_riscv_coverage.coverage_packages.isa._zfa
    avl_riscv_coverage.coverage_packages.isa._zicbo
    avl_riscv_coverage.coverage_packages.isa._zicond
    avl_riscv_coverage.coverage_packages.isa._zicsr
    avl_riscv_coverage.coverage_packages.isa._zk
+   avl_riscv_coverage.coverage_packages.isa._zvb
+   avl_riscv_coverage.coverage_packages.isa._zvk
    avl_riscv_coverage.coverage_packages.memory._pmp
    avl_riscv_coverage.coverage_packages.memory._translation
    avl_riscv_coverage.coverage_packages.toggles._registers

@@ -1,0 +1,16 @@
+# The directed test of Svinval and Zifencei, on spike and QEMU
+
+# --- Every covergroup
+ISA/Svinval/memory_management_fence : covered : 100%
+ISA/Zifencei/instruction_fetch_fence : covered : 100%
+
+# --- sinval.vma : illegal in user mode, and in supervisor mode with mstatus.TVM set
+ISA/Svinval/memory_management_fence/sinval.vma : exception : illegal_instruction : 12
+ISA/Svinval/memory_management_fence/sfence.w.inval : exception : illegal_instruction : 1
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : inside : 8
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : outside : 16
+ISA/Svinval/memory_management_fence/sinval.vma : scope : address_in_address_space : 8
+
+# --- fence.i after a store changed an instruction, which was then executed new
+ISA/Zifencei/instruction_fetch_fence/fence.i : code : modified : 1
+ISA/Zifencei/instruction_fetch_fence/fence.i : code : unmodified : 4

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from ._elf import INSTRUCTIONS
+from ._elf import EXTENSIONS, INSTRUCTIONS
 from ._instr import Instruction
 from ._isa import Encoding
 from ._trace import Trace
@@ -181,6 +181,8 @@ def register_operands(enc : Encoding, lists : bool = False) -> tuple[dict[str, t
     whatever the encoding calls it, and is (register file, field) : the file is x, f or v, and the
     field is the name of the operand of the encoding, or the register number of an implied register.
 
+    amocas reads rd as well as writing it : it is in both.
+
     The register list of Zcmp is one operand, list, of several registers : it is given only if
     asked for, as its field is not a register. :any:`registers_used` gives its registers.
 
@@ -205,6 +207,10 @@ def register_operands(enc : Encoding, lists : bool = False) -> tuple[dict[str, t
     for name, register in _IMPLICIT_.get(enc.mnemonic, {}).items():
         (writes if name == "rd" else reads)[name] = register
 
+    # Zacas : rd is also read, the value memory is compared with
+    if (enc.mnemonic or "").startswith("amocas.") and "rd" in enc.operands:
+        reads["rd"] = ("x", "rd")
+
     return reads, writes
 
 
@@ -217,7 +223,9 @@ def registers_used(instr : Instruction) -> tuple[dict[str, tuple[str, int]], dic
 
     An operand of several registers has an entry for each, named <operand>#<register> : the
     registers of a list of Zcmp are list#1, list#8 ..., and the second register cm.mva01s,
-    cm.mvsa01 and cm.popretz write is rd#<register>.
+    cm.mvsa01 and cm.popretz write is rd#<register>. An amocas of twice the width of a register
+    (amocas.q, and amocas.d in RV32) uses pairs : the second registers of rd and rs2 are
+    rd#<register> and rs2#<register>.
 
     :param instr: Instruction
     :type instr: Instruction
@@ -238,6 +246,13 @@ def registers_used(instr : Instruction) -> tuple[dict[str, tuple[str, int]], dic
     if mnemonic in _LISTS_:
         for register in _LISTED_[:_LIST_LENGTH_.get(instr.operands["c_rlist"], 0)]:
             result[_LISTS_[mnemonic]][f"list#{register}"] = ("x", register)
+    if mnemonic == "amocas.q" or (mnemonic == "amocas.d" and EXTENSIONS.get("base", None) == "RV32"):
+        for name in ("rd", "rs2"):
+            register = instr.operands[name]
+            if register != 0:
+                result[0][f"{name}#{register + 1}"] = ("x", register + 1)
+                if name == "rd":
+                    result[1][f"rd#{register + 1}"] = ("x", register + 1)
     if mnemonic == "cm.popretz":
         result[1]["rd#10"] = ("x", 10)
     elif mnemonic == "cm.mva01s":
@@ -296,6 +311,9 @@ def access_size(mnemonic : str | None, sew : int | None = None) -> int | None:
     if m is None:
         # lw, lbu, sd, flw, fsd, c.lwsp, c.fsdsp, c.lbu
         m = re.fullmatch(r"(?:c\.)?f?[ls]([bhwdq])u?(?:sp)?", mnemonic)
+    if m is None:
+        # Zalasr : lb.aq, sd.rl
+        m = re.fullmatch(r"[ls]([bhwd])\.(?:aq|rl)", mnemonic)
     if m is None:
         # hlv.b, hlvx.hu, hsv.d
         m = re.fullmatch(r"h[ls]vx?\.([bhwd])u?", mnemonic)

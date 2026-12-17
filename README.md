@@ -128,13 +128,13 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 
 | Group | Covers | Plan | Covergroups | Coverpoints | Bins |
 |---|---|---|--:|--:|--:|
-| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 2,146 | 10,958 | 139,247 |
+| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 2,147 | 10,960 | 139,252 |
 | [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 631 | 1,651 |
 | [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 24 | 135 | 702 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
 | [Toggles](avl_riscv_coverage/coverage_packages/toggles) | Every bit of every register an instruction reads or writes, clear and set, by type of instruction | [toggles_plan](doc/source/coverage/toggles_plan.rst) | 23 | 48 | 6,087 |
-| **Total** | | | **2,408** | **12,068** | **150,182** |
+| **Total** | | | **2,409** | **12,070** | **150,187** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -151,20 +151,26 @@ One package for each chapter of the specification.
 | `_rv_i.py` | RV32I / RV64I: the values each base instruction computes with, the cases its section singles out, and its exceptions | 97 | 304 | 3,937 |
 | `_m.py` | M: the signs and extremes of multiplication and division, and the division cases with a defined result | 26 | 91 | 2,027 |
 | `_a.py` | A: the orderings, outcomes and values of the atomic instructions | 42 | 130 | 3,116 |
-| `_f_d.py` | F, D, Zfh: rounding modes, operand classes and their crosses, results and exception flags, and where an instruction is illegal | 96 | 580 | 10,586 |
+| `_za.py` | Zabha, Zacas, Zalasr, Zawrs: atomics of a byte and a halfword, compare-and-swap (of a register pair for amocas.q), loads with acquire and stores with release, and the wait on a reservation | 60 | 188 | 3,831 † |
+| `_f_d.py` | F, D, Q, Zfh, and Zfinx, Zdinx, Zhinx on the integer registers: rounding modes, operand classes and their crosses, results and exception flags, and where an instruction is illegal | 96 | 580 | 10,586 |
 | `_zfa.py` | Zfa: constants, minimum and maximum, rounding to an integer, modular conversion, moves and quiet comparisons | 22 | 137 | 2,048 |
+| `_bf16.py` | Zfbfmin, Zvfbfmin, Zvfbfwma: the conversions between BFloat16 and single precision, scalar and vector, and the widening multiply-add | 6 | 57 | 293 † |
 | `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 56 | 125 | 573 |
 | `_zc.py` | Zcb, Zcmp, Zcmt: the further loads, stores and extensions, function entry and exit, and table jumps | 19 | 65 | 433 \* |
 | `_b.py` | B: the bits a shift or narrow operation discards, counts and indices at their extremes | 86 | 241 | 4,648 |
 | `_zk.py` | Scalar cryptography: the part of a register an instruction uses and the part it must ignore | 50 | 115 | 2,278 |
 | `_v.py` | V: every instruction with each vtype, vl, mask and policy, and the values of its elements | 639 | 5,691 | 21,974 |
+| `_zvb.py` | Zvbb, Zvbc: the vector bit manipulation instructions, their extreme elements, counts and shift amounts, and the carry-less multiply | 20 | 186 | 688 † |
+| `_zvk.py` | Zvkg, Zvkned, Zvknh, Zvksed, Zvksh: vector cryptography against its element groups - vl, vstart and the register group - and the round numbers | 21 | 151 | 375 † |
 | `_zicsr.py` | Zicsr: when a CSR is read and written, and which accesses are legal from which mode | 6 | 38 | 164 |
 | `_zicond.py` | Zicond: a value passed or replaced by zero | 4 | 12 | 304 |
 | `_zicbo.py` | CMO: where in the cache block the address lies, the modes, and the enables | 4 | 17 | 69 |
-| `_privileged.py` | Machine, S: the privileged instructions, the exceptions an instruction can raise and why an instruction was illegal, in each mode | 6 | 18 | 94 |
+| `_privileged.py` | Machine, S, Svinval, Zifencei: the privileged instructions and fences, the exceptions an instruction can raise and why an instruction was illegal, in each mode | 7 | 20 | 99 |
 | `_h.py` | H: the hypervisor instructions, and what virtualisation changes, in the five modes | 21 | 82 | 347 |
 
 \* Zcmp and Zcmt cannot be had with the compressed floating point instructions, so `_zc.py` is counted for RV64IMAC with Zba, Zbb, Zcb, Zcmp and Zcmt, and is not in the totals.
+
+† The reference processor does not have these extensions: the package is counted for it with them added, and is not in the totals. Q, and Zfinx, Zdinx and Zhinx (which a processor has in place of F, D and Zfh), are covered by `_f_d.py`, Svinval by `_privileged.py`; they are not in its counts.
 
 Where a package covers an instruction naming the same register twice (`registers`: rd_rs1, rs1_rs2, all_same ...) it also covers which register that was, on every register, in `ISA/<extension>/same_registers/<mnemonic>`. Those covergroups are in its counts.
 

@@ -1,0 +1,28 @@
+# The directed test of Zfinx, Zdinx and Zhinx, on spike and QEMU
+
+# --- Every instruction of each extension, on the integer registers
+ISA/Zfinx/instructions : any_mode : covered : 100%
+ISA/Zdinx/instructions : any_mode : covered : 100%
+ISA/Zhinx/instructions : any_mode : covered : 100%
+ISA/Zhinxmin/instructions : any_mode : covered : 100%
+ISA/F : absent
+ISA/Zfinx/operands/fadd.s : fs1 : a0 : >=1
+
+# --- The classes of each source, crossed : a value in an integer register is not NaN boxed
+ISA/Zfinx/computational/fadd.s : fs1_classXfs2_class : covered : 100%
+ISA/Zdinx/computational/fadd.d : fs1_classXfs2_class : covered : 100%
+ISA/Zhinx/computational/fadd.h : fs1_classXfs2_class : covered : 100%
+ISA/Zfinx/computational/fadd.s : fs1_class : not_nan_boxed : absent
+ISA/Zfinx/classify/fclass.s : class : covered : 100%
+ISA/Zdinx/computational/fmin.d : special : covered : 100%
+
+# --- Each rounding mode, and the illegal ones. With no floating point state to be off, an
+# instruction without a rounding mode is never illegal
+ISA/Zfinx/computational/fdiv.s : rounding_mode : covered : 100%
+ISA/Zfinx/computational/fdiv.s : dynamic_rounding_mode : covered : 100%
+ISA/Zhinx/computational/fdiv.h : exception : illegal_instruction : 3
+ISA/Zfinx/conversion_move/fsgnj.s : exception : absent
+
+# --- The conversions between the precisions
+ISA/Zhinxmin/conversion_move/fcvt.h.s : flags : covered : 100%
+ISA/Zdinx/conversion_move/fcvt.s.d : flags : covered : 100%

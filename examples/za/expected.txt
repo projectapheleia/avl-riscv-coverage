@@ -1,0 +1,28 @@
+# The directed test of Zabha, Zacas, Zalasr and Zawrs, on spike and QEMU
+
+# --- Every covergroup of each extension
+ISA/Zabha/atomic_memory_operation : covered : 100%
+ISA/Zacas/compare_and_swap : covered : 100%
+ISA/Zalasr/load_acquire_store_release : covered : 100%
+ISA/Zawrs/wait_on_reservation_set : covered : 100%
+
+# --- A byte cannot be misaligned : amoadd.b has no bin for it
+ISA/Zabha/atomic_memory_operation/amoadd.b : exception : address_misaligned : absent
+ISA/Zabha/atomic_memory_operation/amoadd.h : exception : address_misaligned : 1
+ISA/Zabha/atomic_memory_operation/amominu.b : comparison : covered : 100%
+
+# --- Compare-and-swap : rd is compared, so swapped is told from the value rd held before
+ISA/Zacas/compare_and_swap/amocas.w : result : swapped : >=4
+ISA/Zacas/compare_and_swap/amocas.w : result : not_swapped : >=3
+# A quadword is a pair of registers : x0 names a pair of zeros
+ISA/Zacas/compare_and_swap/amocas.q : pair : covered : 100%
+ISA/Zacas/compare_and_swap/amocas.q : memory_value : absent
+
+# --- Zalasr : acquire alone or with release
+ISA/Zalasr/load_acquire_store_release/ld.aq : ordering : aqrl : 1
+ISA/Zalasr/load_acquire_store_release/sd.rl : ordering : aqrl : 1
+
+# --- Zawrs : wrs.nto is illegal in user mode with mstatus.TW set, and wrs.sto never
+ISA/Zawrs/wait_on_reservation_set/wrs.nto : exception : illegal_instruction : 2
+ISA/Zawrs/wait_on_reservation_set/wrs.sto : exception : absent
+ISA/Zawrs/wait_on_reservation_set/wrs.nto : reservation : held : >=1

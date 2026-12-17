@@ -1,0 +1,19 @@
+# The directed test of Zfbfmin, Zvfbfmin and Zvfbfwma, on spike
+
+# --- Every covergroup
+ISA/Zfbfmin/conversion : covered : 100%
+ISA/Zvfbfmin/conversion : covered : 100%
+ISA/Zvfbfwma/multiply_add : covered : 100%
+
+# --- A NaN is made canonical : a signaling NaN is never a result
+ISA/Zfbfmin/conversion/fcvt.bf16.s : result_class : signaling_nan : absent
+ISA/Zfbfmin/conversion/fcvt.bf16.s : flags : UF : >=1
+# Widening is exact : only invalid, for a signaling NaN
+ISA/Zfbfmin/conversion/fcvt.s.bf16 : flags : NX : absent
+ISA/Zfbfmin/conversion/fcvt.s.bf16 : fs1_class : not_nan_boxed : >=1
+
+# --- The vector instructions : only a SEW of 16 is legal, and a widening has no LMUL of 8
+ISA/Zvfbfmin/conversion/vfwcvtbf16.f.f.v : sew : other : 1
+ISA/Zvfbfmin/conversion/vfwcvtbf16.f.f.v : lmul : m8 : absent
+ISA/Zvfbfwma/multiply_add/vfwmaccbf16.vv : flags : UF : >=1
+ISA/Zvfbfwma/multiply_add/vfwmaccbf16.vv : flags : OF : >=1

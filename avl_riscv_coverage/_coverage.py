@@ -115,7 +115,7 @@ FP_FLAGS = ["NX", "UF", "OF", "DZ", "NV"]
 ROUNDING_MODES = ["rne", "rtz", "rdn", "rup", "rmm"]
 """Rounding modes, from encoding 0"""
 
-FP_PRECISIONS = {"h": 16, "s": 32, "d": 64}
+FP_PRECISIONS = {"h": 16, "s": 32, "d": 64, "q": 128}
 """Width in bits of each floating point format, by the letter which names it in a mnemonic (fadd.h, fcvt.d.s)"""
 
 
@@ -241,14 +241,16 @@ def relation(a : int | None, b : int | None) -> str | None:
     return "less" if a < b else "equal" if a == b else "greater"
 
 
-def fp_class(value : int | None, width : int, flen : int | None = None) -> str | None:
+def fp_class(value : int | None, width : int, flen : int | None = None, bfloat : bool = False) -> str | None:
     """
     Class of a floating point value (:any:`FP_CLASSES`)
 
     :param value: Bits of the floating point register, None if it is not known
-    :param width: Precision of the value : 16, 32 or 64
+    :param width: Precision of the value : 16, 32, 64 or 128
     :param flen: Width of the register. If it is wider than the value, the value must be NaN boxed (all
                  upper bits set), otherwise it is not_nan_boxed.
+    :param bfloat: The value of 16 bits is a BFloat16 (Zfbfmin) : 8 bits of exponent and 7 of fraction,
+                   not those of half precision
     :return: Class, None if the value is not known
     """
     if value is None:
@@ -257,7 +259,7 @@ def fp_class(value : int | None, width : int, flen : int | None = None) -> str |
     if flen is not None and flen > width and (value >> width) != (1 << (flen - width)) - 1:
         return "not_nan_boxed"
 
-    exponent_bits, fraction_bits = {16: (5, 10), 32: (8, 23), 64: (11, 52)}[width]
+    exponent_bits, fraction_bits = (8, 7) if bfloat else {16: (5, 10), 32: (8, 23), 64: (11, 52), 128: (15, 112)}[width]
     value &= (1 << width) - 1
     sign = value >> (width - 1)
     exponent = (value >> fraction_bits) & ((1 << exponent_bits) - 1)
@@ -603,7 +605,7 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
         """
         Add a coverpoint for the class of each floating point source of an instruction
         (:any:`fp_class`) : fs1_class, fs2_class, fs3_class. Where the registers are wider than the
-        format there is a not_nan_boxed bin
+        format there is a not_nan_boxed bin. A source in an integer register (Zfinx) is not NaN boxed
 
         With cross, each pair of the sources is also crossed : fs1_classXfs2_class, and for three
         sources fs1_classXfs3_class and fs2_classXfs3_class. A bin of a cross is the class of each
@@ -615,12 +617,12 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
         :param cross: Cross each pair of the sources
         :return: Coverpoint of each source, by its name
         """
-        registers = flen()
         points = {}
         for name in ("fs1", "fs2", "fs3"):
             if name in enc.operands:
-                points[name] = self.point(cg, f"{name}_class", FP_CLASSES + (["not_nan_boxed"] if registers > width else []),
-                                          lambda t, name=name: fp_class(t.src.get(name, None), width, registers))
+                registers = flen() if enc.operands[name].kind == "f" else None
+                points[name] = self.point(cg, f"{name}_class", FP_CLASSES + (["not_nan_boxed"] if registers is not None and registers > width else []),
+                                          lambda t, name=name, registers=registers: fp_class(t.src.get(name, None), width, registers))
         if cross:
             names = list(points)
             for i, a in enumerate(names):
@@ -638,15 +640,16 @@ class FloatingPointCoverPackage(InstructionCoverPackage):
         """
         self.point(cg, "result_class", classes or FP_CLASSES, lambda t: fp_class(t.dst.get("fd", None), width))
 
-    def special(self, cg : avl.Covergroup, width : int) -> None:
+    def special(self, cg : avl.Covergroup, width : int, boxed : bool = True) -> None:
         """
         Add a coverpoint for the cases a minimum or maximum instruction is defined for : special, which
         is other, opposite_zeros, one_nan or both_nan
 
         :param cg: Covergroup
         :param width: Width of the format of the sources in bits
+        :param boxed: The sources are floating point registers, NaN boxed : not integer registers (Zfinx)
         """
-        registers = flen()
+        registers = flen() if boxed else None
 
         def fn(t : Trace) -> str | None:
             a, b = fp_class(t.src.get("fs1", None), width, registers), fp_class(t.src.get("fs2", None), width, registers)
@@ -881,10 +884,10 @@ def flen() -> int | None:
     """
     Width of the floating point registers
 
-    :return: 64 with D, 32 with F only, None without floating point
+    :return: 128 with Q, 64 with D, 32 with F only, None without floating point
     :rtype: int
     """
-    return 64 if "D" in EXTENSIONS else 32 if "F" in EXTENSIONS else None
+    return 128 if "Q" in EXTENSIONS else 64 if "D" in EXTENSIONS else 32 if "F" in EXTENSIONS else None
 
 
 __all__ = [

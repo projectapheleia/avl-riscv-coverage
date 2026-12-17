@@ -57,7 +57,8 @@ the two execute the test the same way, which the qemu_spike example checks. They
 - the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
 - the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
-- the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
+- the vector, zvfh, bf16, zvb and zvk examples are not run on QEMU: the vector registers are not read from its log
+- the q example is not run on QEMU, which has no Q
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
 
 The others pass on both.
@@ -87,6 +88,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [rv32](rv32) | An RV32 program. The base is read from the elf; a test which closes the operand coverage of the shifts |
 | [extensions](extensions) | Extensions beyond GC (Zba, Zbb, Zbs, Zicond), taken from the architecture the elf was compiled for |
 | [privileged](privileged) | Supervisor mode instructions, which an elf does not record, added with `--extensions` |
+| [fences](fences) | Svinval and Zifencei: the fine-grained address translation fence from each mode, with each scope, inside and outside its sequence and where it is illegal, and fence.i after a store changes an instruction |
 | [illegal](illegal) | Illegal instructions: each way an instruction is illegal, in machine and user mode, with all ones written as data and the elf also stripped |
 | [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [csr](csr) | The CSR coverage: a directed test which sweeps every CSR from each mode, and takes each exception and interrupt to machine and supervisor mode |
@@ -96,14 +98,20 @@ ISA/I/instructions : supervisor_mode : absent
 | [bitmanip](bitmanip) | Bit manipulation (Zba, Zbb, Zbc, Zbs): a directed test of what each instruction does |
 | [zicond](zicond) | Zicond: the conditional zero instructions, with each condition and value |
 | [zfh](zfh) | Half precision floating point (Zfh): the floating point coverage at a third precision |
+| [za](za) | Atomics beyond A (Zabha, Zacas, Zalasr, Zawrs): each operation of a byte and a halfword, compare-and-swap of each width and of a register pair, loads with acquire and stores with release, and the wait on a reservation in machine and user mode |
+| [q](q) | Quad precision (Q): every instruction, written as .insn as gcc has no Q, with pairs of values of each class, each rounding mode, the conversions, and the loads and stores |
+| [zfinx](zfinx) | Floating point in integer registers (Zfinx, Zdinx, Zhinx): every instruction on the integer registers, with values of each class in each precision |
 | [fp_classes](fp_classes) | The floating point class crosses: every class of value against every other as the sources of the arithmetic, minimum and maximum, fused multiply-add and comparison instructions, in half, single and double precision |
 | [same_registers](same_registers) | Which register two operands both named: each case of the same register on every register, for or, ori, bne, c.lw, c.sw, vmand.mm and vmv2r.v |
 | [zfa](zfa) | Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons |
+| [bf16](bf16) | BFloat16 (Zfbfmin, Zvfbfmin, Zvfbfwma): the conversions with single precision, scalar and vector, and the widening multiply-add, with each class, rounding mode, flag and vector configuration |
 | [zc](zc) | Code size reduction (Zcb, Zcmp, Zcmt): the compressed loads and stores, push and pop of each register list, and the jump table |
 | [cbo](cbo) | The cache block operations (Zicbom, Zicboz) from each mode, with each enable of menvcfg and senvcfg |
 | [crypto](crypto), [crypto32](crypto32) | Scalar cryptography (Zk, Zks) in RV64 and RV32: the bit manipulation of cryptography, AES, SHA-2, SM3, SM4 and the entropy source |
 | [vector](vector) | The vector extension: every instruction at each element width and group size, masked and unmasked, with the loads and stores which fault part way |
 | [zvfh](zvfh) | Half precision vectors (Zvfh): the test of the vector example, with the floating point instructions legal, and covered, at 16 bits |
+| [zvb](zvb) | Vector bit manipulation (Zvbb, Zvbc): each instruction at each width, on the extreme values and each class of shift amount, with each configuration and mask |
+| [zvk](zvk) | Vector cryptography (Zvkg, Zvkned, Zvknhb, Zvksed, Zvksh): each instruction with whole and partial element groups, register groups too small, a SEW not allowed, and each round number |
 | [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, traps taken to HS and VS, and the cache block operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by henvcfg and by senvcfg |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [toggles](toggles) | The toggle coverage: every bit of every register operand of every type of instruction made 0 and 1, with the base of a load or store given all its bits by address translation |

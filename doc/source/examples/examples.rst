@@ -48,6 +48,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Extensions beyond GC (Zba, Zbb, Zbs, Zicond). They are taken from the architecture the elf was compiled for.
    * - privileged
      - Supervisor mode instructions, which an elf does not record, added with --extensions.
+   * - fences
+     - Svinval and Zifencei: the fine-grained address translation fence from each mode, with each scope, inside and \
+       outside its sequence and where it is illegal, and fence.i after a store changes an instruction.
    * - illegal
      - Illegal instructions: an encoding which is not an instruction, a reserved encoding of one, state which is off or not \
        valid, and an instruction its mode is not permitted, in machine and user mode. All ones is written as data, and the \
@@ -75,6 +78,16 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Zicond: the conditional zero instructions, with each condition and value.
    * - zfh
      - Half precision floating point (Zfh): the floating point coverage at a third precision.
+   * - za
+     - Atomics beyond A (Zabha, Zacas, Zalasr, Zawrs): each operation of a byte and a halfword, compare-and-swap of \
+       each width and of a register pair, loads with acquire and stores with release, and the wait on a reservation \
+       in machine and user mode.
+   * - q
+     - Quad precision (Q): every instruction, written as .insn as gcc has no Q, with pairs of values of each class, \
+       each rounding mode, the conversions, and the loads and stores.
+   * - zfinx
+     - Floating point in integer registers (Zfinx, Zdinx, Zhinx): every instruction on the integer registers, with \
+       values of each class in each precision.
    * - fp_classes
      - The floating point class crosses: every class of value against every other as the sources of the arithmetic, \
        minimum and maximum, fused multiply-add and comparison instructions, in half, single and double precision.
@@ -83,6 +96,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        c.lw, c.sw, vmand.mm and vmv2r.v.
    * - zfa
      - Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons.
+   * - bf16
+     - BFloat16 (Zfbfmin, Zvfbfmin, Zvfbfwma): the conversions with single precision, scalar and vector, and the \
+       widening multiply-add, with each class, rounding mode, flag and vector configuration.
    * - zc
      - Code size reduction (Zcb, Zcmp, Zcmt): the compressed loads and stores, push and pop of each register list, and the jump table.
    * - cbo
@@ -96,6 +112,12 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - zvfh
      - Half precision vectors (Zvfh): the test of the vector example on a processor with Zvfh, where the floating point \
        instructions are legal, and covered, with elements of 16 bits.
+   * - zvb
+     - Vector bit manipulation (Zvbb, Zvbc): each instruction at each width, on the extreme values and each class of \
+       shift amount, with each configuration and mask.
+   * - zvk
+     - Vector cryptography (Zvkg, Zvkned, Zvknhb, Zvksed, Zvksh): each instruction with whole and partial element \
+       groups, register groups too small, a SEW not allowed, and each round number.
    * - hypervisor
      - The hypervisor extension: the hypervisor loads, stores and fences in M, HS, U, VS and VU, page faults of both stages \
        of translation, every trap return between the modes, environment calls taken to M, HS and VS, and the cache block \
@@ -153,7 +175,8 @@ See :doc:`../overview/trace` for where the two simulators differ. The expected.t
   where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
 - the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
-- the vector and zvfh examples are not run on QEMU: the vector registers are not read from its log
+- the vector, zvfh, bf16, zvb and zvk examples are not run on QEMU: the vector registers are not read from its log
+- the q example is not run on QEMU, which has no Q
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
 
 The others pass on both.

@@ -3,8 +3,8 @@
 =========================================
 
 The rounding modes, operand classes, results and exception flags of every floating point
-instruction. D repeats the sections of F for double precision, and Zfh for half precision : they
-are covered the same way.
+instruction. D repeats the sections of F for double precision, Q for quad precision and Zfh for
+half precision : they are covered the same way.
 
 Specification
 -------------
@@ -17,13 +17,18 @@ Specification
   Instruction*
 - Unprivileged ISA, *"D" Extension for Double-Precision Floating-Point* : the same sections, and
   *NaN Boxing of Narrower Values*
+- Unprivileged ISA, *"Q" Extension for Quad-Precision Floating-Point* : the same sections
+- Unprivileged ISA, *"Zfinx", "Zdinx", "Zhinx", "Zhinxmin" Extensions for Floating-Point in Integer
+  Registers* : the same instructions, on the integer registers
 - Unprivileged ISA, *"Zfh" and "Zfhmin" Extensions for Half-Precision Floating-Point* : the same
   sections, and *"Zfhmin" Standard Extension for Minimal Half-Precision Floating-Point*
 
 Requires
 --------
 
-- F, and D for the ``ISA/D`` covergroups
+- F, and D for the ``ISA/D`` covergroups, Q for ``ISA/Q``
+- Zfinx, Zdinx, Zhinxmin or Zhinx in place of F, D, Zfhmin or Zfh, for the instructions on the
+  integer registers : ``ISA/Zfinx`` ...
 - Zfh for half precision. Zfhmin is the part of it which only loads, stores, moves and converts
   half precision values : those instructions are ``ISA/Zfhmin``, with or without the rest of Zfh
   (``ISA/Zfh``)
@@ -32,8 +37,8 @@ Requires
 Coverage
 --------
 
-``ISA/F/<section>/<mnemonic>``, ``ISA/D/<section>/<mnemonic>``, ``ISA/Zfh/<section>/<mnemonic>``, ``ISA/Zfhmin/<section>/<mnemonic>``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``ISA/F/<section>/<mnemonic>``, ``ISA/D/<section>/<mnemonic>``, ``ISA/Q/<section>/<mnemonic>``, ``ISA/Zfh/<section>/<mnemonic>``, ``ISA/Zfhmin/<section>/<mnemonic>``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A floating point instruction : its rounding mode, the class of each operand and of the result
 (zero, subnormal, infinity, NaN ...), and the exception flags it raises.
@@ -120,11 +125,11 @@ A floating point instruction : its rounding mode, the class of each operand and 
        positive_subnormal, positive_normal, positive_infinity, signaling_nan, quiet_nan
      - *Classify Instruction* : each bit of the result
    * - alignment
-     - flw fsw fld fsd flh fsh
+     - flw fsw fld fsd flq fsq flh fsh
      - aligned, offset_1 ... offset_<size - 1>
      - *Load and Store Instructions* : as the integer loads and stores
    * - exception
-     - flw fsw fld fsd flh fsh
+     - flw fsw fld fsd flq fsq flh fsh
      - none, illegal_instruction, address_misaligned, access_fault, page_fault
      - As the integer loads and stores; and illegal as every other instruction is
    * - exception
@@ -136,6 +141,17 @@ A floating point instruction : its rounding mode, the class of each operand and 
 
 The log shows fflags after an instruction, so only a flag which was clear before the instruction
 can be seen to be raised by it. A test covering flags must clear fflags first.
+
+``ISA/Zfinx/<section>/<mnemonic>``, ``ISA/Zdinx/<section>/<mnemonic>``, ``ISA/Zhinxmin/<section>/<mnemonic>``, ``ISA/Zhinx/<section>/<mnemonic>``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The floating point instructions on the integer registers : with Zfinx, Zdinx, Zhinxmin or Zhinx the
+same instructions take their operands from the integer registers, and are covered the same way,
+with the coverpoints above. They have no loads, stores or
+moves, and a value is not NaN boxed, so a source has no not_nan_boxed bin. mstatus.FS is zero and
+does not apply : only an instruction with a rounding mode has the exception coverpoint. In RV32 a
+double of Zdinx is a pair of registers, which the trace does not give as one value : the classes of
+its sources and result, signs and special are not covered there.
 """
 
 from avl_riscv_coverage import (
@@ -148,20 +164,21 @@ from avl_riscv_coverage import (
     extension_name,
     flen,
     modes,
+    xlen,
 )
 
 FLEN = flen()
 
 INTEGER = {"w": (32, True), "wu": (32, False), "l": (64, True), "lu": (64, False)}
 
-MEMORY = {"flh": 2, "fsh": 2, "flw": 4, "fsw": 4, "fld": 8, "fsd": 8}
+MEMORY = {"flh": 2, "fsh": 2, "flw": 4, "fsw": 4, "fld": 8, "fsd": 8, "flq": 16, "fsq": 16}
 
 # Bits of the significand of each format : an integer with no more is converted exactly
-SIGNIFICAND = {"h": 11, "s": 24, "d": 53}
+SIGNIFICAND = {"h": 11, "s": 24, "d": 53, "q": 113}
 
 # Section of the chapter each instruction is defined in. Any other is a conversion or move
 SECTIONS = {
-    "load_store": ("flh", "fsh", "flw", "fsw", "fld", "fsd"),
+    "load_store": ("flh", "fsh", "flw", "fsw", "fld", "fsd", "flq", "fsq"),
     "computational": ("fadd", "fsub", "fmul", "fdiv", "fsqrt", "fmin", "fmax", "fmadd", "fmsub", "fnmadd", "fnmsub"),
     "compare": ("feq", "flt", "fle"),
     "classify": ("fclass",),
@@ -170,8 +187,8 @@ SECTIONS = {
 # Instructions whose sources are crossed by class : the result depends on the class of each
 CROSSED = ("fadd", "fsub", "fmul", "fdiv", "fmin", "fmax", "fmadd", "fmsub", "fnmadd", "fnmsub", "feq", "flt", "fle")
 
-# The extensions covered, in the order of the report
-EXTENSIONS = ["F", "D", "Zfhmin", "Zfh"]
+# The extensions covered, in the order of the report : those of the integer registers last
+EXTENSIONS = ["F", "D", "Q", "Zfhmin", "Zfh", "Zfinx", "Zdinx", "Zhinxmin", "Zhinx"]
 
 NX, UF, OF, DZ, NV = (1 << i for i in range(5))
 
@@ -208,7 +225,7 @@ class FloatingPoint(FloatingPointCoverPackage):
         # Sections in the order of the specification
         order = list(SECTIONS) + ["conversion_move"]
         order.insert(2, order.pop())
-        super().__init__(extension, sorted((k for k, v in ISA.items() if extension_name(v.extension) == extension and "q" not in k.split(".")[1:]), key=lambda k: order.index(self.section(k))))
+        super().__init__(extension, sorted((k for k, v in ISA.items() if extension_name(v.extension) == extension), key=lambda k: order.index(self.section(k))))
 
     @staticmethod
     def section(mnemonic):
@@ -234,16 +251,23 @@ class FloatingPoint(FloatingPointCoverPackage):
 
         self.rounding(cg, enc)
 
+        # On the integer registers (Zfinx ...) a value is not NaN boxed. A double of Zdinx in RV32 is a
+        # pair of registers, which the trace does not give as one value : its classes are not known
+        inx = all(o.kind == "x" for o in enc.operands.values() if o.name[:2] in ("fs", "fd"))
+        paired = inx and xlen() == 32 and "d" in formats
+
         # fmv moves bits, whatever they are
-        if op != "fmv":
+        if op != "fmv" and not paired:
             self.operand_classes(cg, enc, src_width, op in CROSSED)
             if "fd" in enc.operands:
                 self.result_class(cg, dst_width)
 
         self.raised(cg, can_raise(mnemonic))
-        self.exception(cg, ["illegal_instruction"])
+        # On the integer registers there is no floating point state to be off : only a rounding mode makes an instruction illegal
+        if not inx or "rm" in enc.operands:
+            self.exception(cg, ["illegal_instruction"])
 
-        if op in ("fsgnj", "fsgnjn", "fsgnjx"):
+        if op in ("fsgnj", "fsgnjn", "fsgnjx") and not paired:
             def signs(t):
                 if "fs1" not in t.src or "fs2" not in t.src:
                     return None
@@ -252,8 +276,8 @@ class FloatingPoint(FloatingPointCoverPackage):
 
             self.point(cg, "signs", ["positive_positive", "positive_negative", "negative_positive", "negative_negative"], signs)
 
-        if op in ("fmin", "fmax"):
-            self.special(cg, src_width)
+        if op in ("fmin", "fmax") and not paired:
+            self.special(cg, src_width, boxed=not inx)
 
         if op == "fcvt" and dst in INTEGER:
             width, signed = INTEGER[dst]
@@ -268,7 +292,7 @@ class FloatingPoint(FloatingPointCoverPackage):
 
 # The RV64 conversions of an extension are part of it
 for extension in EXTENSIONS:
-    if FLEN is not None and any(extension_name(v.extension) == extension for v in ISA.values()):
+    if (FLEN is not None or extension.endswith("inx") or extension == "Zhinxmin") and any(extension_name(v.extension) == extension for v in ISA.values()):
         COVERPACKAGES.append(FloatingPoint(extension))
         if extension == "Zfhmin":
             describe("ISA/Zfhmin", "The part of Zfh which every processor with half precision has : loads, stores, moves, and conversions to and from the other formats. "

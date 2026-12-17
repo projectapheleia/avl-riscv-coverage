@@ -33,7 +33,8 @@ class Trace:
         - src : value of each source register operand before the instruction, indexed by operand name.
           A vector operand is the value of its register group at its largest, eight registers : the
           register named is the least significant. Element i of width w is (value >> (i * w)) & mask.
-          A vector instruction also has v0, the mask register
+          A vector instruction also has v0, the mask register. amocas also has rd, the value it
+          compares memory with, and for a register pair rd#<register> and rs2#<register>
         - dst : value written to each destination register operand, indexed by operand name. A
           vector operand is its register group after the instruction, as for src
         - vlen : width of a vector register in bits, None if the trace has no vector register

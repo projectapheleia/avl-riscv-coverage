@@ -20,6 +20,8 @@ Specification
   encodings of all zeros and of all ones are illegal)
 - Privileged ISA, *Supervisor-Level ISA* : *Supervisor Instructions* (*Supervisor Memory-
   Management Fence Instruction*)
+- Privileged ISA, *"Svinval" Extension for Fine-Grained Address-Translation Cache Invalidation*
+- Unprivileged ISA, *"Zifencei" Extension for Instruction-Fetch Fence*
 
 Requires
 --------
@@ -121,6 +123,70 @@ illegal.
      - none, illegal_instruction
      - Illegal in U, and in S when mstatus.TVM is set
 
+``ISA/Svinval/memory_management_fence/<mnemonic>``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The fine-grained address translation fence of Svinval : sinval.vma invalidates as sfence.vma does,
+and is ordered against the stores before it and the accesses after it only by sfence.w.inval and
+sfence.inval.ir around it.
+
+:Section: *"Svinval" Extension for Fine-Grained Address-Translation Cache Invalidation*
+:Instructions: sinval.vma sfence.w.inval sfence.inval.ir (Svinval)
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 18 28 38
+
+   * - Coverpoint
+     - Applies to
+     - Bins
+     - Purpose
+   * - mode
+     - All
+     - M, S, U
+     - The privilege mode the instruction was executed in
+   * - scope
+     - sinval.vma
+     - all, address, address_space, address_in_address_space
+     - What is invalidated, as for sfence.vma
+   * - bracket
+     - sinval.vma
+     - inside, outside
+     - Whether sfence.w.inval came before it, and no sfence.inval.ir since : the sequence the
+       extension is used in. Outside it, the invalidation is not ordered against other accesses
+   * - exception
+     - All
+     - none, illegal_instruction
+     - All three are illegal in U. sinval.vma is also illegal in S when mstatus.TVM is set, as
+       sfence.vma is
+
+``ISA/Zifencei/instruction_fetch_fence/fence.i``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The fence between stores to instruction memory and the fetches of the instructions after it.
+
+:Section: *"Zifencei" Extension for Instruction-Fetch Fence*
+:Instructions: fence.i (Zifencei)
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 18 28 38
+
+   * - Coverpoint
+     - Applies to
+     - Bins
+     - Purpose
+   * - mode
+     - fence.i
+     - M, S, U
+     - The privilege mode the instruction was executed in
+   * - code
+     - fence.i
+     - modified, unmodified
+     - Whether a store since the fence.i before it (or the start) changed an instruction of the
+       elf file : the case the fence is for, after which the new instruction must be fetched.
+       Known only with the commit log, which gives the stores
+
 ``ISA/Machine/exceptions``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -207,6 +273,7 @@ from avl_riscv_coverage import (
     CSR_INSTRUCTIONS,
     CSRS,
     EXTENSIONS,
+    INSTRUCTIONS,
     ISA,
     CoverPackage,
     InstructionCoverPackage,
@@ -261,6 +328,50 @@ class MemoryManagementFence(InstructionCoverPackage):
         self.point(cg, "scope", ["all", "address", "address_space", "address_in_address_space"],
                    lambda t: ("all", "address", "address_space", "address_in_address_space")[(t.instr.operands["rs1"] != 0) + 2 * (t.instr.operands["rs2"] != 0)])
         self.exception(cg, ["illegal_instruction"])
+
+
+class FineGrainedFence(InstructionCoverPackage):
+
+    def __init__(self) -> None:
+        super().__init__("memory_management_fence", ["sinval.vma", "sfence.w.inval", "sfence.inval.ir"])
+
+    def build(self, mnemonic, enc, cg):
+        def bracket(t):
+            # The latest of the two fences before it
+            before = t.prev
+            while before is not None:
+                name = before.instr.encoding.mnemonic if before.instr.encoding is not None else None
+                if name in ("sfence.w.inval", "sfence.inval.ir"):
+                    return "inside" if name == "sfence.w.inval" else "outside"
+                before = before.prev
+            return "outside"
+
+        self.point(cg, "mode", MODES, lambda t: t.mode)
+        if mnemonic == "sinval.vma":
+            self.point(cg, "scope", ["all", "address", "address_space", "address_in_address_space"],
+                       lambda t: ("all", "address", "address_space", "address_in_address_space")[(t.instr.operands["rs1"] != 0) + 2 * (t.instr.operands["rs2"] != 0)])
+            self.point(cg, "bracket", ["inside", "outside"], bracket)
+        self.exception(cg, ["illegal_instruction"])
+
+
+class InstructionFetchFence(InstructionCoverPackage):
+
+    def __init__(self) -> None:
+        super().__init__("instruction_fetch_fence", ["fence.i"])
+
+    def build(self, mnemonic, enc, cg):
+        def code(t):
+            # The stores since the fence.i before it, as the commit log gives them
+            before = t.prev
+            while before is not None and not (before.instr.encoding is not None and before.instr.encoding.mnemonic == "fence.i"):
+                for address, data, size in before.mem:
+                    if data is not None and any(a in INSTRUCTIONS for a in range((address & ~1) - 2, address + size, 2)):
+                        return "modified"
+                before = before.prev
+            return "unmodified"
+
+        self.point(cg, "mode", MODES, lambda t: t.mode)
+        self.point(cg, "code", ["modified", "unmodified"], code)
 
 
 class Exceptions(CoverPackage):
@@ -360,5 +471,5 @@ class Illegal(NamedCoverPackage):
         self.hit(self.GROUP, **{trace.mode: self.reasons[key]} if trace.mode in MODES else {}, trap_value=value)
 
 
-for package in (TrapReturn, WaitForInterrupt, MemoryManagementFence, Exceptions, Illegal):
+for package in (TrapReturn, WaitForInterrupt, MemoryManagementFence, FineGrainedFence, InstructionFetchFence, Exceptions, Illegal):
     COVERPACKAGES.append(package())

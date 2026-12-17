@@ -1,0 +1,25 @@
+# The directed test of Zvbb and Zvbc, on spike
+
+# --- Every covergroup
+ISA/Zvbb : covered : >=1%
+ISA/Zvbb/logical : covered : 100%
+ISA/Zvbb/reverse : covered : 100%
+ISA/Zvbb/count : covered : 100%
+ISA/Zvbb/rotate : covered : 100%
+ISA/Zvbb/widening_shift : covered : 100%
+ISA/Zvbc/carry_less_multiply : covered : 100%
+
+# --- A count of SEW : of an element of all zeros, or of all ones for vcpop
+ISA/Zvbb/count/vclz.v : counts : sew : >=1
+ISA/Zvbb/count/vcpop.v : counts : sew : >=1
+
+# --- Only the low bits of an amount are used : one past the top is beyond
+ISA/Zvbb/rotate/vror.vi : amount : beyond : 1
+ISA/Zvbb/widening_shift/vwsll.vv : amounts : beyond : >=1
+
+# --- The widening shift has no SEW of 64, nor LMUL of 8; the carry-less multiply only 64
+ISA/Zvbb/widening_shift/vwsll.vv : sew : 64 : absent
+ISA/Zvbb/widening_shift/vwsll.vv : lmul : m8 : absent
+ISA/Zvbc/carry_less_multiply/vclmul.vv : sew : 32 : absent
+ISA/Zvbc/carry_less_multiply/vclmul.vv : lmul : mf2 : absent
+ISA/Zvbc/carry_less_multiply/vclmul.vv : exception : illegal_instruction : 1

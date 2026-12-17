@@ -657,6 +657,9 @@ _IMPLIES_ = {
     'V': ['ZICSR'],
     'ZFH': ['ZFHMIN', 'F'],
     'ZFHMIN': ['F'],
+    'ZDINX': ['ZFINX'],
+    'ZHINX': ['ZHINXMIN', 'ZFINX'],
+    'ZHINXMIN': ['ZFINX'],
     'ZFA': ['F'],
     'C': ['ZCA'],
     'ZCB': ['ZCA'],
@@ -679,6 +682,11 @@ _IMPLIES_ = {
 _GROUPS_ = ("ZK", "ZKN", "ZKS")
 
 # Instructions of Zcb which are the short form of an instruction of another extension
+# Zfinx, Zdinx, Zhinx and Zhinxmin : the instructions of F, D, Zfh and Zfhmin on the integer registers
+_INX_ = {"F": "ZFINX", "D": "ZDINX", "ZFH": "ZHINX", "ZFHMIN": "ZHINXMIN"}
+# ... but for those which only move a value between memory or the integer registers and a floating point register
+_NOT_INX_ = {"flw", "fsw", "fld", "fsd", "flh", "fsh", "fmv.x.w", "fmv.w.x", "fmv.x.d", "fmv.d.x", "fmv.x.h", "fmv.h.x"}
+
 _ZCB_NEEDS_ = {"c.mul": ("M",), "c.zext.h": ("ZBB",), "c.sext.b": ("ZBB",), "c.sext.h": ("ZBB",), "c.zext.w": ("ZBA",)}
 
 
@@ -758,7 +766,21 @@ def _enabled_(enc : Encoding, tag : str, exts : set[str]) -> bool:
     if parts == ["M"] and "M" not in exts:
         return "ZMMUL" in exts and enc.mnemonic.startswith("mul")
 
-    return all(p in exts for p in parts)
+    return all(p in exts for p in parts) or _in_x_(enc, tag, exts) is not None
+
+
+def _in_x_(enc : Encoding, tag : str, exts : set[str]) -> str | None:
+    """
+    The extension through which a floating point instruction is available on the integer registers
+    (Zfinx, Zdinx, Zhinx, Zhinxmin), where it is not through the floating point registers
+
+    :return: The extension (ZFINX ...), None if it is not
+    """
+    parts = tag.split("_")
+    if not any(p in _INX_ for p in parts) or all(p in exts for p in parts) or enc.mnemonic in _NOT_INX_ or parts[0] == "C":
+        return None
+    mapped = [_INX_.get(p, p) for p in parts]
+    return mapped[-1] if all(p in exts for p in mapped) else None
 
 
 def prune_isa(base : str, extensions : Iterable[str]) -> int:
@@ -793,6 +815,19 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
         # Of the bit manipulation extensions, B comes before those of cryptography which repeat it
         own = sorted((t for t in tags if t not in _GROUPS_), key=lambda t: t not in ("ZBA", "ZBB", "ZBC", "ZBS"))
         enc.extension = own[0] if own else tags[0]
+
+        # On the integer registers : the floating point operands are integer registers. A double of
+        # Zdinx in RV32 is a pair, named by its even register
+        inx = _in_x_(enc, enc.extension, exts)
+        if inx is not None:
+            enc.extension = inx
+            # fadd.d : one format. fcvt.s.d : the destination, then the source
+            formats = enc.mnemonic.split(".")[1:]
+            for name, o in enc.operands.items():
+                if o.kind == "f":
+                    o.kind = "x"
+                    if base == "RV32" and formats and formats[0 if name.startswith("fd") else -1] == "d":
+                        o.restrict(range(0, 32, 2))
         if enc.extension == "ZICBO":
             enc.extension = _cache_block_(enc)
 

@@ -34,7 +34,7 @@ A constant from a table of 32. Which constant is the operand of the instruction,
 of the table is a bin of ``ISA/Zfa/operands/<mnemonic>``.
 
 :Section: *Load-Immediate Instructions*
-:Instructions: fli.s; D : fli.d; Zfh : fli.h
+:Instructions: fli.s; D : fli.d; Zfh : fli.h; Q : fli.q
 
 .. list-table::
    :header-rows: 1
@@ -59,7 +59,7 @@ The minimum and maximum of IEEE 754-2019 : as fmin and fmax, but the result is N
 operand is.
 
 :Section: *Minimum and Maximum Instructions*
-:Instructions: fminm fmaxm, .s; D : .d; Zfh : .h
+:Instructions: fminm fmaxm, .s; D : .d; Zfh : .h; Q : .q
 
 .. list-table::
    :header-rows: 1
@@ -98,7 +98,7 @@ operand is.
 Rounding to an integer which stays in the floating point format, so has no range to exceed.
 
 :Section: *Round-to-Integer Instructions*
-:Instructions: fround froundnx, .s; D : .d; Zfh : .h
+:Instructions: fround froundnx, .s; D : .d; Zfh : .h; Q : .q
 
 .. list-table::
    :header-rows: 1
@@ -176,7 +176,7 @@ Moves of a floating point value which is wider than an integer register : its up
 a pair of integer registers into it.
 
 :Section: *Move Instructions*
-:Instructions: RV32 with D : fmvh.x.d fmvp.d.x
+:Instructions: RV32 with D : fmvh.x.d fmvp.d.x; RV64 with Q : fmvh.x.q fmvp.q.x
 
 .. list-table::
    :header-rows: 1
@@ -210,7 +210,7 @@ Less than, and less than or equal, as quiet comparisons : flt and fle raise inva
 for any NaN, these only for a signaling NaN.
 
 :Section: *Comparison Instructions*
-:Instructions: fleq fltq, .s; D : .d; Zfh : .h
+:Instructions: fleq fltq, .s; D : .d; Zfh : .h; Q : .q
 
 .. list-table::
    :header-rows: 1
@@ -281,7 +281,7 @@ def finite(value : float) -> bool:
 class Additional(FloatingPointCoverPackage):
 
     def __init__(self) -> None:
-        mnemonics = [k for k, v in ISA.items() if extension_name(v.extension) == "Zfa" and self.section(k) is not None and "q" not in k.split(".")[1:]]
+        mnemonics = [k for k, v in ISA.items() if extension_name(v.extension) == "Zfa" and self.section(k) is not None]
         super().__init__("Zfa", sorted(mnemonics, key=lambda k: list(SECTIONS).index(self.section(k))))
 
     @staticmethod
@@ -336,7 +336,8 @@ class Additional(FloatingPointCoverPackage):
             self.raised(cg, NV | NX)
 
         if op == "fmvh":
-            self.value(cg, "result", 32, lambda t: t.dst.get("rd", None))
+            # The upper half of a double in RV32, or of a quad in RV64
+            self.value(cg, "result", width // 2, lambda t: t.dst.get("rd", None))
             self.operand_classes(cg, enc, width)
 
         if op == "fmvp":

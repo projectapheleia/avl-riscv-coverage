@@ -1,0 +1,23 @@
+# The directed test of Zvkg, Zvkned, Zvknhb, Zvksed and Zvksh, on spike
+
+# --- Every covergroup
+ISA/Zvkg/ghash : covered : 100%
+ISA/Zvkned/aes : covered : 100%
+ISA/Zvknhb/sha2 : covered : 100%
+ISA/Zvksed/sm4 : covered : 100%
+ISA/Zvksh/sm3 : covered : 100%
+
+# --- Each reserved configuration is illegal : vstart and vl within a group, a register group too
+# small, and a SEW not allowed (whose register group of one register is also too small). spike also
+# refuses vstart at a group, as the vector extension lets it
+ISA/Zvkned/aes/vaesef.vv : exception : illegal_instruction : 5
+ISA/Zvkned/aes/vaesef.vv : vstart : partial : 1
+ISA/Zvkned/aes/vaesef.vv : fit : too_small : 2
+# SHA-512 : with Zvknhb a SEW of 64 is legal
+ISA/Zvknhb/sha2/vsha2ch.vv : sew : 64 : 7
+ISA/Zvknhb/sha2/vsha2ch.vv : exception : illegal_instruction : 10
+
+# --- The round numbers
+ISA/Zvkned/aes/vaeskf1.vi : round : out_of_range : 2
+ISA/Zvksed/sm4/vsm4k.vi : round : covered : 100%
+ISA/Zvksh/sm3/vsm3c.vi : round : last : 1

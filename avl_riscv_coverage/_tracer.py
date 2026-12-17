@@ -330,6 +330,12 @@ def _fetch_(state : _Core_, core : int, instr : Instruction, stats : dict[str, i
             if operand.role in ("src", "both") and state.vlen:
                 trace.src[name] = _group_(state.regs, instr.operands[name], state.vlen)
 
+    # Zacas : rd is also read, as are the second registers of a pair (rd#<register>, rs2#<register>)
+    if (instr.encoding.mnemonic or "").startswith("amocas."):
+        for name, (kind, register) in registers_used(instr)[0].items():
+            if name == "rd" or "#" in name:
+                trace.src[name] = state.regs.get(f"{kind}{register}", 0)
+
     # The mask register, whether or not the instruction is masked by it
     if state.vlen and (vector or "vm" in instr.encoding.operands):
         trace.src["v0"] = state.regs.get("v0", 0)

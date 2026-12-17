@@ -61,9 +61,13 @@ those of the chapter of the specification, for the extensions which have a file 
     I             computational, control_transfer, load_store, memory_ordering, environment
     M             multiplication, division
     A             load_reserved_store_conditional, atomic_memory_operation
-    F, D, Zfh,    load_store, computational, conversion_move, compare, classify
-    Zfhmin
+    Zabha, Zacas  atomic_memory_operation; compare_and_swap
+    Zalasr        load_acquire_store_release
+    Zawrs         wait_on_reservation_set
+    F, D, Q, Zfh, load_store, computational, conversion_move, compare, classify
+    Zfhmin        (Zfinx, Zdinx, Zhinx, Zhinxmin : the same, on the integer registers)
     Zfa           load_immediate, minimum_maximum, round_to_integer, modular_convert, move, comparison
+    Zfbfmin       conversion
     C             alignment; encoding, load_store, control_transfer, computational, breakpoint
     Zcb           load_store, computational
     Zcmp, Zcmt    push_pop, move; table_jump
@@ -76,6 +80,12 @@ those of the chapter of the specification, for the extensions which have a file 
     Zkn, Zks      aes (Zkne, Zknd), sha2 (Zknh); sm4 (Zksed), sm3 (Zksh)
     V             configuration, load_store, segment_load_store, integer_arithmetic, fixed_point,
                   floating_point, reduction, mask, permutation
+    Zvfbfmin,     conversion; multiply_add
+    Zvfbfwma
+    Zvbb, Zvbc    logical, reverse, count, rotate, widening_shift; carry_less_multiply
+    Zvkg, Zvkned, ghash, aes, sha2, sm4, sm3
+    Zvknh, Zvksed,
+    Zvksh
     Zicsr         csr_instructions
     Zicond        conditional_zero
     Zicbom,       cache_block_management; cache_block_zero
@@ -83,6 +93,8 @@ those of the chapter of the specification, for the extensions which have a file 
     H             hypervisor_load_store, hypervisor_fence, trap_return, wait_for_interrupt,
                   memory_management_fence, environment_call; exceptions
     Machine, S    trap_return, wait_for_interrupt, memory_management_fence; exceptions; illegal
+    Svinval       memory_management_fence
+    Zifencei      instruction_fetch_fence
 
 The unprivileged extensions come first, in the order of the ISA string, and the privileged levels last. ``Machine`` holds
 the instructions riscv-opcodes files under ``system`` (mret, wfi), the exceptions, and why an instruction was illegal.
@@ -106,13 +118,17 @@ code does:
    isa/rv_i
    isa/m
    isa/a
+   isa/za
    isa/f_d
    isa/zfa
+   isa/bf16
    isa/c
    isa/zc
    isa/b
    isa/zk
    isa/v
+   isa/zvb
+   isa/zvk
    isa/zicsr
    isa/zicond
    isa/zicbo
