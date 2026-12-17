@@ -318,7 +318,8 @@ class Move(InstructionCoverPackage):
                 return t.writes.get(f"x{10 + n}", None)
             return t.writes.get(f"x{t.instr.operands['c_sreg1' if n == 0 else 'c_sreg2']}", None)
 
-        self.registers(cg, enc, ["c_sreg1", "c_sreg2"])
+        # For cm.mvsa01 the same register is a reserved encoding, so which it was is not covered
+        self.registers(cg, enc, ["c_sreg1", "c_sreg2"], each_register=mnemonic == "cm.mva01s")
         self.value(cg, "a0_value", XLEN, lambda t: moved(t, 0))
         self.value(cg, "a1_value", XLEN, lambda t: moved(t, 1))
         if mnemonic == "cm.mvsa01":

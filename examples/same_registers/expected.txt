@@ -1,0 +1,29 @@
+# The directed test of which register two operands both named : each case on every register, for an
+# instruction of each kind
+
+# --- Register-register : rd and rs1, rd and rs2, rs1 and rs2, and all three, on each of the 32
+ISA/I/same_registers/or : covered : 100%
+ISA/I/same_registers/or : register : rd_rs1_sp : 1
+ISA/I/same_registers/or : register : rs1_rs2_zero : 1
+ISA/I/same_registers/or : register : all_same_zero : 1
+ISA/I/same_registers/or : register : all_same_t6 : 1
+# The case is the categories of registers, on the register it names
+ISA/I/computational/or : registers : all_same : 32
+ISA/I/computational/or : registers : rd_rs1 : 32
+
+# --- Register-immediate, and a branch which names one register twice
+ISA/I/same_registers/ori : covered : 100%
+ISA/I/same_registers/bne : covered : 100%
+
+# --- The compressed registers : eight bins, not 32
+ISA/C/same_registers/c.lw : covered : 100%
+ISA/C/same_registers/c.sw : covered : 100%
+ISA/C/same_registers/c.lw : register : rd_p_rs1_p_s0 : 1
+
+# --- The vector registers, and a move of a group of two, which names only even ones
+ISA/V/same_registers/vmand.mm : covered : 100%
+ISA/V/same_registers/vmv2r.v : covered : 100%
+ISA/V/same_registers/vmv2r.v : register : vd_vs2_v1 : absent
+
+# --- Not every instruction : add is not executed
+ISA/I/same_registers/add : covered : 0%

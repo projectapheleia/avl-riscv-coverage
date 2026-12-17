@@ -6,6 +6,7 @@ from typing import Any
 
 import avl
 
+from ._describe import describe
 from ._elf import EXTENSIONS
 from ._isa import ISA, Encoding, Operand
 from ._trace import Trace
@@ -360,6 +361,8 @@ class InstructionCoverPackage(CoverPackage):
         self.kept = {}
         self.kept_for = None
         self.cgs = {}
+        # Covergroup of the registers which were the same, of an instruction which has one (:any:`registers`)
+        self.same = {}
 
         for mnemonic in mnemonics:
             if mnemonic in ISA:
@@ -391,6 +394,9 @@ class InstructionCoverPackage(CoverPackage):
         if cg is not None:
             self.trace = trace
             cg.sample()
+            same = self.same.get(trace.instr.encoding.mnemonic, None)
+            if same is not None:
+                same.sample()
 
     def kept_value(self, name : str, fn : Callable[[Trace], Any]) -> Any:
         """
@@ -472,23 +478,60 @@ class InstructionCoverPackage(CoverPackage):
 
         return self.point(cg, name, ["aligned"] + [f"offset_{i}" for i in range(1, size)], fn)
 
-    def registers(self, cg : avl.Covergroup, enc : Encoding, names : list[str], name : str = "registers") -> avl.Coverpoint | None:
+    def registers(self, cg : avl.Covergroup, enc : Encoding, names : list[str], name : str = "registers", group : int = 1,
+                  each_register : bool = True) -> avl.Coverpoint | None:
         """
-        Add a coverpoint for which of the register operands of an instruction are the same register.
+        Add a coverpoint for which of the register operands of an instruction are the same register,
+        and one for which register they were.
 
         Two operands are same or different. Three (a, b, c) are all_different, all_same or have one
         pair the same (a_b, a_c, b_c).
+
+        Which register they were is the coverpoint register of the covergroup
+        ISA/<extension>/same_registers/<mnemonic>, made for the instruction : a level of its own,
+        beside the operands, as it is coverage of the encoding. <extension> is that of the covergroup
+        of the instruction. It has a bin for each case of the
+        same register on each register the operands can name : <a>_<b>_<register> for two operands,
+        and for three <a>_<b>_<register>, <a>_<c>_<register>, <b>_<c>_<register> and
+        all_same_<register>. Its registers are those every operand of the case can name, so a
+        compressed operand has eight, and with group only those an instruction which moves a group
+        of registers can name.
 
         :param cg: Covergroup
         :param enc: Encoding
         :param names: Two or three operands. Those the instruction does not have are ignored
         :param name: Coverpoint name
+        :param group: Registers the operands name a group of : only a multiple of it is legal (vmv2r.v)
+        :param each_register: Make the covergroup of which register they were. Not where the same
+                              register is a reserved encoding (cm.mvsa01)
         :return: Coverpoint, None if the instruction has fewer than two of the operands
         """
         names = [n for n in names if n in enc.operands]
+        operands = [enc.operands[n] for n in names]
+
+        def common(*indices : int) -> list[int]:
+            """Registers every one of the operands can name, in order"""
+            values = set(operands[indices[0]].values())
+            for i in indices[1:]:
+                values &= set(operands[i].values())
+            return sorted(v for v in values if v % group == 0)
+
+        def register(value : int) -> str:
+            return operands[0].value_name(value)
+
+        def each(bins : list[str], fn : Callable[[Trace], str | None]) -> None:
+            """The covergroup of which register they were"""
+            if not each_register:
+                return
+            path = f"{cg.name.rsplit('/', 2)[0]}/same_registers/{enc.mnemonic}"
+            self.same[enc.mnemonic] = avl.Covergroup(path, None)
+            self.point(self.same[enc.mnemonic], "register", bins, fn)
+            describe(path, f"The register which {', '.join(names)} named when they were the same : each case of {name} on each register.", coverpoint="register")
 
         if len(names) == 2:
             a, b = names
+            each([f"{a}_{b}_{register(v)}" for v in common(0, 1)],
+                 lambda t: f"{a}_{b}_{register(t.instr.operands[a])}" if t.instr.operands[a] == t.instr.operands[b] else None)
             return self.point(cg, name, ["different", "same"], lambda t: "same" if t.instr.operands[a] == t.instr.operands[b] else "different")
 
         if len(names) == 3:
@@ -500,6 +543,15 @@ class InstructionCoverPackage(CoverPackage):
                     return "all_same"
                 return f"{a}_{b}" if x == y else f"{a}_{c}" if x == z else f"{b}_{c}" if y == z else "all_different"
 
+            def which(t : Trace) -> str | None:
+                case = fn(t)
+                if case == "all_different":
+                    return None
+                # Each case but b_c has a among the registers which are the same
+                return f"{case}_{register(t.instr.operands[c if case == f'{b}_{c}' else a])}"
+
+            each([f"{a}_{b}_{register(v)}" for v in common(0, 1)] + [f"{a}_{c}_{register(v)}" for v in common(0, 2)] +
+                 [f"{b}_{c}_{register(v)}" for v in common(1, 2)] + [f"all_same_{register(v)}" for v in common(0, 1, 2)], which)
             return self.point(cg, name, ["all_different", f"{a}_{b}", f"{a}_{c}", f"{b}_{c}", "all_same"], fn)
 
         return None

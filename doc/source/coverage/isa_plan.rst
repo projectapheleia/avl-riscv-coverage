@@ -41,14 +41,20 @@ can contain a dot. Beneath ``ISA`` there is a level for each extension, and ever
       <extension>                       I, M, A, F, D, C, Zicsr ... Machine, S, H
         instructions                    which instructions have been executed, and in which modes
         operands / <mnemonic>           the encoding of each instruction : its registers and immediates
+        same_registers / <mnemonic>     which register two operands both named, on each register
         <section> / <mnemonic>          what each instruction does, by section of the specification
 
     ISA/M/division/div          covergroup
         case                        coverpoint
             normal, divide_by_zero, overflow    bins
 
-``instructions`` and ``operands`` exist for every extension of the processor. The sections are those of the chapter of the
-specification, for the extensions which have a file below:
+``instructions`` and ``operands`` exist for every extension of the processor. ``same_registers`` exists for an instruction
+whose section covers its operands naming the same register (the coverpoint ``registers`` : rd_rs1, rs1_rs2, all_same ...),
+and has a coverpoint, ``register``, of that case on each register : ``rd_rs1_a0``, ``rs1_rs2_sp``, ``all_same_t6``. Its
+bins are the registers every operand of the case can name - eight for a compressed operand, the even ones for vmv2r.v - so
+a register which is wired differently, or forwarded differently to itself, is seen to work. It is a level of its own as it
+is coverage of the encoding, as ``operands`` is, and as a directed test of a section need not close it. The sections are
+those of the chapter of the specification, for the extensions which have a file below:
 
 .. code-block:: text
 

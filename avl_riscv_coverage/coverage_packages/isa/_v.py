@@ -1099,7 +1099,8 @@ class Permutation(Vector):
 
     def build(self, mnemonic, enc, cg):
         if re.match(r"vmv\dr", mnemonic):
-            self.registers(cg, enc, ["vd", "vs2"])
+            # vmv2r.v moves a group of two registers, so names only even ones
+            self.registers(cg, enc, ["vd", "vs2"], group=int(mnemonic[3]))
             self.illegal(cg)
             return
 

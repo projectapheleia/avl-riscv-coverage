@@ -74,6 +74,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - fp_classes
      - The floating point class crosses: every class of value against every other as the sources of the arithmetic, \
        minimum and maximum, fused multiply-add and comparison instructions, in half, single and double precision.
+   * - same_registers
+     - Which register two operands both named: each case of the same register on every register, for or, ori, bne, \
+       c.lw, c.sw, vmand.mm and vmv2r.v.
    * - zfa
      - Zfa: every constant of fli, the minimum and maximum of NaNs, rounding, the modular conversion and the quiet comparisons.
    * - zc
