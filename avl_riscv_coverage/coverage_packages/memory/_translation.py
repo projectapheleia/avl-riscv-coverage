@@ -173,6 +173,34 @@ The accesses translated by a scheme. One covergroup for each scheme (sv32, sv39,
        pages, each translated : both translated (two_pages), or a fault of the second, whose
        address is not that of the instruction
 
+``Memory/Translation/cross/<scheme>``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The access, its mode, the size of the page and the result, crossed : each kind of access from each
+mode to a page of each size, translated and faulting. One covergroup for each scheme. It is a level
+of its own, as a directed test of a scheme need not close it.
+
+:Section: *Sv32: Page-Based 32-bit Virtual-Memory Systems* : *Virtual Address Translation Process*
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 14 30 42
+
+   * - Coverpoint
+     - Applies to
+     - Bins
+     - Purpose
+   * - accessXmodeXpage_sizeXresult
+     - The translation reached a leaf
+     - <access>_<mode>_<page size>_<result> : fetch, load or store; S or U; each page size of
+       the scheme; translated, page_fault or access_fault. 36 bins for sv32, 54 for sv39, 72
+       for sv48, 90 for sv57
+     - A superpage is translated by fewer levels, and a processor may cache and check it apart
+       from a page of 4K : each access is made from each mode to each size, and is translated,
+       refused by the leaf (a page fault), and refused by physical memory protection after it
+       (an access fault). A page fault found before a leaf, and an access fault of a page table
+       entry, have no page size, and so no bin : they are covered by fault and fault_level
+
 Limits
 ------
 
@@ -207,6 +235,10 @@ PRIVILEGES = ["user_page_from_u", "user_page_from_s_sum", "user_page_from_s", "u
 # The reasons for a page fault which are found at a leaf, in the order they are looked for
 AT_LEAF = ["permission", "user_page", "supervisor_page", "misaligned_superpage", "accessed", "dirty"]
 
+ACCESSES = ["fetch", "load", "store"]
+RESULTS = ["translated", "page_fault", "access_fault"]
+CROSS = "accessXmodeXpage_sizeXresult"
+
 
 class Translation(AccessCoverPackage):
 
@@ -240,6 +272,10 @@ class Translation(AccessCoverPackage):
                 "fault_level": [f"level_{i}" for i in range(levels)],
                 "address": ["low", "high"] if scheme != "sv32" else [],
                 "fetch": ["one_page"] + (["two_pages", "second_page_fault"] if "C" in EXTENSIONS else []),
+            })
+
+            self.group(f"{GROUP}/cross/{scheme}", {
+                CROSS: [f"{kind}_{mode}_{size}_{result}" for kind in ACCESSES for mode in ("S", "U") for size in PAGE_SIZES[scheme] for result in RESULTS],
             })
 
     def sample(self, trace : Trace) -> None:
@@ -308,6 +344,11 @@ class Translation(AccessCoverPackage):
                 values["global"] = "global" if pte & 0x20 else "not_global"
 
             self.hit(f"{GROUP}/{walk.scheme}", **values)
+
+            # The size of the page is that of the leaf : a fault found before a leaf has none
+            if walk.leaf and (fault is None or fault in AT_LEAF) and access.fault in (None, "page_fault", "access_fault"):
+                self.hit(f"{GROUP}/cross/{walk.scheme}",
+                         **{CROSS: f"{kind}_{access.privilege}_{PAGE_SIZES[walk.scheme][walk.level]}_{access.fault or 'translated'}"})
 
 
 COVERPACKAGES.append(Translation())

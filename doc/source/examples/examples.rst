@@ -61,6 +61,10 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - The memory coverage: a directed test which makes every PMP entry match in each of its ways, permit and refuse, and \
        reaches the same page through Sv39, Sv48 and Sv57 at each size, with each permission, raising each reason for a \
        page fault. The loads and stores are made from machine mode as another mode, with mstatus.MPRV.
+   * - translation
+     - The translation cross: a fetch, a load and a store from supervisor and user mode through a leaf at each level of \
+       Sv39, Sv48 and Sv57, translated, refused by the leaf and refused by PMP. The page tables are built as the test \
+       runs.
    * - smepmp
      - PMP with Smepmp: each setting of L, R, W and X of an entry with mseccfg.MML set, read, written and executed \
        from machine and supervisor mode, and memory no entry matches with MML, MMWP and both. MML and MMWP cannot be \

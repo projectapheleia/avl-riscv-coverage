@@ -41,7 +41,9 @@ Structure
     │   └── smepmp              The accesses while mseccfg.MML or MMWP was set (Smepmp)
     └── Translation             Address translation
         ├── access              Every access : whether it was translated, and MPRV
-        └── sv39, sv48, sv57    The accesses each scheme translated (sv32 in RV32)
+        ├── sv39, sv48, sv57    The accesses each scheme translated (sv32 in RV32)
+        └── cross
+            └── sv39, sv48, sv57    The access, its mode, the size of the page and the result, crossed
 
 Each file is documented with its covergroups, their coverpoints and bins. That documentation is the plan and the
 reference - the pages below are generated from it:
@@ -69,7 +71,8 @@ reference - the pages below are generated from it:
      - Memory/Translation
      - Whether an access was translated, and for each scheme: the access and its mode, the size of the page, the
        permissions of the leaf, SUM and MXR, the accessed and dirty bits, each reason for a page fault and the level it
-       was found at, both halves of the address space, and an instruction which lies across two pages
+       was found at, both halves of the address space, and an instruction which lies across two pages; and crossed,
+       each access from each mode to each size of page, translated, refused by the leaf and refused by PMP
 
 How an Access Is Known
 ----------------------

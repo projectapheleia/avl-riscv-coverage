@@ -1,0 +1,22 @@
+# The directed test of the translation cross : a fetch, a load and a store from each mode, through a
+# leaf at each level of each scheme, translated, refused by the leaf and refused by PMP
+
+# --- Every bin of each scheme
+Memory/Translation/cross : covered : 100%
+Memory/Translation/cross/sv39 : covered : 100%
+Memory/Translation/cross/sv48 : covered : 100%
+Memory/Translation/cross/sv57 : covered : 100%
+
+# --- Each access is made once
+Memory/Translation/cross/sv39 : accessXmodeXpage_sizeXresult : fetch_S_1G_translated : 1
+Memory/Translation/cross/sv48 : accessXmodeXpage_sizeXresult : load_U_512G_page_fault : 1
+Memory/Translation/cross/sv57 : accessXmodeXpage_sizeXresult : fetch_U_256T_translated : 1
+Memory/Translation/cross/sv57 : accessXmodeXpage_sizeXresult : store_S_4K_access_fault : 1
+
+# --- The page faults are of the U bit of the leaf, against the mode
+Memory/Translation/sv39 : fault : user_page : 9
+Memory/Translation/sv39 : fault : supervisor_page : 9
+Memory/Translation/sv39 : fault : invalid : 0
+
+# --- RV64 has no Sv32
+Memory/Translation/cross/sv32 : absent
