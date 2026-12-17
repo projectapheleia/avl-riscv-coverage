@@ -21,7 +21,7 @@ With SPIKE or QEMU no RTL simulation is needed. All three give what they report 
 
 - The elf file is read directly, no RISCV toolchain is needed.
 
-- Coverage of the architecture is provided for the base and extensions of the elf file: the instructions, the CSRs, memory protection and translation, transfers of control, and hazards between instructions. See [Coverage Packages](#-coverage-packages).
+- Coverage of the architecture is provided for the base and extensions of the elf file: the instructions, the CSRs, memory protection and translation, transfers of control, hazards between instructions, and the bits of the register values. See [Coverage Packages](#-coverage-packages).
 
 - Additional coverage packages can be added from the commandline.
 
@@ -122,7 +122,7 @@ The detail of each is in the documentation: [trace](doc/source/overview/trace.rs
 
 ## 🎯 Coverage Packages
 
-Five groups of coverage packages are provided in [coverage_packages](avl_riscv_coverage/coverage_packages), and all are loaded unless `--no-default-packages` is given. Each group is a top level of the report. The extensions covered are those of the elf file and `--extensions`.
+Six groups of coverage packages are provided in [coverage_packages](avl_riscv_coverage/coverage_packages), and all are loaded unless `--no-default-packages` is given. Each group is a top level of the report. The extensions covered are those of the elf file and `--extensions`.
 
 The coverage is of the architecture, not of an implementation: a CSR, field or value a processor does not have is a bin which stays open, for the user to waive.
 
@@ -133,7 +133,8 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 | [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 21 | 132 | 486 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
-| **Total** | | | **2,218** | **11,778** | **121,128** |
+| [Toggles](avl_riscv_coverage/coverage_packages/toggles) | Every bit of every register an instruction reads or writes, clear and set, by type of instruction | [toggles_plan](doc/source/coverage/toggles_plan.rst) | 23 | 48 | 6,087 |
+| **Total** | | | **2,241** | **11,826** | **127,215** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -216,6 +217,14 @@ A hazard is only counted if the write which makes it one changed the value.
 | `_registers.py` | A register the instruction before used: by type of instruction, for every operand, across a branch, jump or trap, and from an instruction which was not executed | 101 | 211 | 1,845 |
 | `_memory.py` | Memory the instruction before accessed, at least one of the two writing it | 4 | 13 | 44 |
 | `_csr.py` | A CSR the instruction before wrote: read by a CSR instruction, or used without being named (rounding mode, flags, the state a trap return restores) | 1 | 5 | 19 |
+
+### Toggles
+
+A bit of a data path stuck at 0 or 1 is never seen while the values passing through it leave it unchanged. Covered by type of instruction, as the hazards are: a bit is carried by the unit which executes the instruction.
+
+| Package | Covers | Covergroups | Coverpoints | Bins |
+|---|---|--:|--:|--:|
+| `_registers.py` | Every bit of every integer and floating point register operand, read or written, has been both 0 and 1, by type of instruction. A bit no instruction of the type can set (above bit 9 of fclass, the low bits of the address of an atomic, bit 0 of a return address) has no bin for being set | 23 | 48 | 6,087 |
 
 Further packages are added with `--packages`; see [packages](doc/source/packages/packages.rst) for how to write one.
 

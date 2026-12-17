@@ -1,6 +1,7 @@
-# Order of the report : the architecture, its CSRs, the protection and translation of memory, then the sequences of instructions
+# Order of the report : the architecture, its CSRs, the protection and translation of memory, the sequences of instructions, then the bits of the registers
 isa
 csr
 memory
 discontinuities
 hazards
+toggles

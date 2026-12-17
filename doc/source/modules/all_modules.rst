@@ -51,3 +51,4 @@ All Modules
    avl_riscv_coverage.coverage_packages.isa._zk
    avl_riscv_coverage.coverage_packages.memory._pmp
    avl_riscv_coverage.coverage_packages.memory._translation
+   avl_riscv_coverage.coverage_packages.toggles._registers

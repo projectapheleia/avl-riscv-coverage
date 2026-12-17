@@ -33,6 +33,9 @@ The discontinuity coverage - every transfer of control, one after another, and t
 The hazard coverage - an instruction which uses a register, memory or a CSR the instruction before it used - is described in
 :doc:`../coverage/hazards_plan`. Its packages are in ``coverage_packages/hazards``.
 
+The toggle coverage - every bit of every register an instruction reads or writes, clear and set, by type of instruction - is
+described in :doc:`../coverage/toggles_plan`. Its package is in ``coverage_packages/toggles``.
+
 Coverage of Sequences
 ---------------------
 

@@ -25,6 +25,7 @@ Apheleia Verification Library Documentation
    coverage/memory_plan
    coverage/discontinuities_plan
    coverage/hazards_plan
+   coverage/toggles_plan
    packages/packages
    examples/examples
    modules/all_modules

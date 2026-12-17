@@ -20,6 +20,9 @@ ISA/D/conversion_move/fsgnjn.d : fs2_class : quiet_nan
 ISA/D/conversion_move/fsgnjn.d : result_class : negative_zero
 ISA/D/conversion_move/fsgnjn.d : result_class : positive_zero
 ISA/D/conversion_move/fsgnjn.d : result_class : quiet_nan
+# and the bits which make a quiet NaN of zero : the exponent (52 to 62) and the quiet bit (51)
+Toggles/floating_point/float_computational : f[sd]* : bit5[1-9]_*
+Toggles/floating_point/float_computational : f[sd]* : bit6[0-2]_*
 
 # The boot rom of each leaves its own values in a1 (the address of the device tree) and a2, which
 # the test reads before it writes them : the values added are not the same, nor is whether a write changed a register
@@ -36,3 +39,7 @@ ISA/I/computational/addi : result : zero
 ISA/I/computational/addi : rs1_value : one
 ISA/I/computational/addi : rs1_value : positive
 ISA/I/computational/addi : rs1_value : zero
+# and the bits of the address of the device tree which differ, as they are read and added
+Toggles/integer/computational : r[sd]* : bit3_*
+Toggles/integer/computational : r[sd]* : bit2[1-6]_*
+Toggles/integer/computational : r[sd]* : bit31_*

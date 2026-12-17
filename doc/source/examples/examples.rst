@@ -91,6 +91,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
        and a trap return between the two, and with an instruction which those stop being executed.
+   * - toggles
+     - The toggle coverage: every bit of every register operand of every type of instruction made 0 and 1, by two values \
+       whose bits alternate. The base of a load, store or atomic instruction is given all its bits by translating its \
+       accesses through a page at each end of the address space, and the return address and target of a jump their low \
+       16 bits by jumps placed in a block aligned to 64K.
    * - discontinuities
      - The discontinuity coverage: a directed test which makes every kind of transfer of control, near and far, one \
        straight after another, and the branches in every pattern; then traps between every pair of modes, interrupts \

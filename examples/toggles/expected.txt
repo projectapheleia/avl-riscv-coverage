@@ -1,0 +1,64 @@
+# The directed test of the toggle coverage plan. Every check is of something the test does on purpose
+
+# --- Every operand of every type has had every bit clear and set, but those of an address of the program
+Toggles/floating_point : covered : 100%
+Toggles/integer/computational : covered : 100%
+Toggles/integer/multiply : covered : 100%
+Toggles/integer/divide : covered : 100%
+Toggles/integer/load : covered : 100%
+Toggles/integer/store : covered : 100%
+Toggles/integer/branch : covered : 100%
+Toggles/integer/atomic : covered : 100%
+Toggles/integer/csr : covered : 100%
+Toggles/integer/float_load : covered : 100%
+Toggles/integer/float_store : covered : 100%
+Toggles/integer/float_compare : covered : 100%
+Toggles/integer/float_convert : covered : 100%
+
+# No instruction of rv64gc without S has a register operand and the type system, vector or other
+Toggles/integer/system : absent
+Toggles/integer/vector : absent
+Toggles/integer/other : absent
+Toggles/floating_point/vector : absent
+
+# --- The base of a load is 0 once and -1 once : the two translated loads, and no other
+Toggles/integer/load : rs1 : bit0_clear : 1
+Toggles/integer/load : rs1 : bit63_set : 1
+Toggles/integer/load : rd : covered : 100%
+Toggles/integer/float_store : rs1 : bit63_set : 1
+
+# --- The bits an instruction of the type cannot set have no bin of being set
+# The address of an atomic instruction is aligned : bit 2 is set by the word at -4 alone
+Toggles/integer/atomic : rs1 : bit0_set : absent
+Toggles/integer/atomic : rs1 : bit1_set : absent
+Toggles/integer/atomic : rs1 : bit0_clear : 3
+Toggles/integer/atomic : rs1 : bit2_set : 1
+Toggles/integer/atomic : rs1 : bit63_set : 1
+
+# feq writes 0 or 1 and fclass one of ten bits : two feq which are false, and fclass of each class
+Toggles/integer/float_compare : rd : bit9_set : 1
+Toggles/integer/float_compare : rd : bit10_set : absent
+Toggles/integer/float_compare : rd : bit10_clear : 12
+Toggles/integer/float_compare : rd : bit0_clear : 11
+
+# A return address is that of an instruction, aligned to two bytes
+Toggles/integer/jump : rd : bit0_set : absent
+Toggles/integer/jump : rd : bit0_clear : >=1
+
+# --- A return address and the target of jalr : the low 16 bits from the block of jumps aligned to 64K,
+# the rest fixed by where the program is. Those are the bins left for the user to waive
+Toggles/integer/jump : rd : bit1_set : >=1
+Toggles/integer/jump : rd : bit1_clear : >=1
+Toggles/integer/jump : rd : bit15_set : 1
+Toggles/integer/jump : rd : bit15_clear : >=1
+Toggles/integer/jump : rs1 : bit0_set : 1
+Toggles/integer/jump : rs1 : bit15_set : 1
+Toggles/integer/jump : rd : bit31_clear : 0
+Toggles/integer/jump : rd : bit63_set : 0
+Toggles/integer/jump : rs1 : bit63_set : 0
+Toggles/integer/jump : rd : covered : <100%
+Toggles/integer/jump : rs1 : covered : <100%
+
+# --- fs3 is read only by the fused multiply-adds : the two of the test
+Toggles/floating_point/float_computational : fs3 : bit63_set : 1
+Toggles/floating_point/float_computational : fs3 : bit0_clear : 1
