@@ -1,0 +1,30 @@
+# The directed test of the PMP coverage with Smepmp, on spike and QEMU
+
+# --- Every bin : each setting of L, R, W and X with MML, memory no entry matches with each policy,
+# and an access an entry matches only part of
+Memory/PMP/smepmp : covered : 100%
+
+# --- MML : each setting is read, written and executed once from each mode
+# Shared code : executed by both modes. Shared data : written by supervisor mode where W is all it has
+Memory/PMP/smepmp : mml : L-WX_machine_execute : 1
+Memory/PMP/smepmp : mml : L-W-_below_machine_execute : 1
+Memory/PMP/smepmp : mml : --W-_below_machine_write : 1
+Memory/PMP/smepmp : mml : LRWX_below_machine_read : 1
+
+# --- Memory no entry matches : machine mode may read it with MML, but not execute it, and with
+# MMWP may not access it at all. Hart 1 has MMWP alone
+Memory/PMP/smepmp : no_match : mml_machine_read : 1
+Memory/PMP/smepmp : no_match : mml_machine_execute : 1
+Memory/PMP/smepmp : no_match : mmwp_machine_read : 1
+Memory/PMP/smepmp : no_match : mml_mmwp_below_machine_execute : 1
+Memory/PMP/smepmp : partial : covered : 100%
+
+# --- The rules without Smepmp are not those which decided : pmp0 decides only with MML set
+Memory/PMP/pmp0 : permission : covered : 0%
+Memory/PMP/pmp0 : applies : covered : 0%
+Memory/PMP/pmp0 : matching : napot : >=1
+
+# --- mseccfg : RLB set before any entry is locked, then MML and MMWP, which stay set
+CSR/Machine/mseccfg : RLB : 1 : 5
+CSR/Machine/mseccfg : MML : 1 : 2
+CSR/Machine/mseccfg : MMWP : 1 : 2

@@ -36,7 +36,7 @@ from ._describe import describe, descriptions, document
 from ._elf import EXECUTABLE, EXTENSIONS, INSTRUCTIONS, MEMORY, parse_elf
 from ._instr import Instruction
 from ._isa import F_REGS, FIELDS, ISA, UNKNOWN, V_REGS, X_REGS, Encoding, Operand, extract_isa, prune_isa, resolve_extensions
-from ._memory import PAGE_FAULTS, PAGE_SIZES, PMP_RULES, SCHEMES, Access, AccessCoverPackage, Pmp, Walk, access, pmp_check, pmp_count, pmp_regions, scheme_of, schemes, translate
+from ._memory import MML_PERMISSIONS, PAGE_FAULTS, PAGE_SIZES, PMP_RULES, SCHEMES, Access, AccessCoverPackage, Pmp, Walk, access, pmp_check, pmp_count, pmp_regions, scheme_of, schemes, translate
 from ._qemu import parse_qemu_log
 from ._report import read_coverage, write_report
 from ._rvfi import RvfiCoverage, RvfiItem, RvfiMonitor
@@ -158,6 +158,7 @@ __all__ = [
     "PAGE_FAULTS",
     "PAGE_SIZES",
     "PMP_RULES",
+    "MML_PERMISSIONS",
     "SCHEMES",
     "Access",
     "AccessCoverPackage",

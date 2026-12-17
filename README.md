@@ -195,7 +195,7 @@ One package for each privilege level.
 
 | Package | Covers | Covergroups | Coverpoints | Bins |
 |---|---|--:|--:|--:|
-| `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode | 17 | 85 | 297 |
+| `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode; with Smepmp, each setting of an entry against each mode and access | 17 | 85 | 297 |
 | `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, and each reason for a page fault | 4 | 47 | 189 |
 
 ### Discontinuities

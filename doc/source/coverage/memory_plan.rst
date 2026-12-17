@@ -16,6 +16,8 @@ instruction, every load and every store:
 - **physical memory protection**: each entry was the one to match an access, as each kind of region (TOR, NA4, NAPOT); it
   permitted and refused a read, a write and execution; it was locked and so applied to machine mode; it took priority
   over another; an access lay on each edge of a region, and across one
+- **Smepmp**: with mseccfg.MML set, each setting of L, R, W and X of an entry read, written and executed from machine mode
+  and from below it; memory no entry matches, with MML, MMWP and both
 - **address translation**: each scheme (Sv32; Sv39, Sv48, Sv57) translated a fetch, a load and a store, from supervisor
   and user mode, to a page of each size; a leaf of each permission was reached; each reason for a **page fault** was
   raised, at each level of the table
@@ -24,7 +26,8 @@ instruction, every load and every store:
 
 The plan follows the *Physical Memory Protection* section of the *Machine-Level ISA* chapter, and the *Sv32*, *Sv39*, *Sv48*
 and *Sv57* sections of the *Supervisor-Level ISA* chapter, of *The RISC-V Instruction Set Manual, Volume II: Privileged
-Architecture*.
+Architecture*, and the specification of Smepmp (*PMP Enhancements for memory access and execution prevention on Machine
+mode*).
 
 Structure
 ---------
@@ -34,7 +37,8 @@ Structure
     Memory
     ├── PMP                     Physical memory protection
     │   ├── access              Every access to physical memory : the rule which decided it
-    │   └── pmp0 ... pmp15      The accesses each entry decided
+    │   ├── pmp0 ... pmp15      The accesses each entry decided
+    │   └── smepmp              The accesses while mseccfg.MML or MMWP was set (Smepmp)
     └── Translation             Address translation
         ├── access              Every access : whether it was translated, and MPRV
         └── sv39, sv48, sv57    The accesses each scheme translated (sv32 in RV32)
@@ -59,7 +63,8 @@ reference - the pages below are generated from it:
      - Memory/PMP
      - The rule which decided each access (no match, not locked, permitted, denied, a partial match), where the access
        lay in the region, the size of a NAPOT region, and for each entry: how it matched, what it permitted and refused,
-       whether it was locked, and its priority
+       whether it was locked, and its priority; with Smepmp, each setting of an entry against each mode and access, and
+       memory no entry matches with each policy
    * - :doc:`_translation.py <memory/translation>`
      - Memory/Translation
      - Whether an access was translated, and for each scheme: the access and its mode, the size of the page, the
@@ -132,8 +137,8 @@ it (:doc:`memory/pmp`, :doc:`memory/translation`); those of the whole are:
   executed through a mapping other than the identity is not traced.
 - **Translation caches and address spaces.** When a translation is cached, sfence.vma and the ASID of satp are not
   covered: the model reads the page table for every access.
-- **Smepmp, the hypervisor extension, Svnapot and Svpbmt.** Not modelled. With mseccfg.MML or MMWP set no access is
-  covered by ``Memory/PMP``. An access made with virtualisation on - by a guest, by a hypervisor load or store, or by
-  machine mode with mstatus.MPRV and MPV - is translated in two stages, and nothing of it is covered.
+- **The hypervisor extension, Svnapot and Svpbmt.** Not modelled. An access made with virtualisation on - by a guest, by
+  a hypervisor load or store, or by machine mode with mstatus.MPRV and MPV - is translated in two stages, and nothing of
+  it is covered.
 - **Sequences.** Each access is covered alone: not the same page reached twice, nor an entry changed between two
   accesses.

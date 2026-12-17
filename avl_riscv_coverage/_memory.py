@@ -51,6 +51,32 @@ Why a translation raises a page fault, in the order they are looked for
 - dirty : the page is stored to and is not dirty (D is clear), and the entry is not updated
 """
 
+MML_PERMISSIONS = {
+    #  L R W X     machine   supervisor and user
+    0b0000: ("",    ""),
+    0b0001: ("",    "x"),
+    0b0010: ("rw",  "r"),      # Shared data : read and write for machine mode, read only below
+    0b0011: ("rw",  "rw"),     # Shared data
+    0b0100: ("",    "r"),
+    0b0101: ("",    "rx"),
+    0b0110: ("",    "rw"),
+    0b0111: ("",    "rwx"),
+    0b1000: ("",    ""),       # Locked and inaccessible
+    0b1001: ("x",   ""),
+    0b1010: ("x",   "x"),      # Shared code : execute only
+    0b1011: ("rx",  "x"),      # Shared code
+    0b1100: ("r",   ""),
+    0b1101: ("rx",  ""),
+    0b1110: ("rw",  ""),
+    0b1111: ("r",   "r"),      # Shared read only
+}
+"""
+What an entry permits while mseccfg.MML is set (Smepmp, *Machine Mode Lockdown*), by its L, R, W and X
+bits : r, w and x for machine mode, and for supervisor and user mode. An entry which is not locked is a
+rule of supervisor and user mode, one which is locked a rule of machine mode, and W without R makes a
+region shared by both
+"""
+
 PMP_RULES = ["m_no_match", "m_unlocked", "m_locked_permitted", "m_locked_denied", "su_no_match", "su_permitted", "su_denied", "partial"]
 """
 How physical memory protection decides an access
@@ -161,7 +187,9 @@ class Pmp:
     - position : where the access lies. In the region which matched : whole (all of it), first (from its
       first byte), last (to its last byte) or inside. With no match : below (it ends where a region
       begins) or above (it begins where a region ends), otherwise None
-    - rule : how the access was decided (:any:`PMP_RULES`)
+    - rule : how the access was decided (:any:`PMP_RULES`). None while mseccfg.MML or MMWP is set
+    - policy : which of mseccfg.MML and MMWP (Smepmp) were set : mml, mmwp or mml_mmwp. None for neither
+    - lrwx : the L, R, W and X bits of the entry which matched, as an index of :any:`MML_PERMISSIONS`
     - allowed : the access is permitted
     """
 
@@ -178,6 +206,8 @@ class Pmp:
         self.others = False
         self.position = None
         self.rule = None
+        self.policy = None
+        self.lrwx = None
         self.allowed = True
 
 
@@ -185,6 +215,10 @@ def pmp_check(state : dict[str, int], kind : str, mode : str, address : int, siz
     """
     Check an access to physical memory against the PMP entries (Privileged Architecture, *Physical
     Memory Protection* : *Priority and Matching Logic*)
+
+    With Smepmp, mseccfg changes the rules (*Machine Mode Lockdown*, *Machine Mode Whitelist Policy*).
+    With MMWP set, machine mode is refused memory which no entry matches. With MML set, it may not
+    execute it, and an entry which matches permits what :any:`MML_PERMISSIONS` gives.
 
     :param state: CSRs, by name (:any:`Trace`, ``state``)
     :type state: dict[str, int]
@@ -196,44 +230,55 @@ def pmp_check(state : dict[str, int], kind : str, mode : str, address : int, siz
     :type address: int
     :param size: Bytes accessed
     :type size: int
-    :return: How it was decided. None if there is no PMP, or it is not modelled : mseccfg changes the
-             rules (MML, MMWP)
+    :return: How it was decided. None if there is no PMP
     :rtype: Pmp | None
     """
-    if pmp_count() == 0 or state.get("mseccfg", 0) & 0x3:
+    if pmp_count() == 0:
         return None
 
     pmp = Pmp(kind, mode, address, size)
     end = address + size
+    mseccfg = state.get("mseccfg", 0)
+    mml, mmwp = bool(mseccfg & 1), bool(mseccfg & 2)
+    pmp.policy = "mml_mmwp" if mml and mmwp else "mml" if mml else "mmwp" if mmwp else None
 
     regions = pmp_regions(state)
     matches = [r for r in regions if min(end, r[4]) > max(address, r[3])]
 
     if not matches:
-        pmp.rule = "m_no_match" if mode == "M" else "su_no_match"
-        pmp.allowed = mode == "M"
+        if pmp.policy is None:
+            pmp.rule = "m_no_match" if mode == "M" else "su_no_match"
+        pmp.allowed = mode == "M" and not mmwp and not (mml and kind == "fetch")
         pmp.position = "below" if any(r[3] == end for r in regions) else "above" if any(r[4] == address for r in regions) else None
         return pmp
 
     pmp.entry, pmp.matching, cfg, pmp.base, pmp.top = matches[0]
     pmp.r, pmp.w, pmp.x, pmp.locked = bool(cfg & 1), bool(cfg & 2), bool(cfg & 4), bool(cfg & 0x80)
+    pmp.lrwx = pmp.locked << 3 | pmp.r << 2 | pmp.w << 1 | pmp.x
     pmp.others = len(matches) > 1
     pmp.partial = address < pmp.base or end > pmp.top
 
     if pmp.partial:
-        pmp.rule, pmp.allowed = "partial", False
+        pmp.rule = "partial" if pmp.policy is None else None
+        pmp.allowed = False
         return pmp
 
     first, last = address == pmp.base, end == pmp.top
     pmp.position = "whole" if first and last else "first" if first else "last" if last else "inside"
 
     permitted = {"fetch": pmp.x, "load": pmp.r, "page_table": pmp.r, "store": pmp.w}[kind]
-    if mode != "M":
+    if mml:
+        letter = {"fetch": "x", "load": "r", "page_table": "r", "store": "w"}[kind]
+        pmp.allowed = letter in MML_PERMISSIONS[pmp.lrwx][0 if mode == "M" else 1]
+    elif mode != "M":
         pmp.rule, pmp.allowed = ("su_permitted" if permitted else "su_denied"), permitted
     elif pmp.locked:
         pmp.rule, pmp.allowed = ("m_locked_permitted" if permitted else "m_locked_denied"), permitted
     else:
         pmp.rule = "m_unlocked"
+    # MMWP alone leaves what an entry which matches permits as it was, but the rules are named without it
+    if mmwp and not mml:
+        pmp.rule = None
     return pmp
 
 
@@ -511,6 +556,7 @@ __all__ = [
     "PAGE_SIZES",
     "PAGE_FAULTS",
     "PMP_RULES",
+    "MML_PERMISSIONS",
     "pmp_count",
     "schemes",
     "pmp_regions",

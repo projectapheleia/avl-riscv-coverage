@@ -90,6 +90,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [illegal](illegal) | Illegal instructions: each way an instruction is illegal, in machine and user mode, with all ones written as data and the elf also stripped |
 | [isa](isa) | The ISA coverage: a directed test of the corner cases the ISA coverage plan looks for, in machine and user mode |
 | [csr](csr) | The CSR coverage: a directed test which sweeps every CSR from each mode, and takes each exception and interrupt to machine and supervisor mode |
+| [smepmp](smepmp) | PMP with Smepmp: each setting of L, R, W and X of an entry with mseccfg.MML set, read, written and executed from machine and supervisor mode, and memory no entry matches with MML, MMWP and both, on two harts |
 | [memory](memory) | The memory coverage: a directed test which makes every PMP entry match, permit and refuse, and raises each reason for a page fault through Sv39, Sv48 and Sv57 |
 | [bitmanip](bitmanip) | Bit manipulation (Zba, Zbb, Zbc, Zbs): a directed test of what each instruction does |
 | [zicond](zicond) | Zicond: the conditional zero instructions, with each condition and value |
