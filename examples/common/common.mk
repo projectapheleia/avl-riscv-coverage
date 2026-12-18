@@ -49,6 +49,8 @@ LOG      ?= $(TEST)$(if $(filter qemu,$(SIM)),.qemu).log
 # Coverage options
 EXTENSIONS ?=
 PACKAGES   ?=
+# Exclusion files : bins the test cannot hit, left out of the coverage. spike, qemu and rvfi are those provided
+EXCLUDE    ?=
 COVERAGE_FLAGS ?= --html --verbose
 
 # What 'make sim' builds
@@ -125,9 +127,9 @@ $(LOG): $(TEST).elf | check-spike
 	$(SPIKE) -l --log-commits --log=$@ --isa=$(ISA) -p$(HARTS) $(SPIKE_FLAGS) $<
 endif
 
-$(OUTPUT)/coverage.json: $(TEST).elf $(LOG) $(wildcard $(addsuffix /*.py,$(PACKAGES))) | check-coverage
+$(OUTPUT)/coverage.json: $(TEST).elf $(LOG) $(wildcard $(addsuffix /*.py,$(PACKAGES))) $(wildcard $(EXCLUDE)) | check-coverage
 	$(COVERAGE) --elf $(TEST).elf --trace $(LOG) --output $(OUTPUT) \
-		$(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(PACKAGES),--packages $(PACKAGES)) $(COVERAGE_FLAGS)
+		$(if $(EXTENSIONS),--extensions $(EXTENSIONS)) $(if $(PACKAGES),--packages $(PACKAGES)) $(if $(EXCLUDE),--exclude $(EXCLUDE)) $(COVERAGE_FLAGS)
 
 clean::
 	rm -rf $(TEST).elf $(TEST).log $(TEST).qemu.log $(TEST).qemu.log.failed $(OUTPUT) output output_qemu

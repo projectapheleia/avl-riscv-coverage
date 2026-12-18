@@ -1,0 +1,4 @@
+# The bins this processor cannot hit, beside those its simulator cannot (spike or qemu, the Makefile)
+
+# The memory of the processor has no hole : a load or store never raises an access fault
+ISA/*/load_store/* : exception : access_fault

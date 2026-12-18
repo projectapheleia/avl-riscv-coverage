@@ -1,0 +1,14 @@
+# The bins a test run on spike cannot hit, whatever the test
+#
+#   avl-riscv-coverage --exclude spike ...
+#
+# Each line is <covergroup> : <coverpoint> : <bin>, each of which can hold the wildcards * ? and [...].
+# The comment before a set of lines is the reason they are excluded (avl_riscv_coverage._exclusions).
+#
+# spike logs all that the coverage needs (-l --log-commits), so it is what spike does, not what it logs,
+# which leaves a bin out of reach.
+
+# spike traps a load or store which is not aligned, unless its isa has Zicclsm (--isa=rv64gc_zicclsm).
+# Two aligned accesses either hold one another or share no byte, so two which share some bytes and
+# not others need a misaligned access which completed. Remove this line for a spike run with Zicclsm
+Hazards/memory/* : overlap : partial

@@ -9,6 +9,7 @@ All Modules
    avl_riscv_coverage._csrs
    avl_riscv_coverage._describe
    avl_riscv_coverage._elf
+   avl_riscv_coverage._exclusions
    avl_riscv_coverage._instr
    avl_riscv_coverage._isa
    avl_riscv_coverage._memory

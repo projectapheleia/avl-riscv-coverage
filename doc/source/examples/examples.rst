@@ -144,6 +144,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - qemu_spike
      - The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin \
        which is hit compared hit by hit. The bins which differ because the simulators do are named in differences*.txt, each with its reason.
+   * - exclusions
+     - Leaving out the bins a test cannot hit (--exclude): a misaligned load, trapped by spike and made by QEMU, with the \
+       exclusions provided for each simulator and those of the processor. Its coverage is whole on either, which it could be on neither without them.
    * - custom_package
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression

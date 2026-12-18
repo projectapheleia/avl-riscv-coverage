@@ -1,0 +1,11 @@
+# The coverage of the test, with the exclusions of its simulator and of the processor. Each line holds
+# whether it is run on spike or on QEMU
+
+# --- Whole only with the exclusions : the misaligned load traps on spike (none, address_misaligned)
+# and is made on QEMU (none). An access fault is excluded on both, and a page fault is not a bin without S
+ISA/I/load_store/ld : exception : covered : 100%
+ISA/I/load_store/ld : exception : access_fault : excluded
+ISA/I/load_store/ld : exception : access_fault : absent
+
+# --- same, inside and covers on both, and partial on QEMU, where the misaligned load is made
+Hazards/memory/load_after_store : overlap : covered : 100%

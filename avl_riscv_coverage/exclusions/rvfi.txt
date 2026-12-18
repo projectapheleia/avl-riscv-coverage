@@ -1,0 +1,145 @@
+# The bins a test whose trace is the RVFI of a core (RvfiMonitor, RvfiCoverage) cannot hit, whatever the test
+#
+#   avl-riscv-coverage-report coverage.json --exclude rvfi
+#
+# Each line is <covergroup> : <coverpoint> : <bin>, each of which can hold the wildcards * ? and [...].
+# The comment before a set of lines is the reason they are excluded (avl_riscv_coverage._exclusions).
+#
+# These are the bins which need what no RVFI gives. A CSR write is traced only for the CSRs the monitor
+# is given (csrs), so the bins which need the others are out of reach too : the fields of the CSRs, the
+# translation and protection of memory they set, the rounding mode and flags (frm, fflags), the modes
+# trap returns go to (mstatus). Which those are depends on the testbench, and they are not named here :
+# copy this file, and add them for yours.
+
+# RVFI says that an instruction trapped (rvfi_trap), not why : the exception it raised, and its trap
+# value, are not known. Whether it raised one is
+ISA/* : exception : *_fault
+ISA/* : exception : *_misaligned
+ISA/* : exception : *_instruction
+ISA/Machine/exceptions
+ISA/Machine/illegal
+ISA/H/exceptions
+ISA/H/environment_call/* : taken_to
+CSR/* : cause
+CSR/* : denied
+CSR/* : trap
+Discontinuities/trap/taken
+Discontinuities/trap/fetch
+
+# RVFI gives no trap which no instruction raised : an interrupt is not traced
+Discontinuities/trap/interrupted
+Discontinuities/transfer/interrupt
+Discontinuities/transfers : kind : interrupt
+Discontinuities/sequence/run : interrupt
+Discontinuities/sequence/consecutive : after_interrupt
+Discontinuities/sequence/consecutive : after_trap_return : interrupt
+Discontinuities/trap/return : * : resumed
+
+# An access to memory which faulted is not on the RVFI : the faults of translation and of physical memory
+# protection are not known
+Memory/Translation/sv* : result : access_fault
+Memory/Translation/sv* : result : page_fault
+Memory/Translation/sv* : fault
+Memory/Translation/sv* : fault_level
+Memory/Translation/sv* : accessed : clear_fault
+Memory/Translation/sv* : dirty : store_clear_fault
+Memory/Translation/sv* : fetch : second_page_fault
+Memory/Translation/sv* : permission : *_denied
+Memory/Translation/sv* : privilege : supervisor_page_from_u
+Memory/Translation/sv* : privilege : user_page_from_s
+Memory/Translation/sv* : privilege : user_page_fetch_from_s
+Memory/Translation/sv* : mxr : execute_only
+Memory/Translation/cross/* : * : *_access_fault
+Memory/Translation/cross/* : * : *_page_fault
+Memory/PMP/access : rule : *_denied
+Memory/PMP/access : rule : su_no_match
+Memory/PMP/access : rule : partial
+Memory/PMP/pmp* : match : partial
+Memory/PMP/pmp* : permission : *_denied
+Memory/PMP/smepmp : partial
+
+# RVFI gives the integer registers alone : the values of the floating point registers are not known. Those
+# of Zfinx, Zdinx and Zhinx, which are integer registers, are
+ISA/[FDQ]/* : fs*_class*
+ISA/[FDQ]/* : result_class
+ISA/[FDQ]/* : special
+ISA/[FDQ]/* : signs
+ISA/Zfh*/* : fs*_class*
+ISA/Zfh*/* : result_class
+ISA/Zfh*/* : special
+ISA/Zfh*/* : signs
+ISA/Zfa/* : fs*_class*
+ISA/Zfa/* : result_class
+ISA/Zfa/* : special
+ISA/Zfa/* : case
+ISA/Zfa/* : value
+ISA/Zfa/* : operands
+ISA/Zfbfmin/* : fs*_class*
+ISA/Zfbfmin/* : result_class
+Hazards/floating_point/read_after_write/*
+Hazards/floating_point/read_after_write_across/*
+Hazards/floating_point/write_after_read/*
+Hazards/floating_point/write_after_write/*
+Hazards/floating_point/registers : read_after_write
+Hazards/floating_point/registers : read_after_write_across
+Hazards/floating_point/registers : write_after_read
+Hazards/floating_point/registers : write_after_write
+Toggles/floating_point/*
+
+# RVFI gives neither the vector registers nor the vector length : the length, type, mask and elements of a
+# vector instruction are not known. A vector configuration (vsetvl) is known from its operands
+ISA/V/configuration/* : outcome
+ISA/V/configuration/* : request : *_vlmax
+ISA/V/configuration/* : request : zero
+ISA/V/* : vl
+ISA/V/[!c]* : lmul
+ISA/V/[!c]* : sew
+ISA/V/[!c]* : tail
+ISA/V/[!c]* : inactive
+ISA/V/* : emul
+ISA/V/* : vstart
+ISA/V/* : mask : all_*
+ISA/V/* : mask : mixed
+ISA/V/* : *_elements
+ISA/V/* : *_classes
+ISA/V/* : rs1_value
+ISA/V/* : fs1_class
+ISA/V/* : result
+ISA/V/* : carry_in
+ISA/V/* : selected
+ISA/V/* : count
+ISA/V/* : found
+ISA/V/* : source
+ISA/V/* : class
+ISA/V/* : index
+ISA/V/* : offset
+ISA/V/* : value
+ISA/V/* : active
+ISA/V/* : scalar
+ISA/V/* : faulting_element
+ISA/Zv*/* : vl
+ISA/Zv*/* : lmul
+ISA/Zv*/* : sew
+ISA/Zv*/* : tail
+ISA/Zv*/* : inactive
+ISA/Zv*/* : vstart
+ISA/Zv*/* : mask : all_*
+ISA/Zv*/* : mask : mixed
+ISA/Zv*/* : *_elements
+ISA/Zv*/* : *_classes
+ISA/Zv*/* : rs1_value
+ISA/Zv*/* : fs1_class
+ISA/Zv*/* : counts
+ISA/Zv*/* : amount
+ISA/Zv*/* : amounts
+ISA/Zv*/* : fit
+ISA/Zv*/* : groups
+ISA/Zv*/* : vl_groups
+Hazards/vector/read_after_write/*
+Hazards/vector/read_after_write_across/*
+Hazards/vector/write_after_read/*
+Hazards/vector/write_after_write/*
+Hazards/vector/registers : read_after_write
+Hazards/vector/registers : read_after_write_across
+Hazards/vector/registers : write_after_read
+Hazards/vector/registers : write_after_write

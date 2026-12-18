@@ -1,0 +1,117 @@
+# The bins a test run on QEMU cannot hit, whatever the test
+#
+#   avl-riscv-coverage --exclude qemu ...
+#
+# Each line is <covergroup> : <coverpoint> : <bin>, each of which can hold the wildcards * ? and [...].
+# The comment before a set of lines is the reason they are excluded (avl_riscv_coverage._exclusions).
+#
+# QEMU is run as the examples run it (common/common.mk) : -M spike, -d exec,cpu,fpu,int,nochain. Some
+# bins are out of reach because QEMU does not log what they need, others because of what QEMU does.
+
+# QEMU does not log the vector registers, nor vl or vtype : the length, type, mask and elements of a
+# vector instruction are not known. A vector configuration (vsetvl) is known from its operands
+ISA/V/configuration/* : outcome
+ISA/V/configuration/* : request : *_vlmax
+ISA/V/configuration/* : request : zero
+ISA/V/* : vl
+ISA/V/[!c]* : lmul
+ISA/V/[!c]* : sew
+ISA/V/[!c]* : tail
+ISA/V/[!c]* : inactive
+ISA/V/* : emul
+ISA/V/* : vstart
+ISA/V/* : mask : all_*
+ISA/V/* : mask : mixed
+ISA/V/* : *_elements
+ISA/V/* : *_classes
+ISA/V/* : rs1_value
+ISA/V/* : fs1_class
+ISA/V/* : result
+ISA/V/* : carry_in
+ISA/V/* : selected
+ISA/V/* : count
+ISA/V/* : found
+ISA/V/* : source
+ISA/V/* : class
+ISA/V/* : index
+ISA/V/* : offset
+ISA/V/* : value
+ISA/V/* : active
+ISA/V/* : scalar
+ISA/V/* : faulting_element : later
+ISA/V/* : trimmed : yes
+ISA/Zv*/* : vl
+ISA/Zv*/* : lmul
+ISA/Zv*/* : sew
+ISA/Zv*/* : tail
+ISA/Zv*/* : inactive
+ISA/Zv*/* : vstart
+ISA/Zv*/* : mask : all_*
+ISA/Zv*/* : mask : mixed
+ISA/Zv*/* : *_elements
+ISA/Zv*/* : *_classes
+ISA/Zv*/* : rs1_value
+ISA/Zv*/* : fs1_class
+ISA/Zv*/* : counts
+ISA/Zv*/* : amount
+ISA/Zv*/* : amounts
+ISA/Zv*/* : fit
+ISA/Zv*/* : groups
+ISA/Zv*/* : vl_groups
+Hazards/vector/read_after_write/*
+Hazards/vector/read_after_write_across/*
+Hazards/vector/write_after_read/*
+Hazards/vector/write_after_write/*
+Hazards/vector/registers : read_after_write
+Hazards/vector/registers : read_after_write_across
+Hazards/vector/registers : write_after_read
+Hazards/vector/registers : write_after_write
+
+# QEMU does not log the vector CSRs either : vl, vtype, vstart, vxrm, vxsat and vcsr. A CSR instruction which
+# names one is known, and each holds its reset value until it is written (vxrm rnu, vxsat clear)
+ISA/V/fixed_point/* : rounding_mode : rdn
+ISA/V/fixed_point/* : rounding_mode : rne
+ISA/V/fixed_point/* : rounding_mode : rod
+ISA/V/fixed_point/* : saturated : yes
+CSR/Unprivileged/v* : write
+CSR/Unprivileged/vl : length
+CSR/Unprivileged/vtype : v*
+CSR/Unprivileged/vstart : element
+CSR/Unprivileged/vxrm : vxrm
+CSR/Unprivileged/vxsat : vxsat
+CSR/Unprivileged/vcsr : vxrm
+CSR/Unprivileged/vcsr : vxsat
+
+# QEMU makes a load or store which is not aligned, so never raises an address-misaligned exception for
+# one. A misaligned atomic instruction (lr, sc, an AMO, Zalasr) still raises one
+ISA/*/load_store/* : exception : address_misaligned
+ISA/V/segment_load_store/* : exception : address_misaligned
+
+# QEMU has no Q : each Q instruction is illegal, so what one would do is never seen : its result, the flags it
+# raises and the memory it accesses. Its operands are, as an illegal instruction is sampled. The floating point
+# registers of QEMU are 64 bits : a bit of 64 to 127 is never set
+ISA/Q/* : result*
+ISA/Q/* : class
+ISA/Q/* : flags
+ISA/Q/* : alignment
+ISA/Q/* : exception : none
+ISA/Q/* : exception : *_fault
+Toggles/floating_point/* : * : bit6[4-9]_set
+Toggles/floating_point/* : * : bit[7-9][0-9]_set
+Toggles/floating_point/* : * : bit1[01][0-9]_set
+Toggles/floating_point/* : * : bit12[0-7]_set
+
+# QEMU has 16 performance-monitoring counters (3 to 18) : the others are not there. Their event CSRs are
+CSR/*/*hpmcounter* : register : *19
+CSR/*/*hpmcounter* : register : *19h
+CSR/*/*hpmcounter* : register : *2[0-9]
+CSR/*/*hpmcounter* : register : *2[0-9]h
+CSR/*/*hpmcounter* : register : *3[01]
+CSR/*/*hpmcounter* : register : *3[01]h
+
+# The spike machine of QEMU gives the time CSR no timer : reading it is an illegal instruction
+CSR/Unprivileged/time : access
+CSR/Unprivileged/time : mode
+
+# QEMU does not log the stores of cbo.zero : whether it changed memory is not known
+ISA/Zicboz/cache_block_zero/* : block : changed

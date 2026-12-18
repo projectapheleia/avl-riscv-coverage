@@ -10,6 +10,7 @@ from avl import Coverage
 from ._coverage import COVERPACKAGES
 from ._describe import descriptions
 from ._elf import EXTENSIONS, INSTRUCTIONS, parse_elf
+from ._exclusions import exclude_file, read_exclusions, warnings
 from ._isa import ISA, extract_isa
 from ._report import write_report
 from ._setup import PACKAGES, REFERENCE, load_packages, sample
@@ -39,6 +40,8 @@ def main():
                         "or of QEMU (one-insn-per-tb, -d exec,int,nochain, with cpu,fpu for the same)")
     parser.add_argument("--simulator", choices=list(SIMULATORS), default=None, help="Simulator which wrote the trace (default: told from the trace)")
     parser.add_argument("--output", default="output", help="Output directory for report")
+    parser.add_argument("--exclude", nargs="*", action="extend", default=[], help="Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. "
+                        "A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit")
     parser.add_argument("--html", action="store_true", help="Generate the hierarchical HTML report (<output>/html/index.html)")
     parser.add_argument("--verbose", action="store_true", help="Verbose messages")
 
@@ -50,6 +53,12 @@ def main():
 
     # Parse ISA
     # Creates reference dict for all encodings supported
+    # Read the exclusions first : a mistake in one is found before the trace is read
+    try:
+        exclusions = read_exclusions(args.exclude)
+    except (OSError, ValueError) as e:
+        _fail_(str(e))
+
     verbose(f"Parsing reference json file : {args.ref} ... ", end="")
 
     if args.ref is None or not os.path.exists(args.ref):
@@ -139,6 +148,7 @@ def main():
         atexit.unregister(Coverage().__at_exit__)
 
         Path("coverage.json").replace(Path(os.path.join(args.output, "coverage.json")))
+        excluded = exclude_file(os.path.join(args.output, "coverage.json"), exclusions)
 
         # What each level, covergroup and coverpoint is for. Not a .json : avl-coverage-analysis reads every .json as coverage
         groups = {}
@@ -153,6 +163,12 @@ def main():
         _fail_(f"failed to relocate coverage.json to {args.output} : {e}")
 
     verbose("OK")
+
+    if exclusions:
+        unused = sum(1 for e in exclusions if not e.matched)
+        verbose(f"Excluded {len(excluded)} bins, to {args.output}/coverage.excluded ({unused} of {len(exclusions)} exclusions name no bin of this elf)")
+        for w in warnings(exclusions):
+            print(f"WARNING : {w}")
 
     # Generate report
     if args.html:

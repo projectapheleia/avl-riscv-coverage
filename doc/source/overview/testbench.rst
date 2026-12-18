@@ -80,7 +80,8 @@ coverage component, and the monitors read their Factory variables when they are 
 
 5. **Report the coverage.** coverage.json is written in the directory the simulation runs in, when
    it ends. Make the html report from it, or merge it with the coverage of other runs, with
-   ``avl-riscv-coverage-report`` (:doc:`report`).
+   ``avl-riscv-coverage-report`` (:doc:`report`). ``--exclude rvfi`` leaves out the bins no RVFI can
+   hit (:doc:`exclusions`).
 
 This snippet shows the coverage wiring. Add it to an existing environment whose run phase drives the
 clock, resets the core and holds an objection until the program finishes.
@@ -126,6 +127,10 @@ unknown, so is not covered, rather than taken to be zero :
   has only the integer registers
 - CSR writes, except to the CSRs the monitor is given. The bits of a CSR a write neither writes nor
   reads keep the value the trace last had
+
+The bins these leave out of reach whatever the test are named in the exclusion file ``rvfi``
+(:doc:`exclusions`), which the report takes : ``avl-riscv-coverage-report coverage.json --exclude rvfi``.
+Those which need a CSR the monitor is not given depend on the testbench, and are left to it.
 
 Instructions are traced in the order of ``rvfi_order``, which counts from 0 after reset. A load is traced at the address its base
 register and offset give, as a core may give the mask of the whole word for a narrower load

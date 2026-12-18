@@ -20,6 +20,7 @@ Apheleia Verification Library Documentation
    overview/trace
    overview/testbench
    overview/report
+   overview/exclusions
    coverage/isa_plan
    coverage/csr_plan
    coverage/memory_plan
@@ -32,7 +33,7 @@ Apheleia Verification Library Documentation
 
 .. code-block:: bash
 
-    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--html] [--verbose]
+    usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--exclude [EXCLUDE ...]] [--html] [--verbose]
 
     options:
       -h, --help            show this help message and exit
@@ -48,6 +49,8 @@ Apheleia Verification Library Documentation
       --simulator {spike,qemu}
                             Simulator which wrote the trace (default: told from the trace)
       --output OUTPUT       Output directory for report
+      --exclude [EXCLUDE ...]
+                            Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit
       --html                Generate the hierarchical HTML report (<output>/html/index.html)
       --verbose             Verbose messages
 

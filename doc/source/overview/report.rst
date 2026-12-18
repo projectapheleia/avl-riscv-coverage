@@ -46,6 +46,13 @@ coverage of a user's package is described.
 Coverage added with ``--packages`` is part of the same tree. Name its covergroups with the level they belong under
 (``pipeline/forwarding/...``); a name without a ``/`` is a covergroup at the top.
 
+Exclusions
+----------
+
+The bins excluded with ``--exclude`` (:doc:`exclusions`) are not counted. Each covergroup lists those it excluded after its
+coverpoints, with the reason each is excluded and its hits, and every level says how many it excluded. A bin which was
+excluded but hit is shown in the colour of a warning : the exclusion is to be looked at again.
+
 Several Tests
 -------------
 
@@ -56,6 +63,9 @@ Several Tests
     avl-riscv-coverage-report regression/*/coverage.json --output html --title "Regression"
 
 With more than one file the report is of all of them merged, and each test can be chosen on its own at the top of the page.
+
+``--exclude`` leaves bins out of the files reported, with those of the ``<name>.excluded`` beside each. A bin excluded from
+one test is excluded from all of them.
 
 The files are those of avl-core, and its own tools still read them. ``avl-coverage-analysis --merge --rank`` ranks tests
 by what each adds; its report lists the covergroups without the hierarchy.

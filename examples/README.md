@@ -119,6 +119,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [multicore](multicore) | Two harts in one trace |
 | [qemu](qemu) | The default flow, run on QEMU in place of spike |
 | [qemu_spike](qemu_spike) | The collection of coverage, checked to be the same from the log of spike and of QEMU: three elfs run on both, and every bin which is hit compared hit by hit (`common/compare.py`). The bins which differ because the simulators do are named in `differences*.txt`, each with its reason |
+| [exclusions](exclusions) | Leaving out the bins a test cannot hit (`--exclude`): a misaligned load, trapped by spike and made by QEMU, with the exclusions provided for each simulator and those of the processor. Its coverage is whole on either, which it could be on neither without them |
 | [custom_package](custom_package) | Adding coverage with `--packages`: branch outcomes and register dependencies, using the previous and next executed instruction |
 | [regression](regression) | Several tests: one hierarchical report of them merged (`avl-riscv-coverage-report`), and ranked with `avl-coverage-analysis` |
 | [api](api) | Using the library from python, without collecting coverage |

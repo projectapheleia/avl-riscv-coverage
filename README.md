@@ -28,7 +28,7 @@ With SPIKE or QEMU no RTL simulation is needed. All three give what they report 
 - Output is generated in AVL coverage.json and optionally rendered into a hierarchical html report, with the coverage of every level.
 
 ```sh
-usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--html] [--verbose]
+usage: avl-riscv-coverage [-h] [--ref REF] [--extensions [EXTENSIONS ...]] [--packages [PACKAGES ...]] [--no-default-packages] [--elf ELF] [--trace TRACE] [--simulator {spike,qemu}] [--output OUTPUT] [--exclude [EXCLUDE ...]] [--html] [--verbose]
 
 options:
   -h, --help            show this help message and exit
@@ -44,6 +44,8 @@ options:
   --simulator {spike,qemu}
                         Simulator which wrote the trace (default: told from the trace)
   --output OUTPUT       Output directory for report
+  --exclude [EXCLUDE ...]
+                        Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit
   --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
 ```
@@ -119,6 +121,24 @@ coverage.json is written when the simulation ends, and `avl-riscv-coverage-repor
 | Example | [basic](examples/basic) | [qemu](examples/qemu) | [rvfi](examples/rvfi) |
 
 The detail of each is in the documentation: [trace](doc/source/overview/trace.rst) for SPIKE and QEMU, [testbench](doc/source/overview/testbench.rst) for RVFI.
+
+### Exclusions
+
+A bin which no test can hit only lowers the coverage. An exclusion file names such bins, one line for each set of them, with the reason in the comment before:
+
+```text
+# The memory of the processor has no hole : a load or store never raises an access fault
+ISA/*/load_store/* : exception : access_fault
+```
+
+`--exclude` leaves them out of coverage.json, and writes them with their reasons to coverage.excluded, which the report lists apart. A file is provided for each way of collecting a trace, naming the bins it cannot hit, whatever the test: give its name in place of a path.
+
+```sh
+avl-riscv-coverage --elf test.elf --trace test.log --exclude spike exclusions.txt --html
+avl-riscv-coverage-report coverage.json --exclude rvfi
+```
+
+See [exclusions](doc/source/overview/exclusions.rst), and the [exclusions](examples/exclusions) example.
 
 ## 🎯 Coverage Packages
 

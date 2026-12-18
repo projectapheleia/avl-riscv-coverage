@@ -9,6 +9,10 @@ that of all the bins beneath it.
 It carries the Apheleia logo and colours of the avl-core reports, and reads the coverage.json avl-core writes, which
 is not changed - avl-coverage-analysis can still be
 used on the same files, to rank tests for example.
+
+The bins excluded from a coverage.json (:any:`_exclusions`), in the coverage.excluded beside it, and those
+excluded by the exclusion files given to the report, are not counted : each covergroup lists them apart,
+with the reason each is excluded and its hits.
 """
 
 import argparse
@@ -16,6 +20,8 @@ import json
 import os
 import sys
 from pathlib import Path
+
+from ._exclusions import Exclusion, exclude, read_excluded, read_exclusions, warnings
 
 SEPARATOR = "/"
 DESCRIPTIONS_SUFFIX = ".descriptions"
@@ -34,20 +40,21 @@ def _logo_() -> str:
     return logo if isinstance(logo, str) else ""
 
 
-def read_coverage(files : list[tuple[str, str]]) -> dict:
+def read_coverage(files : list[tuple[str, str]], exclusions : list[Exclusion] | None = None) -> dict:
     """
     Read coverage.json files into the data of a report
 
     :param files: (label, path) of each file - a test
     :type files: list[tuple[str, str]]
-    :return: Tests, and for each covergroup its coverpoints and the count of each bin in each test
+    :param exclusions: Bins to leave out (:any:`read_exclusions`), with those of the coverage.excluded beside each file
+    :return: Tests, for each covergroup its coverpoints and the count of each bin in each test, and the bins excluded
     :rtype: dict
     """
-    groups = {}
+    groups, excluded = {}, {}
 
     for i, (_, path) in enumerate(files):
         with open(path) as f:
-            rows = json.load(f)
+            rows, out = exclude(json.load(f), exclusions or [])
 
         for row in rows:
             points = groups.setdefault(str(row["covergroup"]), {})
@@ -55,10 +62,25 @@ def read_coverage(files : list[tuple[str, str]]) -> dict:
             at_least, counts = bins.setdefault(str(row["bin"]), (int(row.get("at_least", 1) or 1), [0] * len(files)))
             counts[i] += int(row.get("count", 0) or 0)
 
+        for row in read_excluded(path) + out:
+            group = str(row["covergroup"])
+            groups.setdefault(group, {})
+            reason, counts = excluded.setdefault(group, {}).setdefault((str(row["name"]), str(row["bin"])), (str(row.get("reason", "")), [0] * len(files)))
+            counts[i] += int(row.get("count", 0) or 0)
+
+    # A bin excluded from one test is excluded from all : its hits in the others are listed with it
+    for group, bins in excluded.items():
+        for (point, b), (_, counts) in bins.items():
+            kept = groups[group].get(point, {}).pop(b, None)
+            if kept is not None:
+                counts[:] = [x + y for x, y in zip(counts, kept[1], strict=True)]
+        groups[group] = {point: kept for point, kept in groups[group].items() if kept}
+
     return {
         "tests": [label for label, _ in files],
         "groups": [
-            {"p": path, "c": [{"n": name, "b": [[b, at_least, counts] for b, (at_least, counts) in bins.items()]} for name, bins in points.items()]}
+            {"p": path, "c": [{"n": name, "b": [[b, at_least, counts] for b, (at_least, counts) in bins.items()]} for name, bins in points.items()],
+             "x": [[point, b, reason, counts] for (point, b), (reason, counts) in excluded.get(path, {}).items()]}
             for path, points in groups.items()
         ],
     }
@@ -101,7 +123,7 @@ def summary(data : dict) -> tuple[int, int]:
     return sum(1 for _, at_least, counts in bins if sum(counts) >= at_least), len(bins)
 
 
-def write_report(files : list[tuple[str, str]], output : str, title : str = "Coverage") -> str:
+def write_report(files : list[tuple[str, str]], output : str, title : str = "Coverage", exclusions : list[Exclusion] | None = None) -> str:
     """
     Write the report of one or more coverage.json files : a single html file, with no other files needed
 
@@ -113,10 +135,11 @@ def write_report(files : list[tuple[str, str]], output : str, title : str = "Cov
     :type output: str
     :param title: Title of the report
     :type title: str
+    :param exclusions: Bins to leave out (:any:`read_exclusions`), with those of the coverage.excluded beside each file
     :return: Path of the report
     :rtype: str
     """
-    data = read_coverage(files)
+    data = read_coverage(files, exclusions)
     data["about"] = read_descriptions(files)
     data["title"] = title
     data["separator"] = SEPARATOR
@@ -137,7 +160,15 @@ def main() -> None:
     parser.add_argument("coverage", nargs="+", help="coverage.json files, or directories of them (every *.json in the directory)")
     parser.add_argument("--output", default="html", help="Output directory for the report")
     parser.add_argument("--title", default="Coverage", help="Title of the report")
+    parser.add_argument("--exclude", nargs="*", action="extend", default=[], help="Exclusion files : bins left out of the coverage, with those of the coverage.excluded "
+                        "beside each file. A file provided is given by its name : spike, qemu or rvfi")
     args = parser.parse_args()
+
+    try:
+        exclusions = read_exclusions(args.exclude)
+    except (OSError, ValueError) as e:
+        print(f"ERROR : {e}", file=sys.stderr)
+        sys.exit(1)
 
     paths = []
     for p in map(Path, args.coverage):
@@ -153,11 +184,13 @@ def main() -> None:
         labels = [p.parent.name or p.stem for p in paths]
 
     try:
-        report = write_report([(label, str(p)) for label, p in zip(labels, paths, strict=True)], args.output, args.title)
+        report = write_report([(label, str(p)) for label, p in zip(labels, paths, strict=True)], args.output, args.title, exclusions)
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"ERROR : failed to write the report : {e}", file=sys.stderr)
         sys.exit(1)
 
+    for w in warnings(exclusions):
+        print(f"WARNING : {w}")
     print(f"Report written to {report}")
 
 
@@ -242,6 +275,9 @@ td.status, th.status { white-space: nowrap; width: 1%; }
 tr.miss td { color: var(--text); }
 tr.miss td.mono { font-weight: 600; }
 .empty { color: var(--muted); padding: 1rem 0; }
+tr.excluded td { color: var(--muted); }
+tr.hit-excluded td { color: var(--warning); font-weight: 600; }
+td.reason { white-space: normal; font-size: 0.85rem; }
 
 /* Descriptions : what a level, covergroup or coverpoint is for. In full where it is the subject, one line (the rest on hover) in a table */
 p.about { margin: -0.2rem 0 1rem; max-width: 62rem; color: var(--text); }
@@ -299,15 +335,20 @@ function count(bin) { return scope < 0 ? bin[2].reduce(function (a, b) { return 
 function hit(bin) { return count(bin) >= bin[1]; }
 function pointStats(p) { var c = 0; p.b.forEach(function (b) { if (hit(b)) c++; }); return { covered: c, total: p.b.length }; }
 function compute(n) {
-  var s = { covered: 0, total: 0, groups: 0 };
-  if (n.group) { s.groups = 1; n.group.c.forEach(function (p) { var ps = pointStats(p); s.covered += ps.covered; s.total += ps.total; }); }
-  n.kids.forEach(function (k) { var ks = compute(k); s.covered += ks.covered; s.total += ks.total; s.groups += ks.groups; });
+  var s = { covered: 0, total: 0, groups: 0, excluded: 0 };
+  if (n.group) {
+    s.groups = 1;
+    s.excluded = (n.group.x || []).length;
+    n.group.c.forEach(function (p) { var ps = pointStats(p); s.covered += ps.covered; s.total += ps.total; });
+  }
+  n.kids.forEach(function (k) { var ks = compute(k); s.covered += ks.covered; s.total += ks.total; s.groups += ks.groups; s.excluded += ks.excluded; });
   n.stats = s;
   return s;
 }
 function pct(s) { return s.total ? Math.floor(1000 * s.covered / s.total) / 10 : 100; }
 function level(s) { return s.covered >= s.total ? "full" : s.covered === 0 ? "zero" : "some"; }
 function pctText(s) { return pct(s).toFixed(1) + "%"; }
+function excludedText(s) { return s.excluded ? ", " + s.excluded + " excluded" : ""; }
 var STATE = { full: "Covered", some: "Partly covered", zero: "Not covered" };
 
 /* ---- Elements ---- */
@@ -439,11 +480,13 @@ function renderDetail() {
   var head = el("div", "headline");
   head.appendChild(el("span", "big", pctText(n.stats)));
   head.appendChild(meter(n.stats));
-  head.appendChild(el("span", "of", n.stats.covered + " of " + n.stats.total + " bins covered" + (n.kids.length ? ", in " + n.stats.groups + " covergroup" + (n.stats.groups === 1 ? "" : "s") : "")));
+  var groups = n.kids.length ? ", in " + n.stats.groups + " covergroup" + (n.stats.groups === 1 ? "" : "s") : "";
+  head.appendChild(el("span", "of", n.stats.covered + " of " + n.stats.total + " bins covered" + groups + excludedText(n.stats)));
   d.appendChild(head);
 
   if (n.kids.length) d.appendChild(levelTable(n));
   if (n.group) renderGroup(n, d);
+  if (n.group) renderExcluded(n, d);
 }
 
 /* The levels beneath a level */
@@ -468,7 +511,7 @@ function levelTable(n) {
 /* A covergroup : its coverpoints, then the bins of each with the hits of each bin as a bar chart */
 function renderGroup(n, d) {
   var points = n.group.c.filter(function (p) { var s = pointStats(p); return !(holes && s.covered >= s.total); });
-  if (!points.length) { d.appendChild(el("div", "empty", "Every bin of this covergroup is covered.")); return; }
+  if (!points.length) { if (n.group.c.length || !(n.group.x || []).length) d.appendChild(el("div", "empty", "Every bin of this covergroup is covered.")); return; }
 
   var anchors = [];
   var summary = table([["Coverpoint"], ["Coverage"], ["", "num"], ["Bins covered", "num"], ["Status", "status"]]);
@@ -515,12 +558,33 @@ function renderGroup(n, d) {
   });
 }
 
+/* The bins of a covergroup which are excluded : not counted, each with the reason it is excluded. A bin hit is an exclusion to look at again */
+function renderExcluded(n, d) {
+  var x = n.group.x || [];
+  if (!x.length || holes) return;
+  var h = el("h3", "", "Excluded");
+  h.appendChild(el("small", "", x.length + " bin" + (x.length === 1 ? "" : "s") + ", not counted"));
+  d.appendChild(h);
+  var t = table([["Coverpoint"], ["Bin"], ["Hits", "num"], ["Reason"]]);
+  x.forEach(function (b) {
+    var c = scope < 0 ? b[3].reduce(function (a, v) { return a + v; }, 0) : b[3][scope];
+    var r = el("tr", c ? "hit-excluded" : "excluded");
+    cell(r, "mono", b[0]);
+    cell(r, "mono", b[1]);
+    cell(r, "num", String(c));
+    cell(r, "reason", b[2]);
+    r.title = b[0] + " : " + b[1] + (c ? " : excluded, but hit " + c + " time" + (c === 1 ? "" : "s") : " : excluded");
+    t.body.appendChild(r);
+  });
+  d.appendChild(t);
+}
+
 /* ---- Controls ---- */
 function overall() {
   var o = document.getElementById("overall");
   o.textContent = "";
   o.appendChild(el("b", "", pctText(root.stats)));
-  o.appendChild(document.createTextNode(root.stats.covered + " of " + root.stats.total + " bins covered"));
+  o.appendChild(document.createTextNode(root.stats.covered + " of " + root.stats.total + " bins covered" + excludedText(root.stats)));
 }
 function refresh() { compute(root); overall(); renderTree(); renderDetail(); }
 

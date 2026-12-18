@@ -11,6 +11,7 @@ A line of the expected file is one of
 
     <covergroup> : <coverpoint> : <bin> : <hits>      the bin was hit this many times
     <covergroup> : <coverpoint> : <bin> : absent      there is no such bin
+    <covergroup> : <coverpoint> : <bin> : excluded    the bin was excluded (coverage.excluded, beside coverage.json)
     <covergroup> : <coverpoint> : covered : <percent>%  the bins of a coverpoint
     <level> : covered : <percent>%                    the bins beneath a level of the hierarchy
     <covergroup> : <coverpoint> : absent              there is no such coverpoint
@@ -25,6 +26,7 @@ import json
 import operator
 import re
 import sys
+from pathlib import Path
 
 OPERATORS = {"==": operator.eq, ">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt, "!=": operator.ne}
 
@@ -49,6 +51,13 @@ def main() -> int:
                 key = (r["covergroup"], r["name"], r["bin"])
                 count, at_least = bins.get(key, (0, r["at_least"]))
                 bins[key] = (count + r["count"], at_least)
+
+    # Bins excluded from the coverage, written beside it
+    excluded = set()
+    for path in sys.argv[2:]:
+        sidecar = Path(path).with_suffix(".excluded")
+        if sidecar.is_file():
+            excluded |= {(r["covergroup"], r["name"], r["bin"]) for r in json.loads(sidecar.read_text())}
 
     def beneath(level):
         return [v for (cg, _, _), v in bins.items() if cg == level or cg.startswith(level + "/")]
@@ -81,6 +90,8 @@ def main() -> int:
                     else:
                         percent = 100 * sum(1 for count, at_least in point if count >= at_least) / len(point)
                         ok, actual = compare(percent, fields[3].rstrip("%")), f"{percent:.1f}% of {len(point)} bins"
+                elif len(fields) == 4 and fields[3] == "excluded":
+                    ok, actual = tuple(fields[:3]) in excluded, "present" if tuple(fields[:3]) in bins else "not excluded"
                 elif len(fields) == 4 and fields[3] == "absent":
                     ok, actual = tuple(fields[:3]) not in bins, "present"
                 elif len(fields) == 4:
