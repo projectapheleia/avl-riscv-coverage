@@ -155,7 +155,9 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        which is hit compared hit by hit. The bins which differ because the simulators do are named in differences*.txt, each with its reason.
    * - exclusions
      - Leaving out the bins a test cannot hit (--exclude): a misaligned load, trapped by spike and made by QEMU, with the \
-       exclusions provided for each simulator and those of the processor. Its coverage is whole on either, which it could be on neither without them.
+       exclusions provided for each simulator and those of the processor. Its coverage is whole on either, which it could be on neither without them. \
+       With V: the fields of a vector CSR read back on both, and the fixed point rounding mode, known on spike once vxrm is written and \
+       never on QEMU. A check held by one simulator is in expected_spike.txt or expected_qemu.txt.
    * - custom_package
      - Adding coverage with --packages: branch outcomes and register dependencies, using the previous and next executed instruction.
    * - regression

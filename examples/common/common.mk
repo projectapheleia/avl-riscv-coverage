@@ -58,7 +58,8 @@ COVERAGE_FLAGS ?= --html --verbose
 # What 'make sim' builds
 SIM_TARGET ?= $(OUTPUT)/coverage.json
 
-# What the coverage must be : the examples check themselves, and are the tests of the tool
+# What the coverage must be : the examples check themselves, and are the tests of the tool. Several files
+# may be given, each checked (one of each simulator, beside expected.txt)
 EXPECTED ?= $(wildcard expected.txt)
 
 COMMON := $(dir $(lastword $(MAKEFILE_LIST)))

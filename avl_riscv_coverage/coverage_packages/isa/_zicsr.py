@@ -69,7 +69,8 @@ CSR against the mode it is accessed from, and whether the access is legal.
      - permitted, higher_privilege, write_read_only
      - By the address mapping conventions the access is permitted, is to a CSR of a higher
        privilege level than the mode, or is a write to a read-only CSR (bits 11:10 of the
-       address are 11)
+       address are 11). With H, supervisor mode is the hypervisor (HS) and has the level of the
+       hypervisor CSRs; VS has that of supervisor mode
    * - exception
      - All
      - none, illegal_instruction
@@ -77,12 +78,18 @@ CSR against the mode it is accessed from, and whether the access is legal.
        instruction exception
 """
 
-from avl_riscv_coverage import COVERPACKAGES, InstructionCoverPackage, modes, xlen
+from avl_riscv_coverage import COVERPACKAGES, EXTENSIONS, InstructionCoverPackage, modes, xlen
 
 XLEN = xlen()
 
 LEVELS = ["user", "supervisor", "hypervisor", "machine"]
 MODE_LEVEL = {"U": 0, "S": 1, "M": 3}
+
+
+def level(t) -> int:
+    """The privilege of the mode of an instruction, as bits 9:8 of a CSR address. With the hypervisor
+    extension supervisor mode is the hypervisor (HS), and has the hypervisor CSRs, unless virtualisation is on"""
+    return 2 if t.mode == "S" and not t.virtual and "H" in EXTENSIONS else MODE_LEVEL[t.mode]
 
 
 def writes(t) -> bool:
@@ -111,7 +118,7 @@ class Zicsr(InstructionCoverPackage):
             csr = t.instr.operands["csr"]
             if t.mode is None:
                 return None
-            if MODE_LEVEL[t.mode] < (csr >> 8) & 3:
+            if level(t) < (csr >> 8) & 3:
                 return "higher_privilege"
             return "write_read_only" if writes(t) and (csr >> 10) & 3 == 3 else "permitted"
 

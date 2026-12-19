@@ -19,5 +19,8 @@ ISA/Zvknhb/sha2/vsha2ch.vv : exception : illegal_instruction : 10
 
 # --- The round numbers
 ISA/Zvkned/aes/vaeskf1.vi : round : out_of_range : 2
+# Bit 4 of the immediate is ignored : 17 is round 1, which is in range (with the 8 configurations of round 1)
+ISA/Zvkned/aes/vaeskf1.vi : ignored_bit : set : 1
+ISA/Zvkned/aes/vaeskf1.vi : round : in_range : 9
 ISA/Zvksed/sm4/vsm4k.vi : round : covered : 100%
 ISA/Zvksh/sm3/vsm3c.vi : round : last : 1

@@ -1,0 +1,5 @@
+# What QEMU holds, beside expected.txt
+
+# QEMU does not log vxrm : the rounding mode of a fixed point instruction is never known (qemu.txt)
+ISA/V/fixed_point/vaadd.vv : rounding_mode : rdn : excluded
+ISA/V/fixed_point/vaadd.vv : rounding_mode : rnu : excluded

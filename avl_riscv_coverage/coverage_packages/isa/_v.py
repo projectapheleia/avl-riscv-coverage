@@ -231,11 +231,13 @@ multiplication, scaling shifts and narrowing clips.
    * - rounding_mode
      - Averaging, vsmul, shifts and clips
      - rnu, rne, rdn, rod
-     - The fixed point rounding mode, vxrm
+     - The fixed point rounding mode, vxrm. Only once the trace has seen vxrm or vcsr written :
+       their values from reset are not specified
    * - saturated
      - vsadd[u] vssub[u] vsmul vnclip[u]
      - no, yes
-     - A result did not fit, and vxsat was set
+     - A result did not fit, and vxsat was set. no only where the trace has shown vxsat
+       written : one which does not log it cannot tell no from a write it did not see
    * - sew, lmul, vl, tail
      - All
      - As integer arithmetic
@@ -556,6 +558,15 @@ SIGNS = ["negative", "zero", "positive"]
 VXRM = ["rnu", "rne", "rdn", "rod"]
 
 
+def vxrm(t) -> str | None:
+    """The fixed point rounding mode : of vxrm, or of vcsr, as the trace last saw it written. None before either is : its reset value is not known"""
+    if "vxrm" in t.state:
+        return VXRM[t.state["vxrm"] & 3]
+    if "vcsr" in t.state:
+        return VXRM[(t.state["vcsr"] >> 1) & 3]
+    return None
+
+
 # ---------------------------------------------------------------------------
 # What an instruction is, from its name
 # ---------------------------------------------------------------------------
@@ -710,6 +721,16 @@ class Vector(VectorCoverPackage):
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
+
+def saturated(t) -> str | None:
+    """Whether an instruction set vxsat : yes if it wrote it, no if it did not where the trace has shown vxsat written before. None
+    where it has not : a trace which does not log vxsat (QEMU, an RVFI not given it) would otherwise say no of every instruction"""
+    if not t.committed:
+        return None
+    if t.csr.get("vxsat", 0):
+        return "yes"
+    return "no" if "vxsat" in t.state or "vcsr" in t.state else None
+
 
 class Configuration(Vector):
 
@@ -878,9 +899,9 @@ class FixedPoint(IntegerArithmetic):
 
     def extra(self, mnemonic, enc, cg):
         if not re.match(r"vsaddu?\.|vssubu?\.", mnemonic):
-            self.point(cg, "rounding_mode", VXRM, lambda t: VXRM[t.state.get("vxrm", 0) & 3])
+            self.point(cg, "rounding_mode", VXRM, vxrm)
         if not re.match(r"vaaddu?\.|vasubu?\.|vssrl\.|vssra\.", mnemonic):
-            self.point(cg, "saturated", ["no", "yes"], lambda t: None if not t.committed else "yes" if t.csr.get("vxsat", 0) else "no")
+            self.point(cg, "saturated", ["no", "yes"], saturated)
 
 
 # ---------------------------------------------------------------------------

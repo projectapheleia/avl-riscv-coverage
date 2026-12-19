@@ -11,13 +11,15 @@ Discontinuities/transfers : kind : indirect_call : 3
 Discontinuities/transfers : kind : return : 6
 Discontinuities/transfers : kind : coroutine_swap : 3
 
-# --- Taken branches : both directions, 1KiB and 3KiB as well as near, to another page. A branch does not reach beyond 4KiB
+# --- Taken branches : both directions, 1KiB and 3KiB as well as near, to another page. A branch does not reach beyond
+# 4KiB. The reaches are signed : a branch of -4096 is within 4KiB, and a compressed branch of -256 within 256 bytes
 Discontinuities/transfer/taken_branch : direction : covered : 100%
-Discontinuities/transfer/taken_branch : direction : backwards : 2
+Discontinuities/transfer/taken_branch : direction : backwards : 4
 Discontinuities/transfer/taken_branch : distance : covered : 100%
-Discontinuities/transfer/taken_branch : distance : within_4k : 2
+Discontinuities/transfer/taken_branch : distance : within_4k : 3
+Discontinuities/transfer/taken_branch : distance : within_256 : 49
 Discontinuities/transfer/taken_branch : distance : beyond_4k : absent
-Discontinuities/transfer/taken_branch : page : other_page : 1
+Discontinuities/transfer/taken_branch : page : other_page : 2
 
 # The instruction a branch reached, and the one after the branch, which was not executed
 Discontinuities/transfer/taken_branch : target : jump : >=1
@@ -25,10 +27,10 @@ Discontinuities/transfer/taken_branch : target : branch : >=1
 Discontinuities/transfer/taken_branch : not_executed : divide : 1
 Discontinuities/transfer/taken_branch : not_executed : load : 1
 
-# --- Jumps : near, 3KiB and beyond 4KiB, there and back
+# --- Jumps : near, 3KiB and beyond 4KiB, there and back, and two over the branch of -4096
 Discontinuities/transfer/jump : direction : covered : 100%
 Discontinuities/transfer/jump : distance : covered : 100%
-Discontinuities/transfer/jump : distance : beyond_4k : 2
+Discontinuities/transfer/jump : distance : beyond_4k : 4
 Discontinuities/transfer/jump : page : covered : 100%
 Discontinuities/transfer/jump : not_executed : store : 1
 Discontinuities/transfer/call : direction : covered : 100%

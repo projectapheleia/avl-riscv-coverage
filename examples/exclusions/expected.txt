@@ -9,3 +9,9 @@ ISA/I/load_store/ld : exception : access_fault : absent
 
 # --- same, inside and covers on both, and partial on QEMU, where the misaligned load is made
 Hazards/memory/load_after_store : overlap : covered : 100%
+
+# --- The fields of a vector CSR are known from a read of it : QEMU, which does not log the vector CSRs,
+# has them too
+CSR/Unprivileged/vtype : vsew : 32 : >=1
+CSR/Unprivileged/vtype : vlmul : 1 : >=1
+CSR/Unprivileged/vl : length : non_zero : >=1

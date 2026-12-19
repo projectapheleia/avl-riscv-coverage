@@ -130,8 +130,9 @@ not executed.
    * - distance
      - Branches and jumps
      - within_256, within_4k, beyond_4k
-     - How far : within 256 bytes, the reach of a compressed branch; within 4KiB, that of a
-       branch; further. A branch has no bin beyond_4k
+     - How far, by the signed offset : within_256 from -256 to +255, holding the reach of a
+       compressed branch (-256 to +254); within_4k from -4096 to +4095, holding that of a branch
+       (-4096 to +4094); further. A branch has no bin beyond_4k
    * - page
      - Branches and jumps
      - same_page, other_page
@@ -222,9 +223,10 @@ class Transfers(NamedCoverPackage):
 
             if kind in MADE:
                 source, target = before.instr.pc, trace.instr.pc
-                distance = abs(target - source)
+                offset = target - source
                 values["direction"] = "backwards" if target < source else "forwards" if target > source else None
-                values["distance"] = "within_256" if distance < 256 else "within_4k" if distance < 4096 else "beyond_4k"
+                # The reaches are signed : a branch goes 4096 bytes back, and 4094 forwards
+                values["distance"] = "within_256" if -256 <= offset < 256 else "within_4k" if -4096 <= offset < 4096 else "beyond_4k"
                 values["page"] = "same_page" if target >> 12 == source >> 12 else "other_page"
 
         self.hit(f"{GROUP}/transfer/{kind}", **values)

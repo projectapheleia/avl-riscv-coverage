@@ -1,0 +1,6 @@
+# What spike holds, beside expected.txt
+
+# The rounding mode of a fixed point instruction is known once vxrm is written, not before : its value
+# from reset is not specified, and is not taken to be rnu
+ISA/V/fixed_point/vaadd.vv : rounding_mode : rdn : 1
+ISA/V/fixed_point/vaadd.vv : rounding_mode : rnu : 0

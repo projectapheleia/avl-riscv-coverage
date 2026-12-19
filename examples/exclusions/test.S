@@ -7,6 +7,9 @@
 # spike traps the misaligned load : its exception is covered, and a load which shares some bytes of
 # a store, and not others, cannot be (spike.txt). QEMU makes it : the overlap is covered, and its
 # exception cannot be (qemu.txt). An access fault cannot be on this processor (exclusions.txt).
+#
+# Then a vector configuration is read back, and a fixed point instruction made before and after vxrm
+# is written.
 
     .data
     .balign 8
@@ -34,6 +37,16 @@ main:
     sw      a1, 0(a0)
     ld      a2, 2(a0)               # Some of its bytes, and others : misaligned
     .option pop
+
+    # A vector configuration, read back : its fields are known from the reads, whichever simulator
+    vsetivli t0, 4, e32, m1, ta, ma
+    csrr    t1, vtype
+    csrr    t1, vl
+
+    # A fixed point instruction before vxrm is written, whose rounding mode is not known, then after
+    vaadd.vv v1, v2, v3
+    csrwi   vxrm, 2                             # rdn
+    vaadd.vv v1, v2, v3
 
     li      a0, 0
     ret

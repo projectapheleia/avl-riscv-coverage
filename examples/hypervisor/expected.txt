@@ -71,6 +71,11 @@ ISA/H/exceptions : VS : store_page_fault : 1
 ISA/H/exceptions : VU : store_guest_page_fault : 1
 ISA/H/exceptions : VU : breakpoint : 1
 
+# --- HS has the hypervisor CSRs : its accesses of hstatus and hgatp are permitted. Those of VS (a virtual instruction)
+# and U (an illegal one) are of a CSR of higher privilege
+ISA/Zicsr/csr_instructions/csrrs : legality : higher_privilege : 18
+ISA/Zicsr/csr_instructions/csrrc : legality : higher_privilege : 0
+
 # --- The base coverage counts VS as S, and VU as U
 ISA/H/instructions : supervisor_mode : hlv.d : >=1
 

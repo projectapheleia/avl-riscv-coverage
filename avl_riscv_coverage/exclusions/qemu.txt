@@ -68,19 +68,11 @@ Hazards/vector/registers : write_after_read
 Hazards/vector/registers : write_after_write
 
 # QEMU does not log the vector CSRs either : vl, vtype, vstart, vxrm, vxsat and vcsr. A CSR instruction which
-# names one is known, and each holds its reset value until it is written (vxrm rnu, vxsat clear)
-ISA/V/fixed_point/* : rounding_mode : rdn
-ISA/V/fixed_point/* : rounding_mode : rne
-ISA/V/fixed_point/* : rounding_mode : rod
-ISA/V/fixed_point/* : saturated : yes
+# reads one gives its fields (rd), but what is written is not known, nor the rounding mode a fixed point
+# instruction takes, nor whether it saturated : neither has a value from reset to fall back on
+ISA/V/fixed_point/* : rounding_mode
+ISA/V/fixed_point/* : saturated
 CSR/Unprivileged/v* : write
-CSR/Unprivileged/vl : length
-CSR/Unprivileged/vtype : v*
-CSR/Unprivileged/vstart : element
-CSR/Unprivileged/vxrm : vxrm
-CSR/Unprivileged/vxsat : vxsat
-CSR/Unprivileged/vcsr : vxrm
-CSR/Unprivileged/vcsr : vxsat
 
 # QEMU makes a load or store which is not aligned, so never raises an address-misaligned exception for
 # one. A misaligned atomic instruction (lr, sc, an AMO, Zalasr) still raises one

@@ -8,6 +8,7 @@
 #                      6  exceptions returned from to the same instruction and to the next;
 #                         interrupts after a store, a csr instruction, a trap return and wfi
 #                      7  an address which cannot be fetched, reached by each kind of transfer
+#                      8  the furthest a branch reaches back (-4096) and a compressed branch (-256)
 #   s_code        (S)  exceptions and interrupts to supervisor and to machine mode
 #   u_code        (U)  the same, from user mode; then a trap to supervisor mode whose handler
 #                      cannot be fetched
@@ -271,6 +272,21 @@ s_back:
 
 m_back:
     li      a7, 0
+
+    # The furthest a branch reaches back, 4096 bytes, and a compressed branch, 256 : each to a jump on
+    j       2f
+1:  j       3f
+    .fill   1023, 4, 0x00000013                 # 4092 bytes of nop, never executed
+2:  beq     zero, zero, 1b                      # -4096
+3:  li      s0, 0
+    j       5f
+    .option push
+    .option rvc
+4:  j       6f
+    .fill   126, 2, 0x0001                      # 252 bytes of c.nop, never executed
+5:  c.beqz  s0, 4b                              # -256
+    .option pop
+6:
     mv      ra, s11
     li      a0, 0
     ret

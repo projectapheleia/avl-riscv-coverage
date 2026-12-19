@@ -54,6 +54,9 @@ ISA/Zicsr/csr_instructions/csrrs : privilegeXmode : machine, U : 1
 
 # --- I : loads and stores which are misaligned or have no memory, the jalr hints, fences
 ISA/I/load_store/lh : exception : address_misaligned : 1
+# A byte is never misaligned : lb, lbu and sb have no such bin
+ISA/I/load_store/lb : exception : address_misaligned : absent
+ISA/I/load_store/sb : exception : address_misaligned : absent
 ISA/I/load_store/lw : exception : covered : 100%
 ISA/I/load_store/lw : alignment : offset_2 : 1
 ISA/I/load_store/sd : alignment : offset_4 : 1

@@ -73,6 +73,8 @@ main:
     vaeskf1.vi v8, v16, 11
     vaeskf2.vi v8, v16, 1                       # Out of range : below 2, and above 14
     vaeskf2.vi v8, v16, 15
+    vaeskf1.vi v8, v16, 17                      # Bit 4 is ignored : round 1, in range
+    vaeskf2.vi v8, v16, 18                      # ... and round 2
     .irp    round, 1, 2, 3, 4, 5, 6, 7
     vsm4k.vi v8, v16, \round
     .endr

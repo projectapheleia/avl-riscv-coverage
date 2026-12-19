@@ -190,7 +190,8 @@ can raise.
    * - exception
      - All
      - none, address_misaligned, access_fault, page_fault
-     - The exceptions of a memory access. page_fault only with S
+     - The exceptions of a memory access. page_fault only with S. A byte is never misaligned : lb,
+       lbu and sb have no address_misaligned
 
 ``ISA/I/memory_ordering/fence``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -422,7 +423,8 @@ class LoadStore(InstructionCoverPackage):
             self.value(cg, "value", 8 * size, lambda t: t.src.get("rs2", None))
             self.registers(cg, enc, ["rs1", "rs2"])
 
-        self.exception(cg, ["address_misaligned", "access_fault"] + (["page_fault"] if "S" in modes() else []))
+        # A byte is never misaligned
+        self.exception(cg, (["address_misaligned"] if size > 1 else []) + ["access_fault"] + (["page_fault"] if "S" in modes() else []))
 
 
 class MemoryOrdering(InstructionCoverPackage):

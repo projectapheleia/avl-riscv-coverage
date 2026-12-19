@@ -68,9 +68,14 @@ Coverage
    * - round
      - vaeskf1.vi vaeskf2.vi; vsm4k.vi; vsm3c.vi
      - in_range, out_of_range; 0 ... 7; zero, middle, last
-     - The round number of a key schedule. Out of range for AES - 0 or above 10 (vaeskf1), below
-       2 or above 14 (vaeskf2) - it has its top bit inverted. SM4 uses the low 3 bits, each a
-       round of 4 keys; SM3 rounds 0 to 31
+     - The round number of a key schedule. AES takes the low 4 bits of the immediate : out of
+       range - 0 or above 10 (vaeskf1), below 2 or above 14 (vaeskf2) - it has bit 3 inverted.
+       SM4 uses the low 3 bits, each a round of 4 keys; SM3 rounds 0 to 31
+   * - ignored_bit
+     - vaeskf1.vi vaeskf2.vi
+     - clear, set
+     - Bit 4 of the immediate, which AES ignores : an immediate with it set gives the round of
+       its low 4 bits
    * - exception
      - All
      - none, illegal_instruction
@@ -124,8 +129,10 @@ class Cryptography(VectorCoverPackage):
 
         op = mnemonic.split(".")[0]
         if op in ("vaeskf1", "vaeskf2"):
+            # The round is the low four bits of the immediate : bit 4 is ignored
             low, high = (1, 10) if op == "vaeskf1" else (2, 14)
-            self.point(cg, "round", ["in_range", "out_of_range"], lambda t: "in_range" if low <= t.instr.operands["zimm5"] <= high else "out_of_range")
+            self.point(cg, "round", ["in_range", "out_of_range"], lambda t: "in_range" if low <= t.instr.operands["zimm5"] & 15 <= high else "out_of_range")
+            self.point(cg, "ignored_bit", ["clear", "set"], lambda t: "set" if t.instr.operands["zimm5"] & 16 else "clear")
         elif op == "vsm4k":
             self.point(cg, "round", [str(r) for r in range(8)], lambda t: str(t.instr.operands["zimm5"] & 7))
         elif op == "vsm3c":

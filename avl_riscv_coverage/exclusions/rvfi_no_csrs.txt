@@ -42,11 +42,9 @@ ISA/V/floating_point/* : rounding_mode
 ISA/Zvfbf*/* : rounding_mode
 
 # The trace does not hold vxrm, vxsat, vl and vstart : the fixed point rounding mode and saturation, and a
-# vector access trimmed by vl or vstart. vxrm and vxsat hold their reset values (rnu, clear)
-ISA/V/fixed_point/* : rounding_mode : rdn
-ISA/V/fixed_point/* : rounding_mode : rne
-ISA/V/fixed_point/* : rounding_mode : rod
-ISA/V/fixed_point/* : saturated : yes
+# vector access trimmed by vl or vstart. Neither vxrm nor vxsat has a value from reset to fall back on
+ISA/V/fixed_point/* : rounding_mode
+ISA/V/fixed_point/* : saturated
 ISA/V/*load_store/* : trimmed : yes
 
 # The trace does not hold hstatus : the virtual modes VS and VU, which a trap return enters from
