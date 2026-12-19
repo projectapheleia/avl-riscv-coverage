@@ -127,6 +127,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        of translation, every trap return between the modes, environment calls taken to M, HS and VS, and the cache block \
        operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by \
        henvcfg and by senvcfg.
+   * - two_stage
+     - Two-stage translation: the first stage of a guest (vsatp) and the second of the hypervisor (hgatp), with every \
+       scheme of each and a leaf at each level of each, crossed; the permissions, U bit, MXR and accessed and dirty bits of \
+       each stage, with and without Svadu; every reason for a page fault and a guest page fault at each level, of the \
+       address and of an entry of the first stage.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
@@ -181,7 +186,7 @@ See :doc:`../overview/trace` for where the two simulators differ. The expected.t
 - the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page \
   where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
-- the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
+- the hypervisor and two_stage examples refuse to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
 - the vector, zvfh, bf16, zvb and zvk examples are not run on QEMU: the vector registers are not read from its log
 - the q example is not run on QEMU, which has no Q
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean

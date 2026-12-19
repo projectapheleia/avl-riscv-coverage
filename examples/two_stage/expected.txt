@@ -1,0 +1,47 @@
+# The directed test of two-stage translation : both stages of the translation of an address of a
+# guest, every case of each
+
+# --- Every bin
+Memory/Translation/two_stage : covered : 100%
+Memory/Translation/cross/two_stage : covered : 100%
+
+# --- The accesses of a guest are translated in two stages, and are none of those of one stage
+Memory/Translation/access : translation : two_stage : 195
+Memory/Translation/sv39 : result : translated : 0
+Memory/Translation/sv57 : result : translated : 0
+
+# --- Each pair of page sizes is reached once by each access, from VS
+Memory/Translation/cross/two_stage : accessXvs_page_sizeXg_page_size : fetch_256T_256T : 1
+Memory/Translation/cross/two_stage : accessXvs_page_sizeXg_page_size : load_256T_4K : 1
+Memory/Translation/cross/two_stage : accessXvs_page_sizeXg_page_size : store_2M_bare : 1
+
+# --- A load of machine mode with MPRV and MPV is made as VS
+Memory/Translation/two_stage : made_by : mprv : 1
+
+# --- MXR : vsstatus.MXR permits a load of an executable page in the first stage, and not in the second
+Memory/Translation/two_stage : vs_mxr : execute_only_vsmxr : 1
+Memory/Translation/two_stage : g_mxr : execute_only_vsmxr : 1
+Memory/Translation/two_stage : g_mxr : execute_only_mxr : 1
+
+# --- A page of VU fetched from VS is a page fault, whatever vsstatus.SUM
+Memory/Translation/two_stage : vs_privilege : user_page_fetch_from_vs : 1
+
+# --- The faults of the addresses themselves : not canonical in the first stage, beyond the 41 bits
+# of Sv39x4 in the second, and a guest physical address which needs one of the two bits more
+Memory/Translation/two_stage : vs_fault : non_canonical : 1
+Memory/Translation/two_stage : guest_fault : out_of_range : 1
+Memory/Translation/two_stage : gpa : widened : 1
+
+# --- An entry which is not valid at each level of each stage. That of the second stage at level 0 is
+# also the root of the first, which the second does not map : a guest page fault of a page table entry
+Memory/Translation/two_stage : vs_fault_level : level_4 : 1
+Memory/Translation/two_stage : guest_fault_level : level_4 : 1
+Memory/Translation/two_stage : guest_fault : invalid : 6
+Memory/Translation/two_stage : guest_fault_of : vs_page_table : 1
+
+# --- PMP refuses bad, once each stage has translated it : a load, a store and hlvx
+Memory/Translation/two_stage : result : access_fault : 3
+
+# --- The guest page faults are raised as such
+ISA/H/hypervisor_load_store/hlv.w : exception : guest_page_fault : >=1
+ISA/H/hypervisor_load_store/hlv.w : exception : page_fault : >=1

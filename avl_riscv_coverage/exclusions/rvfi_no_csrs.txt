@@ -56,6 +56,11 @@ ISA/H/* : accessed_as : V[SU]
 ISA/H/trap_return/* : transition : *V[SU]
 ISA/H/hypervisor_load_store/* : user_access : enabled
 
+# An access of a guest is made below machine mode : with no PMP entry known (pmpcfg, pmpaddr), the model
+# expects it refused, and as it was not, it is not covered. Its translation (vsatp, hgatp) is not known either
+Memory/Translation/access : translation : two_stage
+Memory/Translation/two_stage
+
 # The trace does not hold menvcfg, senvcfg and henvcfg : the cache block instructions are taken to be
 # disabled, as they are from reset
 ISA/Zicbo*/* : enable : enabled

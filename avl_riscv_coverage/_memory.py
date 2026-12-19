@@ -6,6 +6,10 @@ PMP entry matched it, which page table entries were read to translate it, or why
 those are worked out here, from the CSRs as the trace has seen them written and from the contents of
 memory, which is followed from the elf file through every store.
 
+An access made with virtualisation on (the hypervisor extension) is translated in two stages : by the
+page tables of the guest (vsatp), whose entries are themselves at guest physical addresses, then by those
+of the hypervisor (hgatp) (:any:`translate_guest`).
+
 The result is an :any:`Access` for every fetch, load and store, held by the trace element
 (:any:`Trace`, ``accesses``). What the model expects of an access is compared with what the trace
 says happened : an access they disagree about is marked (``known`` is False), and is not covered.
@@ -32,7 +36,14 @@ SCHEMES = {
 
 _SATP_MODES_ = {8: "sv39", 9: "sv48", 10: "sv57"}
 
+G_SCHEMES = {name + "x4": (levels, bits, size, width + 2) for name, (levels, bits, size, width) in SCHEMES.items()}
+"""
+The schemes of the second stage of translation of a guest (hgatp) : those of satp, whose root table
+is four times as large (16K), translating two more bits of a guest physical address
+"""
+
 PAGE_SIZES = {"sv32": ["4K", "4M"], "sv39": ["4K", "2M", "1G"], "sv48": ["4K", "2M", "1G", "512G"], "sv57": ["4K", "2M", "1G", "512G", "256T"]}
+PAGE_SIZES.update({name + "x4": sizes for name, sizes in list(PAGE_SIZES.items())})
 """The size of the page mapped by a leaf at each level of a scheme, from level 0"""
 
 PAGE_FAULTS = ["non_canonical", "invalid", "reserved", "no_leaf", "permission", "user_page", "supervisor_page", "misaligned_superpage", "accessed", "dirty"]
@@ -49,6 +60,17 @@ Why a translation raises a page fault, in the order they are looked for
 - misaligned_superpage : a leaf above the last level, whose low address bits are not zero
 - accessed : the page has not been accessed (A is clear), and the entry is not updated
 - dirty : the page is stored to and is not dirty (D is clear), and the entry is not updated
+"""
+
+GUEST_PAGE_FAULTS = ["out_of_range", "invalid", "reserved", "no_leaf", "supervisor_page", "permission", "misaligned_superpage", "accessed", "dirty"]
+"""
+Why the second stage of translation of a guest (hgatp) raises a guest page fault, in the order they are looked for
+
+- out_of_range : the guest physical address has a bit set above those the scheme translates
+- invalid, reserved, no_leaf, misaligned_superpage, accessed, dirty : as :any:`PAGE_FAULTS`. A and D
+  are updated with menvcfg.ADUE
+- supervisor_page : the leaf has U clear. Every access of the second stage is taken to be of user mode
+- permission : the page does not permit the access (R, W, X, and mstatus.MXR for a load : not vsstatus.MXR)
 """
 
 MML_PERMISSIONS = {
@@ -134,6 +156,17 @@ def schemes() -> list[str]:
         return ["sv32"]
     given = [s for s in ("sv39", "sv48", "sv57") if _has_(s.upper())]
     return given or ["sv39", "sv48", "sv57"]
+
+
+def g_schemes() -> list[str]:
+    """
+    The schemes of the second stage of translation of a guest : with the hypervisor extension, that of each
+    scheme of the processor (:any:`schemes`), four times as large at the root
+
+    :return: Schemes (sv32x4, sv39x4, sv48x4, sv57x4)
+    :rtype: list[str]
+    """
+    return [s + "x4" for s in schemes()] if _has_("H") else []
 
 
 def pmp_regions(state : dict[str, int]) -> list[tuple[int, str, int, int, int]]:
@@ -286,13 +319,15 @@ class Walk:
     """
     The translation of a virtual address
 
-    - scheme : sv32, sv39, sv48 or sv57
+    - scheme : sv32, sv39, sv48 or sv57, or for the second stage of a guest sv32x4, sv39x4, sv48x4 or sv57x4
     - entries : the page table entries read, as (physical address, value, level), from the root
+    - guest_entries : for the first stage of a guest, the guest physical address of each entry, as (address, level)
     - checks : the PMP check (:any:`Pmp`) of the read of each
     - level : the level of the last entry read. 0 is the last level, whose leaves are 4K pages
     - pte : the last entry read : the leaf, or the entry which stopped the translation. None if none was
-    - fault : why the translation raised a page fault (:any:`PAGE_FAULTS`), or pte_access if an entry
-      could not be read (an access fault). None if the address was translated
+    - fault : why the translation raised a page fault (:any:`PAGE_FAULTS`; :any:`GUEST_PAGE_FAULTS` for the
+      second stage), pte_access if an entry could not be read (an access fault), or second_stage if the
+      second stage refused an entry of the first. None if the address was translated
     - physical : the physical address, None if there was a fault
     - updated : the bits the translation set in the leaf (accessed, dirty)
     """
@@ -300,6 +335,7 @@ class Walk:
     def __init__(self, scheme : str) -> None:
         self.scheme = scheme
         self.entries = []
+        self.guest_entries = []
         self.checks = []
         self.level = None
         self.pte = None
@@ -353,26 +389,104 @@ def translate(state : dict[str, int], kind : str, mode : str, address : int, rea
     scheme = scheme_of(state)
     if scheme is None:
         return None
-
-    levels, bits, size, width = SCHEMES[scheme]
-    register_width = xlen()
     mstatus = state.get("mstatus", 0)
-    walk = Walk(scheme)
+    return _walk_(state, scheme, SCHEMES[scheme], _root_(state.get("satp", 0), scheme), kind, address, read, write,
+                  leaf=_leaf_(kind, mode, bool(mstatus & (1 << 19)), bool(mstatus & (1 << 18))), adue=_adue_(state, "menvcfg"))
 
-    # The bits above the virtual address must be copies of its highest bit
+
+def _ppn_mask_(scheme : str) -> int:
+    return (1 << 22) - 1 if scheme.startswith("sv32") else (1 << 44) - 1
+
+
+def _root_(register : int, scheme : str) -> int:
+    """The address of the root page table of satp, vsatp or hgatp. That of hgatp is 16K, and aligned to it"""
+    table = (register & _ppn_mask_(scheme)) * PAGE
+    return table & ~(4 * PAGE - 1) if scheme.endswith("x4") else table
+
+
+def _adue_(state : dict[str, int], envcfg : str) -> bool:
+    """ADUE of menvcfg or henvcfg : the processor sets the accessed and dirty bits (Svadu). In menvcfgh / henvcfgh in RV32"""
+    return bool((state.get(envcfg, 0) >> 61) & 1 if xlen() == 64 else (state.get(envcfg + "h", 0) >> 29) & 1)
+
+
+def _leaf_(kind : str, mode : str, mxr : bool, sum_ : bool, execute : bool = False) -> Callable[[int], str | None]:
+    """
+    What a leaf of the first stage says of an access : None if it permits it, or the reason for a page fault
+
+    :param kind: fetch, load or store
+    :param mode: Privilege of the access : S or U
+    :param mxr: A load may read a page which is executable
+    :param sum_: Supervisor mode may load and store a page of user mode
+    :param execute: A load which reads what may be executed, and needs X in place of R (hlvx)
+    """
+    def check(pte : int) -> str | None:
+        permitted = pte & X if kind == "fetch" or execute else {"load": pte & R or (mxr and pte & X), "store": pte & R and pte & W}[kind]
+        if not permitted:
+            return "permission"
+        if pte & U and mode == "S" and (kind == "fetch" or not sum_):
+            return "user_page"
+        if not pte & U and mode == "U":
+            return "supervisor_page"
+        return None
+    return check
+
+
+def _g_leaf_(kind : str, mxr : bool, execute : bool = False) -> Callable[[int], str | None]:
+    """What a leaf of the second stage says of an access : every access is of user mode, and only mstatus.MXR counts"""
+    def check(pte : int) -> str | None:
+        if not pte & U:
+            return "supervisor_page"
+        permitted = pte & X if kind == "fetch" or execute else {"load": pte & R or (mxr and pte & X), "store": pte & R and pte & W}[kind]
+        return None if permitted else "permission"
+    return check
+
+
+def _walk_(state : dict[str, int], scheme : str, shape : tuple[int, int, int, int], table : int, kind : str, address : int,
+           read : Callable[[int, int], int], write : Callable[[int, int, int], None] | None, leaf : Callable[[int], str | None],
+           adue : bool, entry_address : Callable[[int, str], int | None] | None = None) -> Walk:
+    """
+    The walk of the page tables of one stage of translation
+
+    :param scheme: Name of the scheme
+    :param shape: Its levels, bits translated by each, bytes of an entry, and bits of an address (:any:`SCHEMES`)
+    :param table: Address of the root table
+    :param kind: fetch, load or store
+    :param address: Address translated
+    :param leaf: What a leaf says of the access (:any:`_leaf_`), before its alignment and its A and D bits
+    :param adue: The processor sets A and D
+    :param entry_address: For the first stage of a guest, the physical address of an entry, from its guest physical address,
+                          as a load (or a store, to set A or D) : None where the second stage refused it, having marked the walk
+    :return: The walk
+    """
+    levels, bits, size, width = shape
+    register_width = xlen()
+    walk = Walk(scheme)
+    second = scheme.endswith("x4")
+
+    # The bits above a virtual address must be copies of its highest bit, and those above a guest physical address zero
     if width < register_width:
         upper = address >> (width - 1)
-        if upper not in (0, (1 << (register_width - width + 1)) - 1):
+        if second and address >> width:
+            walk.fault = "out_of_range"
+            return walk
+        if not second and upper not in (0, (1 << (register_width - width + 1)) - 1):
             walk.fault = "non_canonical"
             return walk
 
-    ppn_mask = (1 << 22) - 1 if scheme == "sv32" else (1 << 44) - 1
+    ppn_mask = _ppn_mask_(scheme)
     # Bits 63:54 of an entry are reserved without the extensions which define them
-    reserved = 0 if scheme == "sv32" else (0x3ff << 54) & ~((1 << 63 if _has_("SVNAPOT") else 0) | (3 << 61 if _has_("SVPBMT") else 0))
-    table = (state.get("satp", 0) & ppn_mask) * PAGE
+    reserved = 0 if scheme.startswith("sv32") else (0x3ff << 54) & ~((1 << 63 if _has_("SVNAPOT") else 0) | (3 << 61 if _has_("SVPBMT") else 0))
 
     for level in reversed(range(levels)):
-        entry = table + ((address >> (12 + bits * level)) & ((1 << bits) - 1)) * size
+        # The root of the second stage translates two more bits
+        index_bits = bits + (2 if second and level == levels - 1 else 0)
+        entry = table + ((address >> (12 + bits * level)) & ((1 << index_bits) - 1)) * size
+        if entry_address is not None:
+            walk.guest_entries.append((entry, level))
+            entry = entry_address(entry, "load")
+            if entry is None:
+                walk.level, walk.fault = level, "second_stage"
+                return walk
 
         check = pmp_check(state, "page_table", "S", entry, size)
         if check is not None:
@@ -402,38 +516,159 @@ def translate(state : dict[str, int], kind : str, mode : str, address : int, rea
             return walk
 
         # A leaf
-        mxr = bool(mstatus & (1 << 19))
-        permitted = {"fetch": pte & X, "load": pte & R or (mxr and pte & X), "store": pte & R and pte & W}[kind]
         ppn = (pte >> 10) & ppn_mask
-        adue = (state.get("menvcfg", 0) >> 61) & 1 if register_width == 64 else (state.get("menvcfgh", 0) >> 29) & 1
-
-        if not permitted:
-            walk.fault = "permission"
-        elif pte & U and mode == "S" and (kind == "fetch" or not mstatus & (1 << 18)):
-            walk.fault = "user_page"
-        elif not pte & U and mode == "U":
-            walk.fault = "supervisor_page"
-        elif ppn & ((1 << (bits * level)) - 1):
-            walk.fault = "misaligned_superpage"
-        elif not pte & A and not adue:
-            walk.fault = "accessed"
-        elif kind == "store" and not pte & D and not adue:
-            walk.fault = "dirty"
+        walk.fault = leaf(pte)
+        if walk.fault is None:
+            if ppn & ((1 << (bits * level)) - 1):
+                walk.fault = "misaligned_superpage"
+            elif not pte & A and not adue:
+                walk.fault = "accessed"
+            elif kind == "store" and not pte & D and not adue:
+                walk.fault = "dirty"
         if walk.fault is not None:
             return walk
 
-        # The accessed and dirty bits, set by the translation
+        # The accessed and dirty bits, set by the translation. In a guest, the entry is stored to through the second stage
         update = pte | A | (D if kind == "store" else 0)
         if update != pte:
             walk.updated = (not pte & A, kind == "store" and not pte & D)
+            if entry_address is not None and entry_address(walk.guest_entries[-1][0], "store") is None:
+                walk.fault = "second_stage"
+                return walk
             if write is not None:
-                write(entry, size, update)
+                write(walk.entries[-1][0], size, update)
 
         offset = address & ((1 << (12 + bits * level)) - 1)
         walk.physical = (ppn >> (bits * level) << (12 + bits * level)) | offset
         return walk
 
     return walk
+
+
+def g_scheme_of(state : dict[str, int]) -> str | None:
+    """
+    The scheme of the second stage of translation of a guest which hgatp selects
+
+    :param state: CSRs, by name
+    :return: Scheme (sv32x4, sv39x4, sv48x4, sv57x4), None for none (bare)
+    """
+    hgatp = state.get("hgatp", 0)
+    if xlen() == 32:
+        return "sv32x4" if hgatp >> 31 else None
+    mode = _SATP_MODES_.get(hgatp >> 60, None)
+    return mode + "x4" if mode else None
+
+
+class GuestWalk:
+    """
+    The translation of an address of a guest, in two stages : by the page tables of the guest (vsatp), then
+    by those of the hypervisor (hgatp), which also translate the guest physical address of each entry the
+    first stage reads (Privileged Architecture, *Two-Stage Address Translation*)
+
+    - vs_scheme, g_scheme : the schemes vsatp and hgatp select, None for none (bare)
+    - vs : the walk of the first stage (:any:`Walk`), None if vsatp selects no translation
+    - tables : the walks of the second stage which translated the entries of the first, in order
+    - g : the walk of the second stage which translated the address the first gave, None if hgatp selects
+      no translation or the first stage did not reach it
+    - gpa : the guest physical address, None if the first stage raised a fault
+    - physical : the physical address, None if either stage raised a fault
+    - stage : vs or g, the stage which raised a fault, None for none
+    - of : for a fault of the second stage, address (of the address the first stage gave) or vs_page_table
+      (of an entry of the first stage)
+    - fault : page_fault, guest_page_fault or access_fault, as the model expects, None for none
+    - checks : the PMP check (:any:`Pmp`) of every entry read : of the second stage for the entries of the
+      first, then of the first, then of the second for the address
+    """
+
+    def __init__(self) -> None:
+        self.vs_scheme = self.g_scheme = None
+        self.vs = None
+        self.tables = []
+        self.g = None
+        self.gpa = None
+        self.physical = None
+        self.stage = None
+        self.of = None
+        self.fault = None
+        self.checks = []
+
+    @property
+    def failed(self) -> Walk | None:
+        """The walk which raised the fault, None for none"""
+        if self.stage == "vs":
+            return self.vs
+        if self.stage == "g":
+            return self.g if self.of == "address" else self.tables[-1]
+        return None
+
+
+def translate_guest(state : dict[str, int], kind : str, mode : str, address : int, read : Callable[[int, int], int],
+                    write : Callable[[int, int, int], None] | None = None, execute : bool = False) -> GuestWalk:
+    """
+    Translate an address of a guest, in both stages (Privileged Architecture, *Two-Stage Address Translation*)
+
+    The first stage is that of satp, with vsatp, vsstatus.SUM, mstatus.MXR or vsstatus.MXR, and henvcfg.ADUE.
+    The second translates the guest physical address of each entry the first reads, as a load (and as a store
+    where it sets A or D), and of the address the first gives, as the access : every access of it is of user
+    mode, with mstatus.MXR and menvcfg.ADUE. A fault of the first stage is a page fault, of the second a guest
+    page fault, of physical memory protection an access fault.
+
+    :param state: CSRs, by name (:any:`Trace`, ``state``)
+    :param kind: fetch, load or store
+    :param mode: Privilege of the access in the guest : S (VS) or U (VU)
+    :param address: Guest virtual address
+    :param read: Function of (address, size) which reads physical memory
+    :param write: Function of (address, size, value) which writes physical memory, used where A and D are set. None to leave memory as it is
+    :param execute: A load which reads what may be executed : it needs X in place of R in both stages (hlvx)
+    :return: The translation
+    """
+    guest = GuestWalk()
+    mstatus, vsstatus = state.get("mstatus", 0), state.get("vsstatus", 0)
+    g_scheme = guest.g_scheme = g_scheme_of(state)
+    g_adue = _adue_(state, "menvcfg")
+
+    def second(gpa : int, as_kind : str, of : str) -> int | None:
+        """The physical address of a guest physical address, None if the second stage refused it"""
+        if g_scheme is None:
+            return gpa
+        walk = _walk_(state, g_scheme, G_SCHEMES[g_scheme], _root_(state.get("hgatp", 0), g_scheme), as_kind, gpa, read, write,
+                      leaf=_g_leaf_(as_kind, bool(mstatus & (1 << 19)), execute and of == "address"), adue=g_adue)
+        guest.checks += walk.checks
+        if of == "address":
+            guest.g = walk
+        else:
+            guest.tables.append(walk)
+        if walk.fault is not None:
+            guest.stage, guest.of = "g", of
+            guest.fault = "access_fault" if walk.fault == "pte_access" else "guest_page_fault"
+            return None
+        return walk.physical
+
+    vs_scheme = guest.vs_scheme = _vs_scheme_of_(state)
+    if vs_scheme is None:
+        # The guest physical address is the guest virtual address, at the width of a register
+        guest.gpa = address & ((1 << xlen()) - 1)
+    else:
+        guest.vs = _walk_(state, vs_scheme, SCHEMES[vs_scheme], _root_(state.get("vsatp", 0), vs_scheme), kind, address, read, write,
+                          leaf=_leaf_(kind, mode, bool((mstatus | vsstatus) & (1 << 19)), bool(vsstatus & (1 << 18)), execute),
+                          adue=_adue_(state, "henvcfg"), entry_address=lambda gpa, as_kind: second(gpa, as_kind, "vs_page_table"))
+        # The checks of the entries of the first stage come after those of the second stage which translated each
+        guest.checks += guest.vs.checks
+        if guest.vs.fault == "second_stage":
+            return guest
+        if guest.vs.fault is not None:
+            guest.stage = "vs"
+            guest.fault = "access_fault" if guest.vs.fault == "pte_access" else "page_fault"
+            return guest
+        guest.gpa = guest.vs.physical
+
+    guest.physical = second(guest.gpa, kind, "address")
+    return guest
+
+
+def _vs_scheme_of_(state : dict[str, int]) -> str | None:
+    """The scheme of the first stage of translation of a guest, which vsatp selects, None for none"""
+    return scheme_of({"satp": state.get("vsatp", 0)})
 
 
 class Access:
@@ -449,9 +684,16 @@ class Access:
     - mprv : the access is of machine mode, with mstatus.MPRV set
     - translation : machine (the access has the privilege of machine mode, and is not translated), bare
       (satp selects no translation) or the scheme (sv32, sv39, sv48, sv57). two_stage for an access
-      made with virtualisation on, which is not modelled : nothing more is known of it
-    - walk : the translation (:any:`Walk`), None if there was none
-    - sum, mxr : mstatus.SUM and mstatus.MXR, as the access was made
+      made with virtualisation on : translated by vsatp and hgatp
+    - walk : the translation (:any:`Walk`), None if there was none. None for an access of a guest
+    - virtual : the access is made with virtualisation on : the privilege is then VS (S) or VU (U)
+    - made_by : for an access with virtualisation on, guest (an instruction of VS or VU), hypervisor_load_store
+      (hlv, hsv) or mprv (machine mode, with mstatus.MPRV and MPV)
+    - execute : a load which reads what may be executed (hlvx)
+    - guest : the translation of an access with virtualisation on (:any:`GuestWalk`), None for any other
+    - sum, mxr : mstatus.SUM and mstatus.MXR, as the access was made. With virtualisation on, vsstatus.SUM, and
+      mstatus.MXR or vsstatus.MXR : those of the first stage
+    - mstatus_mxr : mstatus.MXR, which is that of the second stage
     - physical : the physical address, None if the translation raised a fault
     - pmp : the PMP check (:any:`Pmp`) of the physical memory, None if it was not reached or there is none
     - part : for a fetch. whole, or for an instruction of four bytes which lies across two pages,
@@ -471,7 +713,11 @@ class Access:
         self.mprv = False
         self.translation = "machine"
         self.walk = None
-        self.sum = self.mxr = False
+        self.virtual = False
+        self.made_by = None
+        self.execute = False
+        self.guest = None
+        self.sum = self.mxr = self.mstatus_mxr = False
         self.physical = None
         self.pmp = None
         self.part = "whole"
@@ -482,7 +728,8 @@ class Access:
     @property
     def checks(self) -> list[Pmp]:
         """Every PMP check made for the access : of the page table entries read, then of the memory itself"""
-        return (self.walk.checks if self.walk is not None else []) + ([self.pmp] if self.pmp is not None else [])
+        tables = self.walk.checks if self.walk is not None else self.guest.checks if self.guest is not None else []
+        return tables + ([self.pmp] if self.pmp is not None else [])
 
     def __repr__(self) -> str:
         return f"Access({self.kind} {self.address:#x} {self.size} {self.mode} as {self.privilege} {self.translation} fault={self.fault} expected={self.expected})"
@@ -509,9 +756,10 @@ def access(state : dict[str, int], kind : str, address : int, size : int, mode :
     :type read: Callable
     :param write: Function of (address, size, value) which writes physical memory, None to leave it
     :type write: Callable | None
-    :param virtual: The access is made with virtualisation on : by a virtual mode, a hypervisor load or
-                    store, or machine mode with mstatus.MPRV and MPV set
-    :type virtual: bool
+    :param virtual: The access is made with virtualisation on : True by a virtual mode, hlv by a hypervisor load
+                    or store, hlvx by one which reads what may be executed, mprv by machine mode with mstatus.MPRV
+                    and MPV set. False for any other
+    :type virtual: bool | str
     :return: The access
     :rtype: Access
     """
@@ -519,11 +767,26 @@ def access(state : dict[str, int], kind : str, address : int, size : int, mode :
     a = Access(kind, address, size, mode)
     a.fault = fault
     a.sum, a.mxr = bool(mstatus & (1 << 18)), bool(mstatus & (1 << 19))
+    a.mstatus_mxr = a.mxr
 
-    # Two stage translation is not modelled
+    # With virtualisation on : the privilege of the guest, translated in two stages
     if virtual:
-        a.translation = "two_stage"
-        a.known = False
+        a.virtual, a.translation, a.execute = True, "two_stage", virtual == "hlvx"
+        if virtual in ("hlv", "hlvx"):
+            a.made_by, a.privilege = "hypervisor_load_store", "S" if (state.get("hstatus", 0) >> 8) & 1 else "U"
+        elif mode == "M":
+            a.made_by, a.mprv, a.privilege = "mprv", True, _PRIVILEGES_.get((mstatus >> 11) & 3, "U")
+        else:
+            a.made_by = "guest"
+        vsstatus = state.get("vsstatus", 0)
+        a.sum, a.mxr = bool(vsstatus & (1 << 18)), bool((mstatus | vsstatus) & (1 << 19))
+        a.guest = translate_guest(state, kind, a.privilege, address, read, write if fault is None else None, a.execute)
+        a.physical, a.expected = a.guest.physical, a.guest.fault
+        if a.physical is not None:
+            a.pmp = pmp_check(state, kind, a.privilege, a.physical, size)
+            if a.pmp is not None and not a.pmp.allowed:
+                a.expected = "access_fault"
+        a.known = a.expected == a.fault
         return a
 
     # MPRV : the loads and stores of machine mode are made as the mode of MPP
@@ -555,16 +818,22 @@ __all__ = [
     "SCHEMES",
     "PAGE_SIZES",
     "PAGE_FAULTS",
+    "GUEST_PAGE_FAULTS",
+    "G_SCHEMES",
     "PMP_RULES",
     "MML_PERMISSIONS",
     "pmp_count",
     "schemes",
+    "g_schemes",
     "pmp_regions",
     "Pmp",
     "pmp_check",
     "Walk",
     "scheme_of",
     "translate",
+    "g_scheme_of",
+    "GuestWalk",
+    "translate_guest",
     "Access",
     "access",
     "AccessCoverPackage",

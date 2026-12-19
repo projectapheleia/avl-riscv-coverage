@@ -150,11 +150,11 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 |---|---|---|--:|--:|--:|
 | [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 2,147 | 10,960 | 140,507 |
 | [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 631 | 1,651 |
-| [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 24 | 135 | 702 |
+| [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 26 | 159 | 927 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
 | [Toggles](avl_riscv_coverage/coverage_packages/toggles) | Every bit of every register an instruction reads or writes, clear and set, by type of instruction | [toggles_plan](doc/source/coverage/toggles_plan.rst) | 23 | 48 | 6,087 |
-| **Total** | | | **2,409** | **12,070** | **151,442** |
+| **Total** | | | **2,411** | **12,094** | **151,667** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -224,7 +224,7 @@ One package for each privilege level.
 | Package | Covers | Covergroups | Coverpoints | Bins |
 |---|---|--:|--:|--:|
 | `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode; with Smepmp, each setting of an entry against each mode and access | 17 | 85 | 297 |
-| `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, each reason for a page fault, and each access from each mode to each size of page, translated and faulting | 7 | 50 | 405 |
+| `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, each reason for a page fault, both stages of the translation of a guest (H), and each access from each mode to each size of page, translated and faulting | 9 | 74 | 630 |
 
 ### Discontinuities
 

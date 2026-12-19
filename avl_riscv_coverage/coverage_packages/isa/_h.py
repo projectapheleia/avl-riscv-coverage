@@ -209,9 +209,9 @@ Every synchronous exception an instruction which was fetched can raise in a gues
 Limits
 ~~~~~~
 
-- Two stage address translation is not modelled : the memory coverage covers nothing of an
-  access made with virtualisation on. What hlvx makes of a page which can be executed but not
-  read is not covered
+- The translation of an access made with virtualisation on, in two stages, is covered by the memory
+  coverage (``Memory/Translation/two_stage``) : the stage of each page fault and guest page fault,
+  and what hlvx makes of a page which can be executed but not read
 - Interrupts of a guest are followed, to keep the mode right, and covered only in the CSRs
 - The base coverage (``ISA/<extension>/instructions``, ``ISA/Machine/exceptions``) counts VS as S
   and VU as U

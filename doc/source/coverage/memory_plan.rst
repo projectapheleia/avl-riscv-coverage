@@ -23,10 +23,15 @@ instruction, every load and every store:
   raised, at each level of the table
 - the bits of mstatus which change an access: **MPRV**, **SUM** and **MXR**
 - the **accessed and dirty** bits: set, clear and faulting, clear and set by the processor (Svadu)
+- **two-stage translation** (the hypervisor extension): the address of a guest translated by the guest (vsatp) and by
+  the hypervisor (hgatp), with every scheme of each; a leaf of each stage at each level, permissions, U bit, MXR and
+  accessed and dirty bits; each reason for a page fault and a **guest page fault**, at each level, of the address and of
+  an entry of the first stage
 
 The plan follows the *Physical Memory Protection* section of the *Machine-Level ISA* chapter, and the *Sv32*, *Sv39*, *Sv48*
-and *Sv57* sections of the *Supervisor-Level ISA* chapter, of *The RISC-V Instruction Set Manual, Volume II: Privileged
-Architecture*, and the specification of Smepmp (*PMP Enhancements for memory access and execution prevention on Machine
+and *Sv57* sections of the *Supervisor-Level ISA* chapter, the *Two-Stage Address Translation* section of the *"H"
+Extension for Hypervisor Support* chapter, of *The RISC-V Instruction Set Manual, Volume II: Privileged Architecture*,
+and the specification of Smepmp (*PMP Enhancements for memory access and execution prevention on Machine
 mode*).
 
 Structure
@@ -42,8 +47,10 @@ Structure
     └── Translation             Address translation
         ├── access              Every access : whether it was translated, and MPRV
         ├── sv39, sv48, sv57    The accesses each scheme translated (sv32 in RV32)
+        ├── two_stage           The accesses of a guest, translated in two stages (with H)
         └── cross
-            └── sv39, sv48, sv57    The access, its mode, the size of the page and the result, crossed
+            ├── sv39, sv48, sv57    The access, its mode, the size of the page and the result, crossed
+            └── two_stage           The access and the sizes of the pages of both stages, crossed
 
 Each file is documented with its covergroups, their coverpoints and bins. That documentation is the plan and the
 reference - the pages below are generated from it:
@@ -72,7 +79,9 @@ reference - the pages below are generated from it:
      - Whether an access was translated, and for each scheme: the access and its mode, the size of the page, the
        permissions of the leaf, SUM and MXR, the accessed and dirty bits, each reason for a page fault and the level it
        was found at, both halves of the address space, and an instruction which lies across two pages; and crossed,
-       each access from each mode to each size of page, translated, refused by the leaf and refused by PMP
+       each access from each mode to each size of page, translated, refused by the leaf and refused by PMP. With H, the
+       same of both stages of the translation of an address of a guest, each guest page fault, and the sizes of the
+       pages of both stages crossed
 
 How an Access Is Known
 ----------------------
@@ -81,14 +90,16 @@ A trace gives the address of an access, and the exception it raised if it raised
 matched, which page table entries were read, or why a page fault was raised: a load page fault is the same exception
 whether the page was not valid, not readable, or a page of user mode.
 
-So the tool **works it out**, as the processor does (:any:`pmp_check`, :any:`translate`), for every fetch, load and store
-of the trace:
+So the tool **works it out**, as the processor does (:any:`pmp_check`, :any:`translate`, :any:`translate_guest`), for
+every fetch, load and store of the trace:
 
 - the **CSRs** - the pmpcfg and pmpaddr registers, satp, mstatus, menvcfg - are those the trace has seen written
   (:any:`Trace`, ``state``). One which has not been written is zero, as it is from reset
 - the **page tables** are read from the contents of memory: those of the elf file, changed by every store of the trace.
   Where the processor sets an accessed or dirty bit itself, which is not a store, the model sets it too
-- the **privilege** of a load or store of machine mode is that of mstatus.MPP while mstatus.MPRV is set
+- the **privilege** of a load or store of machine mode is that of mstatus.MPP while mstatus.MPRV is set. That of an access
+  made with virtualisation on is that of the guest : the mode of the instruction (VS, VU), hstatus.SPVP for a hypervisor
+  load or store, or mstatus.MPP with MPRV and MPV. Virtualisation is followed from the traps and trap returns
 
 The result is an :any:`Access` for each, held by the trace element (``accesses``): the privilege it was made with, the
 translation (:any:`Walk`) with every entry read, the leaf and the reason for a fault, the physical address, and the PMP check
@@ -125,6 +136,8 @@ What the trace cannot say is given to the tool:
      - The schemes an RV64 processor has, if not all three
    * - ``--extensions SVADU``
      - The bins of an accessed or dirty bit set by the processor
+   * - ``--extensions H``
+     - The hypervisor extension, and so two-stage translation
    * - ``AVL_RISCV_PMP_ENTRIES`` (environment)
      - The number of PMP entries, if not 16: 8 to 64, or 0 for none
 
@@ -140,8 +153,8 @@ it (:doc:`memory/pmp`, :doc:`memory/translation`); those of the whole are:
   executed through a mapping other than the identity is not traced.
 - **Translation caches and address spaces.** When a translation is cached, sfence.vma and the ASID of satp are not
   covered: the model reads the page table for every access.
-- **The hypervisor extension, Svnapot and Svpbmt.** Not modelled. An access made with virtualisation on - by a guest, by
-  a hypervisor load or store, or by machine mode with mstatus.MPRV and MPV - is translated in two stages, and nothing of
-  it is covered.
+- **Svnapot and Svpbmt.** Not modelled: with these, their bits of an entry are not reserved.
+- **The trap values of a guest page fault.** htval, mtval2 and htinst are not compared with the model
+  (:doc:`memory/translation`).
 - **Sequences.** Each access is covered alone: not the same page reached twice, nor an entry changed between two
   accesses.

@@ -57,6 +57,23 @@ Memory/PMP/access : rule : partial
 Memory/PMP/pmp* : match : partial
 Memory/PMP/pmp* : permission : *_denied
 Memory/PMP/smepmp : partial
+Memory/Translation/two_stage : result : page_fault
+Memory/Translation/two_stage : result : guest_page_fault
+Memory/Translation/two_stage : result : access_fault
+Memory/Translation/two_stage : vs_fault
+Memory/Translation/two_stage : vs_fault_level
+Memory/Translation/two_stage : guest_fault
+Memory/Translation/two_stage : guest_fault_level
+Memory/Translation/two_stage : guest_fault_of
+Memory/Translation/two_stage : *_permission : *_denied
+Memory/Translation/two_stage : vs_privilege : supervisor_page_from_vu
+Memory/Translation/two_stage : vs_privilege : user_page_from_vs
+Memory/Translation/two_stage : vs_privilege : user_page_fetch_from_vs
+Memory/Translation/two_stage : *_mxr : execute_only
+Memory/Translation/two_stage : g_mxr : execute_only_vsmxr
+Memory/Translation/two_stage : *_accessed : clear_fault
+Memory/Translation/two_stage : *_dirty : store_clear_fault
+Memory/Translation/two_stage : g_user : supervisor_page
 
 # RVFI gives the integer registers alone : the values of the floating point registers are not known. Those
 # of Zfinx, Zdinx and Zhinx, which are integer registers, are

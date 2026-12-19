@@ -58,7 +58,7 @@ the two execute the test the same way, which the qemu_spike example checks. They
 
 - the isa, csr, memory, zfh and zc examples fail on QEMU, which does not trap a misaligned load or store, sets the accessed and dirty bits of a page where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
-- the hypervisor example refuses to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
+- the hypervisor and two_stage examples refuse to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
 - the vector, zvfh, bf16, zvb and zvk examples are not run on QEMU: the vector registers are not read from its log
 - the q example is not run on QEMU, which has no Q
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
@@ -115,6 +115,7 @@ ISA/I/instructions : supervisor_mode : absent
 | [zvb](zvb) | Vector bit manipulation (Zvbb, Zvbc): each instruction at each width, on the extreme values and each class of shift amount, with each configuration and mask |
 | [zvk](zvk) | Vector cryptography (Zvkg, Zvkned, Zvknhb, Zvksed, Zvksh): each instruction with whole and partial element groups, register groups too small, a SEW not allowed, and each round number |
 | [hypervisor](hypervisor) | The hypervisor extension: the hypervisor instructions in M, HS, U, VS and VU, two stage page faults, every trap return, traps taken to HS and VS, and the cache block operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by henvcfg and by senvcfg |
+| [two_stage](two_stage) | Two-stage translation: the first stage of a guest (vsatp) and the second of the hypervisor (hgatp), with every scheme of each and a leaf at each level of each, crossed; the permissions, U bit, MXR and accessed and dirty bits of each stage, with and without Svadu; every reason for a page fault and a guest page fault at each level, of the address and of an entry of the first stage |
 | [hazards](hazards) | The hazard coverage: a directed test which puts every type of instruction after every other, for each operand |
 | [toggles](toggles) | The toggle coverage: every bit of every register operand of every type of instruction made 0 and 1, with the base of a load or store given all its bits by address translation |
 | [discontinuities](discontinuities) | The discontinuity coverage: a directed test which makes every kind of transfer of control, near and far, one straight after another, and takes traps between every pair of modes, after each instruction which can let an interrupt in, and to a handler which cannot be fetched |

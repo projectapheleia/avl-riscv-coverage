@@ -263,7 +263,7 @@ def _mpv_(csrs : dict[str, int]) -> bool:
     return bool(csrs.get("mstatus", 0) >> 39 & 1 if xlen() == 64 else csrs.get("mstatush", 0) >> 7 & 1)
 
 
-def _as_guest_(csrs : dict[str, int], mode : str, mnemonic : str | None) -> bool:
+def _as_guest_(csrs : dict[str, int], mode : str, mnemonic : str | None) -> str | bool:
     """
     A load or store made with virtualisation on from a mode in which it is off : by a hypervisor
     load or store, or by machine mode with mstatus.MPRV where MPV is set and MPP is not M
@@ -271,10 +271,15 @@ def _as_guest_(csrs : dict[str, int], mode : str, mnemonic : str | None) -> bool
     :param csrs: CSRs
     :param mode: Mode of the instruction
     :param mnemonic: Instruction
-    :return: True if it is
+    :return: hlvx (a hypervisor load which reads what may be executed), hlv (any other hypervisor load or
+             store), mprv, or False if it is not
     """
     mstatus = csrs.get("mstatus", 0)
-    return (mnemonic or "").startswith(("hlv", "hsv")) or (mode == "M" and mstatus >> 17 & 1 == 1 and (mstatus >> 11) & 3 != 3 and _mpv_(csrs))
+    if (mnemonic or "").startswith("hlvx"):
+        return "hlvx"
+    if (mnemonic or "").startswith(("hlv", "hsv")):
+        return "hlv"
+    return "mprv" if mode == "M" and mstatus >> 17 & 1 == 1 and (mstatus >> 11) & 3 != 3 and _mpv_(csrs) else False
 
 
 def _lookup_(pc : int, encoding : int, stats : dict[str, int]) -> Instruction | None:
