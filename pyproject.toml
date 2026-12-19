@@ -1,6 +1,6 @@
 [project]
 name = "avl-riscv-coverage"
-version = "1.0.0"
+version = "1.1.0"
 description = "Apheleia Verification Library RISCV Coverage Framework. Collect architectural coverage from elf and trace files with no HDL intermediate"
 authors = [{name = "avl", email = "avl@projectapheleia.net"}]
 maintainers = [{name = "avl", email = "avl@projectapheleia.net"}]
