@@ -60,10 +60,12 @@ Each access to physical memory, and the rule which decided it.
      - Purpose
    * - access
      - All
-     - fetch, load, store, page_table
+     - fetch, load, store, page_table, page_table_update, execute_read
      - What the access is for. page_table (with S) is the read of a page table entry by a
        translation, which is checked as a load of supervisor mode whatever the access being
-       translated
+       translated. page_table_update (with SVADU) is the store which sets A and D in a leaf,
+       checked as a store of supervisor mode. execute_read (with H) is the load of hlvx, which
+       needs the entry to permit both reading and executing
    * - mode
      - All
      - M, S, U
@@ -216,7 +218,8 @@ GROUP = "Memory/PMP"
 MATCHING = ["tor", "na4", "napot"]
 POSITIONS = ["whole", "first", "last", "inside", "below", "above"]
 NAPOT_SIZES = ["minimum", "below_page", "page", "above_page", "all"]
-PERMISSIONS = {"fetch": "execute", "load": "read", "page_table": "read", "store": "write"}
+# The permission each kind of access needs. execute_read needs two, and is covered by Memory/Translation/two_stage
+PERMISSIONS = {"fetch": "execute", "load": "read", "page_table": "read", "store": "write", "page_table_update": "write", "execute_read": None}
 POLICIES = ["mml", "mmwp", "mml_mmwp"]
 
 
@@ -256,7 +259,8 @@ class PhysicalMemoryProtection(AccessCoverPackage):
         below = len(modes()) > 1
 
         self.group(f"{GROUP}/access", {
-            "access": ["fetch", "load", "store"] + (["page_table"] if "S" in modes() else []),
+            "access": ["fetch", "load", "store"] + (["page_table"] if "S" in modes() else []) +
+                      (["page_table_update"] if "S" in modes() and "SVADU" in EXTENSIONS else []) + (["execute_read"] if "H" in EXTENSIONS else []),
             "mode": modes(),
             "rule": [r for r in PMP_RULES if below or not r.startswith("su_")],
             "position": POSITIONS,
@@ -295,7 +299,7 @@ class PhysicalMemoryProtection(AccessCoverPackage):
                 self.hit(f"{GROUP}/access", access=check.kind, mode=check.mode, rule=check.rule, position=check.position,
                          napot_size=napot_size(check.top - check.base) if check.matching == "napot" else None)
 
-                if check.policy is not None:
+                if check.policy is not None and PERMISSIONS[check.kind] is not None:
                     level, kind = "machine" if check.mode == "M" else "below_machine", PERMISSIONS[check.kind]
                     self.hit(f"{GROUP}/smepmp", policy=check.policy,
                              mml=f"{lrwx(check.lrwx)}_{level}_{kind}" if check.policy != "mmwp" and check.entry is not None and not check.partial else None,
@@ -310,7 +314,8 @@ class PhysicalMemoryProtection(AccessCoverPackage):
                 self.hit(f"{GROUP}/pmp{check.entry}",
                          matching=check.matching,
                          match="partial" if check.partial else "whole",
-                         permission=f"{PERMISSIONS[check.kind]}_{'allowed' if check.allowed else 'denied'}" if applies and not check.partial else None,
+                         permission=f"{PERMISSIONS[check.kind]}_{'allowed' if check.allowed else 'denied'}"
+                         if applies and not check.partial and PERMISSIONS[check.kind] is not None else None,
                          applies=f"{'machine' if check.mode == 'M' else 'below_machine'}_{'locked' if check.locked else 'unlocked'}" if check.policy is None else None,
                          priority="over_another" if check.others else "only")
 

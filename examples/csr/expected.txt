@@ -76,9 +76,18 @@ CSR/Machine/mstatus : MPRV : covered : 100%
 CSR/Machine/mstatus : MBE : 1 : 0
 CSR/Machine/mstatus : SXL : 64 : >=1
 CSR/Machine/mstatus : SXL : 32 : 0
+
+# SXL and UXL are WARL and hold a width the processor has : the sweep writes all ones, and a reserved
+# value is never held, so has no bin
+CSR/Machine/mstatus : SXL : reserved : absent
+CSR/Machine/mstatus : UXL : reserved : absent
 CSR/Machine/mstatus : MPP : S : >=1
 CSR/Machine/mstatus : FS : initial : >=1
 CSR/Machine/mstatus : FS : clean : >=1
+
+# Read by the seven instructions of the sweep which read it, and by csrrs and csrrc with rd of x0 : not
+# by the csrw which puts back what it held
+CSR/Machine/mscratch : access : read : 9
 
 # mscratch holds whatever is written : it has no bin for a write which is legalised
 CSR/Machine/mscratch : write : as_written : 7

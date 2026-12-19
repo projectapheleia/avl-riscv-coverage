@@ -116,6 +116,11 @@ main:
     .irp    csr, mcycle, minstret, mhpmcounter3, mhpmevent3
     sweep   \csr
     .endr
+
+    # csrrs and csrrc read the CSR even with rd of x0, which discards the value; with rs1 of x0 they
+    # do not write it. csrrw with rd of x0 (the csrw of a sweep) does not read it
+    csrrs   zero, mscratch, zero
+    csrrc   zero, mscratch, zero
     .irp    n, NUMBERED
     csrr    t2, mhpmcounter\n
     csrr    t2, mhpmevent\n

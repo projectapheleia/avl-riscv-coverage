@@ -142,8 +142,8 @@ make a jump a call or a return.
      - Purpose
    * - direction
      - c.j c.jal c.beqz c.bnez
-     - backwards, self, forwards (jumps); backwards, forwards (branches)
-     - The sign of the offset
+     - backwards, self, forwards
+     - The sign of the offset. self : an offset of zero, to the instruction itself
    * - return_address_stack
      - c.jr c.jalr
      - none, pop (c.jr); push, pop_push, push_same (c.jalr)
@@ -365,7 +365,8 @@ class ControlTransfer(InstructionCoverPackage):
                 return "taken" if (t.src[rs1] == 0) == (mnemonic == "c.beqz") else "not_taken"
 
             cp_taken = self.point(cg, "taken", ["not_taken", "taken"], taken)
-            cp_direction = self.point(cg, "direction", ["backwards", "forwards"], lambda t: "backwards" if t.instr.operands[offset] < 0 else "forwards")
+            cp_direction = self.point(cg, "direction", ["backwards", "self", "forwards"],
+                                      lambda t: relation(t.instr.operands[offset], 0).replace("less", "backwards").replace("equal", "self").replace("greater", "forwards"))
             cg.add_covercross("takenXdirection", cp_taken, cp_direction)
             self.value(cg, "value", XLEN, lambda t: t.src.get(rs1, None))
 

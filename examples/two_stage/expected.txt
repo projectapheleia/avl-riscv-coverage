@@ -6,7 +6,7 @@ Memory/Translation/two_stage : covered : 100%
 Memory/Translation/cross/two_stage : covered : 100%
 
 # --- The accesses of a guest are translated in two stages, and are none of those of one stage
-Memory/Translation/access : translation : two_stage : 195
+Memory/Translation/access : translation : two_stage : 201
 Memory/Translation/sv39 : result : translated : 0
 Memory/Translation/sv57 : result : translated : 0
 
@@ -33,14 +33,33 @@ Memory/Translation/two_stage : guest_fault : out_of_range : 1
 Memory/Translation/two_stage : gpa : widened : 1
 
 # --- An entry which is not valid at each level of each stage. That of the second stage at level 0 is
-# also the root of the first, which the second does not map : a guest page fault of a page table entry
+# also the root of the first, which the second does not map : a guest page fault of a page table entry.
+# Two more are the stores which set A and D in an entry of the first stage, refused by the second
 Memory/Translation/two_stage : vs_fault_level : level_4 : 1
 Memory/Translation/two_stage : guest_fault_level : level_4 : 1
 Memory/Translation/two_stage : guest_fault : invalid : 6
-Memory/Translation/two_stage : guest_fault_of : vs_page_table : 1
+Memory/Translation/two_stage : guest_fault_of : vs_page_table : 3
 
-# --- PMP refuses bad, once each stage has translated it : a load, a store and hlvx
-Memory/Translation/two_stage : result : access_fault : 3
+# --- The store which sets A and D refused : in the first stage by the second, in the second by PMP. The
+# entry is not changed, so the bit is not counted as set by the processor
+Memory/Translation/two_stage : vs_accessed : clear_update_refused : 1
+Memory/Translation/two_stage : vs_dirty : store_clear_update_refused : 1
+Memory/Translation/two_stage : g_accessed : clear_update_refused : 1
+Memory/Translation/two_stage : g_dirty : store_clear_update_refused : 1
+Memory/Translation/two_stage : vs_accessed : clear_updated : 1
+
+# The stores which set A and D checked by PMP : the four made, and the two it refused. Those the second
+# stage refused never reach it
+Memory/PMP/access : access : page_table_update : 6
+
+# --- hlvx needs PMP to permit reading and executing : an entry with R alone or X alone refuses it
+Memory/Translation/two_stage : execute_read_pmp : rx : 2
+Memory/Translation/two_stage : execute_read_pmp : r_only : 1
+Memory/Translation/two_stage : execute_read_pmp : x_only : 1
+
+# --- PMP refuses bad, once each stage has translated it : a load, a store and hlvx. Then the two stores
+# which set A and D in the second stage, and hlvx of R alone and of X alone
+Memory/Translation/two_stage : result : access_fault : 7
 
 # --- The guest page faults are raised as such
 ISA/H/hypervisor_load_store/hlv.w : exception : guest_page_fault : >=1

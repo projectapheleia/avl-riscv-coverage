@@ -28,7 +28,7 @@ In order to run the examples you will need to have installed:
     make sim
 
 Each example prints ``<example>: PASSED``, or ``<example>: FAILED`` and its output. Every example is run whatever the others do,
-and the run ends with the number run and passed and the names of any which failed (``41 examples run : 41 passed``);
+and the run ends with the number run and passed and the names of any which failed (``43 examples run : 43 passed``);
 make sim fails if any did.
 
 The toolchain is found on the PATH under any of the usual prefixes (riscv64-unknown-elf-, riscv64-elf-, riscv-none-elf- ...) and spike as spike. To use others:
@@ -51,10 +51,11 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - extensions
      - Extensions beyond GC (Zba, Zbb, Zbs, Zicond). They are taken from the architecture the elf was compiled for.
    * - privileged
-     - Supervisor mode instructions, which an elf does not record, added with --extensions.
+     - Supervisor mode instructions, which an elf does not record, added with --extensions; an mret with an interrupt \
+       taken as soon as it returns, which has no transition.
    * - fences
-     - Svinval and Zifencei: the fine-grained address translation fence from each mode, with each scope, inside and \
-       outside its sequence and where it is illegal, and fence.i after a store changes an instruction.
+     - Svinval and Zifencei: the fine-grained address translation fence from each mode, with each scope, inside, \
+       opened, closed and outside its sequence and where it is illegal, and fence.i after a store changes an instruction.
    * - illegal
      - Illegal instructions: an encoding which is not an instruction, a reserved encoding of one, state which is off or not \
        valid, and an instruction its mode is not permitted, in machine and user mode. All ones is written as data, and the \
@@ -67,7 +68,8 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
    * - memory
      - The memory coverage: a directed test which makes every PMP entry match in each of its ways, permit and refuse, and \
        reaches the same page through Sv39, Sv48 and Sv57 at each size, with each permission, raising each reason for a \
-       page fault. The loads and stores are made from machine mode as another mode, with mstatus.MPRV.
+       page fault, and the store which sets the accessed and dirty bits refused by PMP. The loads and stores are made from \
+       machine mode as another mode, with mstatus.MPRV.
    * - translation
      - The translation cross: a fetch, a load and a store from supervisor and user mode through a leaf at each level of \
        Sv39, Sv48 and Sv57, translated, refused by the leaf and refused by PMP. The page tables are built as the test \
@@ -84,7 +86,7 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
      - Half precision floating point (Zfh): the floating point coverage at a third precision.
    * - za
      - Atomics beyond A (Zabha, Zacas, Zalasr, Zawrs): each operation of a byte and a halfword, compare-and-swap of \
-       each width and of a register pair, loads with acquire and stores with release, and the wait on a reservation \
+       each width and of a register pair (named by its even register), loads with acquire and stores with release, and the wait on a reservation \
        in machine and user mode.
    * - q
      - Quad precision (Q): every instruction, written as .insn as gcc has no Q, with pairs of values of each class, \
@@ -112,26 +114,29 @@ The toolchain is found on the PATH under any of the usual prefixes (riscv64-unkn
        entropy source, read from machine and user mode.
    * - vector
      - The vector extension: every instruction at each element width and group size, masked and unmasked, with every class \
-       of value, and the loads and stores which fault part way. The largest example : about a minute.
+       of value, the loads and stores which fault part way, and a stride of x0 and of a register holding zero. The \
+       largest example : about a minute.
    * - zvfh
      - Half precision vectors (Zvfh): the test of the vector example on a processor with Zvfh, where the floating point \
        instructions are legal, and covered, with elements of 16 bits.
-   * - zvb
-     - Vector bit manipulation (Zvbb, Zvbc): each instruction at each width, on the extreme values and each class of \
-       shift amount, with each configuration and mask.
+   * - zvb, zvb32
+     - Vector bit manipulation (Zvbb, Zvbc) in RV64 and RV32: each instruction at each width, on the extreme values and \
+       each class of shift amount, with each configuration and mask. In RV32 the scalar of the carry-less multiply is \
+       sign extended to an element of 64 bits.
    * - zvk
      - Vector cryptography (Zvkg, Zvkned, Zvknhb, Zvksed, Zvksh): each instruction with whole and partial element \
        groups, register groups too small, a SEW not allowed, and each round number.
    * - hypervisor
      - The hypervisor extension: the hypervisor loads, stores and fences in M, HS, U, VS and VU, page faults of both stages \
-       of translation, every trap return between the modes, environment calls taken to M, HS and VS, and the cache block \
+       of translation, every trap return between the modes, environment calls taken to M, HS and VS (one followed by a trap to M before its handler runs), and the cache block \
        operations of a guest: disabled by each of menvcfg, henvcfg and senvcfg, and with cbo.inval made a flush by \
        henvcfg and by senvcfg.
    * - two_stage
      - Two-stage translation: the first stage of a guest (vsatp) and the second of the hypervisor (hgatp), with every \
        scheme of each and a leaf at each level of each, crossed; the permissions, U bit, MXR and accessed and dirty bits of \
-       each stage, with and without Svadu; every reason for a page fault and a guest page fault at each level, of the \
-       address and of an entry of the first stage.
+       each stage, with and without Svadu, and the store which sets them refused by the second stage and by PMP; hlvx \
+       against PMP, which must permit reading and executing; every reason for a page fault and a guest page fault at \
+       each level, of the address and of an entry of the first stage.
    * - hazards
      - The hazard coverage: a directed test which puts every type of instruction after every other, for each operand, and \
        memory accesses and CSR writes immediately before they are used. Then the same with a jump, a taken branch, a trap \
@@ -189,7 +194,7 @@ See :doc:`../overview/trace` for where the two simulators differ. The expected.t
   where spike raises a page fault, and has neither the time CSR nor all the performance counters of spike
 - the cbo example fails: the stores of cbo.zero are not found in the log of QEMU, and it does not raise the access fault of spike
 - the hypervisor and two_stage examples refuse to run on QEMU, which does not take the test into the guest: it loops, and the log grows without end
-- the vector, zvfh, bf16, zvb and zvk examples are not run on QEMU: the vector registers are not read from its log
+- the vector, zvfh, bf16, zvb, zvb32 and zvk examples are not run on QEMU: the vector registers are not read from its log
 - the q example is not run on QEMU, which has no Q
 - the regression example keeps one coverage for each test, so is run on one simulator or the other, from clean
 

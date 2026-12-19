@@ -148,13 +148,13 @@ The coverage is of the architecture, not of an implementation: a CSR, field or v
 
 | Group | Covers | Plan | Covergroups | Coverpoints | Bins |
 |---|---|---|--:|--:|--:|
-| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 2,147 | 10,960 | 140,504 |
-| [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 631 | 1,651 |
-| [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 26 | 159 | 927 |
+| [ISA](avl_riscv_coverage/coverage_packages/isa) | One instruction at a time: that it was executed, its operands, the cases its section of the specification singles out, and why it was illegal | [isa_plan](doc/source/coverage/isa_plan.rst) | 2,147 | 10,960 | 140,592 |
+| [CSR](avl_riscv_coverage/coverage_packages/csr) | The registers: how each was accessed and refused, the values of its fields, and the traps taken to each privilege level | [csr_plan](doc/source/coverage/csr_plan.rst) | 91 | 631 | 1,644 |
+| [Memory](avl_riscv_coverage/coverage_packages/memory) | Every fetch, load and store, as physical memory protection decided it and as its address was translated | [memory_plan](doc/source/coverage/memory_plan.rst) | 26 | 160 | 942 |
 | [Discontinuities](avl_riscv_coverage/coverage_packages/discontinuities) | The transfers of control, in the order they were executed: each branch, jump, trap and trap return, one after another, and the traps as transfers | [discontinuities_plan](doc/source/coverage/discontinuities_plan.rst) | 18 | 67 | 587 |
 | [Hazards](avl_riscv_coverage/coverage_packages/hazards) | Two instructions: one which uses a register, memory or a CSR the instruction before it used | [hazards_plan](doc/source/coverage/hazards_plan.rst) | 106 | 229 | 1,908 |
 | [Toggles](avl_riscv_coverage/coverage_packages/toggles) | Every bit of every register an instruction reads or writes, clear and set, by type of instruction | [toggles_plan](doc/source/coverage/toggles_plan.rst) | 23 | 48 | 6,087 |
-| **Total** | | | **2,411** | **12,094** | **151,664** |
+| **Total** | | | **2,411** | **12,095** | **151,760** |
 
 The size of the coverage depends on the processor: a covergroup is only made for what the base and extensions of the elf file have. The numbers here and in the tables below are of an RV64GCV processor with B (Zba, Zbb, Zbc, Zbs), Zfh, Zfa, Zvfh, Zicond, Zicbom, Zicboz, Zk, Zks, Zicntr, Zihpm, Svadu and the S and H privileged extensions. Coverpoints include crosses.
 
@@ -168,18 +168,18 @@ One package for each chapter of the specification.
 |---|---|--:|--:|--:|
 | `_instructions.py` | Every instruction of each extension was executed, in every privilege mode it can be | 29 | 114 | 3,857 |
 | `_operands.py` | Every operand of every instruction - its registers and immediates - took each of its values | 962 | 3,263 | 83,225 |
-| `_rv_i.py` | RV32I / RV64I: the values each base instruction computes with, the cases its section singles out, and its exceptions | 97 | 304 | 4,088 |
+| `_rv_i.py` | RV32I / RV64I: the values each base instruction computes with, the cases its section singles out, and its exceptions | 97 | 304 | 4,106 |
 | `_m.py` | M: the signs and extremes of multiplication and division, and the division cases with a defined result | 26 | 91 | 2,090 |
 | `_a.py` | A: the orderings, outcomes and values of the atomic instructions | 42 | 130 | 3,188 |
-| `_za.py` | Zabha, Zacas, Zalasr, Zawrs: atomics of a byte and a halfword, compare-and-swap (of a register pair for amocas.q), loads with acquire and stores with release, and the wait on a reservation | 60 | 188 | 3,935 † |
+| `_za.py` | Zabha, Zacas, Zalasr, Zawrs: atomics of a byte and a halfword, compare-and-swap (of a register pair for amocas.q), loads with acquire and stores with release, and the wait on a reservation | 60 | 188 | 3,871 † |
 | `_f_d.py` | F, D, Q, Zfh, and Zfinx, Zdinx, Zhinx on the integer registers: rounding modes, operand classes and their crosses, results and exception flags, and where an instruction is illegal | 96 | 580 | 10,589 |
 | `_zfa.py` | Zfa: constants, minimum and maximum, rounding to an integer, modular conversion, moves and quiet comparisons | 22 | 137 | 2,050 |
 | `_bf16.py` | Zfbfmin, Zvfbfmin, Zvfbfwma: the conversions between BFloat16 and single precision, scalar and vector, and the widening multiply-add | 6 | 57 | 293 † |
-| `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 56 | 125 | 655 |
+| `_c.py` | C: where instructions can be, the hint and reserved encodings, and the coverage of the instruction each expands to | 56 | 125 | 661 |
 | `_zc.py` | Zcb, Zcmp, Zcmt: the further loads, stores and extensions, function entry and exit, and table jumps | 26 | 72 | 511 \* |
 | `_b.py` | B: the bits a shift or narrow operation discards, counts and indices at their extremes | 86 | 241 | 4,779 |
 | `_zk.py` | Scalar cryptography: the part of a register an instruction uses and the part it must ignore | 50 | 115 | 2,324 |
-| `_v.py` | V: every instruction with each vtype, vl, mask and policy, and the values of its elements | 639 | 5,691 | 22,666 |
+| `_v.py` | V: every instruction with each vtype, vl, mask and policy, and the values of its elements | 639 | 5,691 | 22,730 |
 | `_zvb.py` | Zvbb, Zvbc: the vector bit manipulation instructions, their extreme elements, counts and shift amounts, and the carry-less multiply | 20 | 186 | 750 † |
 | `_zvk.py` | Zvkg, Zvkned, Zvknh, Zvksed, Zvksh: vector cryptography against its element groups - vl, vstart and the register group - and the round numbers | 21 | 153 | 379 † |
 | `_zicsr.py` | Zicsr: when a CSR is read and written, and which accesses are legal from which mode | 6 | 38 | 166 |
@@ -214,17 +214,17 @@ One package for each privilege level.
 
 | Package | Covers | Covergroups | Coverpoints | Bins |
 |---|---|--:|--:|--:|
-| `_unprivileged.py` | The floating point CSRs, the vector CSRs, and the counters and timers | 15 | 86 | 246 |
-| `_machine.py` | Identification, trap setup and handling, configuration, memory protection and the counters | 42 | 269 | 707 |
-| `_supervisor.py` | Trap setup and handling, configuration and address translation | 11 | 87 | 231 |
-| `_hypervisor.py` | The CSRs with which a hypervisor controls a guest, and the virtual supervisor CSRs | 23 | 189 | 467 |
+| `_unprivileged.py` | The floating point CSRs, the vector CSRs, and the counters and timers | 15 | 86 | 244 |
+| `_machine.py` | Identification, trap setup and handling, configuration, memory protection and the counters | 42 | 269 | 705 |
+| `_supervisor.py` | Trap setup and handling, configuration and address translation | 11 | 87 | 230 |
+| `_hypervisor.py` | The CSRs with which a hypervisor controls a guest, and the virtual supervisor CSRs | 23 | 189 | 465 |
 
 ### Memory
 
 | Package | Covers | Covergroups | Coverpoints | Bins |
 |---|---|--:|--:|--:|
-| `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode; with Smepmp, each setting of an entry against each mode and access | 17 | 85 | 297 |
-| `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, each reason for a page fault, both stages of the translation of a guest (H), and each access from each mode to each size of page, translated and faulting | 9 | 74 | 630 |
+| `_pmp.py` | Each access to physical memory as the PMP entries decided it: which entry matched, how, what it permits, and whether it applied to the mode; with Smepmp, each setting of an entry against each mode and access | 17 | 85 | 299 |
+| `_translation.py` | Each translated access: the scheme, the size of the page, its permissions against the access and mode (SUM, MXR), the accessed and dirty bits, each reason for a page fault, both stages of the translation of a guest (H), and each access from each mode to each size of page, translated and faulting | 9 | 75 | 643 |
 
 ### Discontinuities
 

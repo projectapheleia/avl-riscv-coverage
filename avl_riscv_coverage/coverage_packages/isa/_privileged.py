@@ -59,7 +59,8 @@ illegal.
      - All
      - M_to_M, M_to_S, M_to_U (mret); M_to_S, M_to_U, S_to_S, S_to_U (sret)
      - Each pair of the mode executed in and the mode returned to, which is the previous
-       privilege held in xPP. The mode returned to is that of the next instruction
+       privilege held in xPP. The mode returned to is that of the next instruction, if no trap
+       was taken before it : an interrupt can be taken as soon as the mode is returned to
    * - exception
      - All
      - none, illegal_instruction
@@ -151,9 +152,13 @@ sfence.inval.ir around it.
      - What is invalidated, as for sfence.vma
    * - bracket
      - sinval.vma
-     - inside, outside
-     - Whether sfence.w.inval came before it, and no sfence.inval.ir since : the sequence the
-       extension is used in. Outside it, the invalidation is not ordered against other accesses
+     - inside, opened, closed, outside
+     - The sequence it is used in, from the nearest of the two fences which completed before it
+       and after it. inside : sfence.w.inval before and sfence.inval.ir after, the sequence the
+       extension is made for. opened : sfence.w.inval before, not closed by sfence.inval.ir.
+       closed : sfence.inval.ir after, not opened by sfence.w.inval. outside : neither. A fence
+       orders every sinval.vma on its side, however many fences come between : these bins are of
+       the sequence, not of what is ordered
    * - exception
      - All
      - none, illegal_instruction
@@ -303,8 +308,9 @@ class TrapReturn(InstructionCoverPackage):
         transitions = [f"{a}_to_{b}" for a in sources for b in targets if MODES.index(a) <= MODES.index(b)]
 
         self.point(cg, "mode", MODES, lambda t: t.mode)
+        # The mode of the next instruction is that returned to, unless a trap was taken before it
         self.point(cg, "transition", transitions,
-                   lambda t: f"{t.mode}_to_{t.next.mode}" if t.committed and t.next is not None else None)
+                   lambda t: f"{t.mode}_to_{t.next.mode}" if t.committed and t.next is not None and not t.next.traps else None)
         self.exception(cg, ["illegal_instruction"])
 
 
@@ -336,21 +342,27 @@ class FineGrainedFence(InstructionCoverPackage):
         super().__init__("memory_management_fence", ["sinval.vma", "sfence.w.inval", "sfence.inval.ir"])
 
     def build(self, mnemonic, enc, cg):
+        def nearest(t, step):
+            """The nearest of the two fences which completed, before (step prev) or after (next) the instruction"""
+            t = getattr(t, step)
+            while t is not None:
+                name = t.instr.encoding.mnemonic if t.instr.encoding is not None else None
+                if name in ("sfence.w.inval", "sfence.inval.ir") and t.committed:
+                    return name
+                t = getattr(t, step)
+            return None
+
         def bracket(t):
-            # The latest of the two fences before it
-            before = t.prev
-            while before is not None:
-                name = before.instr.encoding.mnemonic if before.instr.encoding is not None else None
-                if name in ("sfence.w.inval", "sfence.inval.ir"):
-                    return "inside" if name == "sfence.w.inval" else "outside"
-                before = before.prev
-            return "outside"
+            if not t.committed:
+                return None
+            opened, closed = nearest(t, "prev") == "sfence.w.inval", nearest(t, "next") == "sfence.inval.ir"
+            return ("outside", "closed", "opened", "inside")[2 * opened + closed]
 
         self.point(cg, "mode", MODES, lambda t: t.mode)
         if mnemonic == "sinval.vma":
             self.point(cg, "scope", ["all", "address", "address_space", "address_in_address_space"],
                        lambda t: ("all", "address", "address_space", "address_in_address_space")[(t.instr.operands["rs1"] != 0) + 2 * (t.instr.operands["rs2"] != 0)])
-            self.point(cg, "bracket", ["inside", "outside"], bracket)
+            self.point(cg, "bracket", ["inside", "opened", "closed", "outside"], bracket)
         self.exception(cg, ["illegal_instruction"])
 
 

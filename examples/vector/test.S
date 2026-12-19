@@ -7,9 +7,9 @@
 #                   legal with it or not
 #                   Every instruction with a configuration which is not supported (vill)
 #                   Every instruction with a scalar, with every scalar
-#                   The loads and stores with a stride of zero and a negative one, resumed part
-#                   way through, at a misaligned address, where there is no memory, and across
-#                   the end of memory
+#                   The loads and stores with a stride of zero (x0, and a register holding zero)
+#                   and a negative one, resumed part way through, at a misaligned address, where
+#                   there is no memory, and across the end of memory
 #                   The instructions on masks, with every pair of a set of masks
 #                   The configuration instructions
 #   configure       Set vtype and vl for a width, group, pass and kind of length
@@ -205,6 +205,12 @@ buffer:
     mboth   vloxseg\nf\()ei\eew\().v v8, (a0), v24
     mboth   vsuxseg\nf\()ei\eew\().v v8, (a0), v24
     mboth   vsoxseg\nf\()ei\eew\().v v8, (a0), v24
+    .endm
+
+# The strided segment loads and stores of a number of fields and a width, with rs2 of x0
+    .macro  xsegs nf, eew
+    mboth   vlsseg\nf\()e\eew\().v v8, (a0), zero
+    mboth   vssseg\nf\()e\eew\().v v8, (a0), zero
     .endm
 
 # vsetvli t0, a1 and vsetivli t0 with an encoding the assembler has no name for
@@ -460,6 +466,9 @@ memory:
 3:  addi    s9, s9, 24
     la      t0, cases_end
     bne     s9, t0, 1b
+    jal     load_memory                     # Every strided one with rs2 of x0
+    li      t6, 0
+    jal     stride_x0
     li      t6, 0
     addi    s2, s2, 1
     li      t0, 4
@@ -1038,6 +1047,19 @@ mem_block:
     .endr
     .irp    op, vl4re8.v, vl4re16.v, vl4re32.v, vl4re64.v, vl8re8.v, vl8re16.v, vl8re32.v, vl8re64.v
     mem     \op v8, (a0)
+    .endr
+    ret
+
+    # The strided loads and stores with rs2 of x0 : a stride of zero, with which an element may be
+    # accessed fewer times than there are elements (a register holding zero is one of the cases)
+stride_x0:
+    .irp    op, vlse8.v, vlse16.v, vlse32.v, vlse64.v, vsse8.v, vsse16.v, vsse32.v, vsse64.v
+    mboth   \op v8, (a0), zero
+    .endr
+    .irp    nf, 2, 3, 4, 5, 6, 7, 8
+    .irp    eew, 8, 16, 32, 64
+    xsegs   \nf, \eew
+    .endr
     .endr
     ret
 

@@ -61,7 +61,7 @@ HSTATUS = [
     bit("VTVM", 20, "Trap virtual memory : satp and sfence.vma raise a virtual instruction exception in VS mode."),
     bit("VTW", 21, "Timeout wait : wfi raises a virtual instruction exception in VS mode if it does not complete in a bounded time."),
     bit("VTSR", 22, "Trap sret : sret raises a virtual instruction exception in VS mode."),
-    enum("VSXL", 33, 32, {1: "32", 2: "64"}, "The width of the virtual supervisor mode. RV64 only.", "RV64", other="reserved"),
+    enum("VSXL", 33, 32, {1: "32", 2: "64"}, "The width of the virtual supervisor mode. RV64 only.", "RV64"),
 ]
 
 # The exceptions a hypervisor can delegate to its guest : not those which only it can handle
@@ -82,7 +82,7 @@ VS_PENDING = [
 
 HGATP = [
     enum("MODE", 63, 60, {0: "bare", 8: "sv39x4", 9: "sv48x4", 10: "sv57x4"}, "The translation of guest physical addresses : none, or the number "
-         "of bits of one. A write of a scheme the processor does not have changes nothing.", "RV64"),
+         "of bits of one. A WARL field : a write of a scheme the processor does not have is legalised, not ignored as in satp.", "RV64"),
     number("VMID", 57, 44, "The virtual machine. All ones is written to find how many bits of it the processor has.", "RV64", ones=True),
     number("PPN", 43, 0, "The physical page of the root page table, which is 16KiB.", "RV64"),
     enum("MODE", 31, 31, {0: "bare", 1: "sv32x4"}, "The translation of guest physical addresses : none, or Sv32x4.", "RV32"),
@@ -99,7 +99,7 @@ VSSTATUS = [
     enum("FS", 14, 13, STATE, "The state of the floating point registers, as the guest sees it.", "F"),
     bit("SUM", 18, "VS mode may access memory which VU mode can."),
     bit("MXR", 19, "Make executable readable, for the first stage of translation."),
-    enum("UXL", 33, 32, {1: "32", 2: "64"}, "The width of VU mode. RV64 only.", "RV64", other="reserved"),
+    enum("UXL", 33, 32, {1: "32", 2: "64"}, "The width of VU mode. RV64 only.", "RV64"),
     bit("SD", TOP, "The floating point or vector state is dirty, as the guest sees it.", ("F", "V")),
 ]
 

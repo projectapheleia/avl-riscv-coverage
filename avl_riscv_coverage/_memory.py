@@ -208,7 +208,8 @@ class Pmp:
     """
     How physical memory protection decided an access to physical memory
 
-    - kind : fetch, load, store or page_table (the read of a page table entry)
+    - kind : fetch, load, store, page_table (the read of a page table entry), page_table_update (the write of
+      its A and D bits) or execute_read (the load of hlvx, which needs both R and X)
     - mode : the privilege the access was made with (M, S or U)
     - address, size : the physical memory accessed
     - entry : the entry which decided - the lowest numbered to match any byte. None if none matches
@@ -255,7 +256,7 @@ def pmp_check(state : dict[str, int], kind : str, mode : str, address : int, siz
 
     :param state: CSRs, by name (:any:`Trace`, ``state``)
     :type state: dict[str, int]
-    :param kind: fetch, load, store or page_table
+    :param kind: fetch, load, store, page_table, page_table_update or execute_read
     :type kind: str
     :param mode: Privilege the access is made with (M, S or U)
     :type mode: str
@@ -299,10 +300,11 @@ def pmp_check(state : dict[str, int], kind : str, mode : str, address : int, siz
     first, last = address == pmp.base, end == pmp.top
     pmp.position = "whole" if first and last else "first" if first else "last" if last else "inside"
 
-    permitted = {"fetch": pmp.x, "load": pmp.r, "page_table": pmp.r, "store": pmp.w}[kind]
+    permitted = {"fetch": pmp.x, "load": pmp.r, "page_table": pmp.r, "store": pmp.w, "page_table_update": pmp.w,
+                 "execute_read": pmp.r and pmp.x}[kind]
     if mml:
-        letter = {"fetch": "x", "load": "r", "page_table": "r", "store": "w"}[kind]
-        pmp.allowed = letter in MML_PERMISSIONS[pmp.lrwx][0 if mode == "M" else 1]
+        letters = {"fetch": "x", "load": "r", "page_table": "r", "store": "w", "page_table_update": "w", "execute_read": "rx"}[kind]
+        pmp.allowed = all(letter in MML_PERMISSIONS[pmp.lrwx][0 if mode == "M" else 1] for letter in letters)
     elif mode != "M":
         pmp.rule, pmp.allowed = ("su_permitted" if permitted else "su_denied"), permitted
     elif pmp.locked:
@@ -322,14 +324,16 @@ class Walk:
     - scheme : sv32, sv39, sv48 or sv57, or for the second stage of a guest sv32x4, sv39x4, sv48x4 or sv57x4
     - entries : the page table entries read, as (physical address, value, level), from the root
     - guest_entries : for the first stage of a guest, the guest physical address of each entry, as (address, level)
-    - checks : the PMP check (:any:`Pmp`) of the read of each
+    - checks : the PMP check (:any:`Pmp`) of the read of each, and of the write of A and D to the leaf
     - level : the level of the last entry read. 0 is the last level, whose leaves are 4K pages
     - pte : the last entry read : the leaf, or the entry which stopped the translation. None if none was
     - fault : why the translation raised a page fault (:any:`PAGE_FAULTS`; :any:`GUEST_PAGE_FAULTS` for the
       second stage), pte_access if an entry could not be read (an access fault), or second_stage if the
       second stage refused an entry of the first. None if the address was translated
     - physical : the physical address, None if there was a fault
-    - updated : the bits the translation set in the leaf (accessed, dirty)
+    - update : what came of setting A and D in the leaf : None if they did not need it, made, or refused -
+      physical memory protection refused the write (pte_access), or for the first stage of a guest the
+      second stage did (second_stage)
     """
 
     def __init__(self, scheme : str) -> None:
@@ -341,7 +345,7 @@ class Walk:
         self.pte = None
         self.fault = None
         self.physical = None
-        self.updated = (False, False)
+        self.update = None
 
     @property
     def leaf(self) -> bool:
@@ -528,13 +532,21 @@ def _walk_(state : dict[str, int], scheme : str, shape : tuple[int, int, int, in
         if walk.fault is not None:
             return walk
 
-        # The accessed and dirty bits, set by the translation. In a guest, the entry is stored to through the second stage
+        # The accessed and dirty bits, set by the translation : a store to the entry, which physical memory protection
+        # must permit (an access fault if not). In a guest, the entry is stored to through the second stage
         update = pte | A | (D if kind == "store" else 0)
         if update != pte:
-            walk.updated = (not pte & A, kind == "store" and not pte & D)
+            walk.update = "refused"
             if entry_address is not None and entry_address(walk.guest_entries[-1][0], "store") is None:
                 walk.fault = "second_stage"
                 return walk
+            check = pmp_check(state, "page_table_update", "S", walk.entries[-1][0], size)
+            if check is not None:
+                walk.checks.append(check)
+                if not check.allowed:
+                    walk.fault = "pte_access"
+                    return walk
+            walk.update = "made"
             if write is not None:
                 write(walk.entries[-1][0], size, update)
 
@@ -783,7 +795,8 @@ def access(state : dict[str, int], kind : str, address : int, size : int, mode :
         a.guest = translate_guest(state, kind, a.privilege, address, read, write if fault is None else None, a.execute)
         a.physical, a.expected = a.guest.physical, a.guest.fault
         if a.physical is not None:
-            a.pmp = pmp_check(state, kind, a.privilege, a.physical, size)
+            # The load of hlvx needs physical memory protection to permit both reading and executing
+            a.pmp = pmp_check(state, "execute_read" if a.execute else kind, a.privilege, a.physical, size)
             if a.pmp is not None and not a.pmp.allowed:
                 a.expected = "access_fault"
         a.known = a.expected == a.fault

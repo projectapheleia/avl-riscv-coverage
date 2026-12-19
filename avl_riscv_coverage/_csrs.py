@@ -337,7 +337,7 @@ class Csr:
         return _has_(self.requires)
 
 
-_ACCESS_ = "How a CSR instruction accessed the CSR. read : its value was written to a register. "
+_ACCESS_ = "How a CSR instruction accessed the CSR. read : it read the CSR, as all but csrrw and csrrwi with rd of x0 do. "
 _WRITTEN_ = "The value a CSR instruction asked the CSR to hold : what was written, or what a set or clear makes of the value read. all_ones " \
             "and zero are how software finds which bits of a CSR can be written."
 _DENIED_ = {
@@ -569,9 +569,9 @@ class CsrCoverPackage(CoverPackage):
         self.hit(csr.name, "register", name)
         self.hit(csr.name, "mode", trace.mode)
 
-        # The value read, if it was written to a register
+        # Every CSR instruction but csrrw / csrrwi with rd of x0 reads the CSR. The value is known only if written to a register
         old = trace.dst.get("rd", None) if operands["rd"] != 0 else None
-        if operands["rd"] != 0:
+        if operands["rd"] != 0 or not mnemonic.startswith("csrrw"):
             self.hit(csr.name, "access", "read")
 
         # The value written, and the value held after

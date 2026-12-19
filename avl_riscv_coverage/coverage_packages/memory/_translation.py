@@ -141,14 +141,17 @@ The accesses translated by a scheme. One covergroup for each scheme (sv32, sv39,
        (a page fault) and with it (loaded), and of a readable page with it
    * - accessed
      - All
-     - set, clear_fault, clear_updated
+     - set, clear_fault, clear_updated, clear_update_refused
      - The A bit of the leaf, for an access the page permits : already set, or clear - a page
-       fault, or with SVADU and menvcfg.ADUE, set by the processor (clear_updated)
+       fault, or with SVADU and menvcfg.ADUE, set by the processor (clear_updated). Setting it
+       stores to the entry, which physical memory protection must permit : clear_update_refused
+       (with a PMP) is the access fault where it does not
    * - dirty
      - All
-     - store_set, store_clear_fault, store_clear_updated, load_clear
+     - store_set, store_clear_fault, store_clear_updated, store_clear_update_refused, load_clear
      - The D bit of the leaf. For a store : already set, or clear - a page fault, or with
-       SVADU and menvcfg.ADUE, set by the processor (store_clear_updated). load_clear : a load
+       SVADU and menvcfg.ADUE, set by the processor (store_clear_updated), or the store to the
+       entry refused, as for accessed (store_clear_update_refused). load_clear : a load
        or fetch of a page which is not dirty, which must not make it so
    * - global
      - All
@@ -306,12 +309,14 @@ mode with MPRV.
        second stage, or loaded by mstatus.MXR
    * - vs_accessed, g_accessed
      - The leaf of the stage permits the access
-     - set, clear_fault, clear_updated
+     - set, clear_fault, clear_updated, clear_update_refused
      - The A bit of the leaf : set, or clear - a fault, or with SVADU set by the processor (with
-       henvcfg.ADUE for the first stage, menvcfg.ADUE for the second)
+       henvcfg.ADUE for the first stage, menvcfg.ADUE for the second). clear_update_refused : the
+       store to the entry was refused, by physical memory protection (an access fault) or, for an
+       entry of the first stage, by the second stage (a guest page fault). The entry is unchanged
    * - vs_dirty, g_dirty
      - The leaf of the stage permits the access
-     - store_set, store_clear_fault, store_clear_updated, load_clear
+     - store_set, store_clear_fault, store_clear_updated, store_clear_update_refused, load_clear
      - The D bit of the leaf, as accessed. load_clear : a load or fetch of a page which is not
        dirty
    * - vs_fault, vs_fault_level
@@ -335,6 +340,12 @@ mode with MPRV.
      - address, vs_page_table
      - What the second stage was translating : the address the first stage gave, or the address of
        an entry of the first stage, which raises the guest page fault of the access
+   * - execute_read_pmp
+     - hlvx, with a PMP, where an entry which permits reading or executing matched (without
+       Smepmp's MML or MMWP)
+     - rx, r_only, x_only
+     - The entry against the physical address of hlvx, which must permit both reading and
+       executing : rx is loaded, r_only and x_only are access faults
 
 ``Memory/Translation/cross/two_stage``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -397,6 +408,7 @@ from avl_riscv_coverage import (
     Trace,
     g_schemes,
     modes,
+    pmp_count,
     schemes,
 )
 
@@ -424,19 +436,30 @@ GUEST_CROSS = "accessXvs_page_sizeXg_page_size"
 GUEST_PRIVILEGES = ["user_page_from_vu", "user_page_from_vs_sum", "user_page_from_vs", "user_page_fetch_from_vs", "supervisor_page_from_vs", "supervisor_page_from_vu"]
 
 
-def leaf_values(prefix : str, kind : str, pte : int, fault : str | None, at_leaf : list[str], svadu : bool) -> dict[str, str | None]:
+def updated(walk) -> str:
+    """The end of a bin of A or D which was clear and not a fault : set by the processor, or its write refused"""
+    return "update_refused" if walk.update == "refused" else "updated"
+
+
+def leaf_values(prefix : str, kind : str, walk, fault : str | None, at_leaf : list[str]) -> dict[str, str | None]:
     """The permission, accessed and dirty bits of a leaf against an access, as far as the translation looked"""
-    values = {}
+    values, pte = {}, walk.pte
     passed = at_leaf if fault is None else at_leaf[:at_leaf.index(fault)]
     values[f"{prefix}permission"] = f"{kind}_{'denied' if fault == 'permission' else 'allowed'}" if "permission" in passed + [fault] else None
     if "misaligned_superpage" in passed:
-        values[f"{prefix}accessed"] = "set" if pte & 0x40 else "clear_fault" if fault == "accessed" else "clear_updated"
+        values[f"{prefix}accessed"] = "set" if pte & 0x40 else "clear_fault" if fault == "accessed" else f"clear_{updated(walk)}"
     if "accessed" in passed:
         if kind == "store":
-            values[f"{prefix}dirty"] = "store_set" if pte & 0x80 else "store_clear_fault" if fault == "dirty" else "store_clear_updated"
+            values[f"{prefix}dirty"] = "store_set" if pte & 0x80 else "store_clear_fault" if fault == "dirty" else f"store_clear_{updated(walk)}"
         elif not pte & 0x80:
             values[f"{prefix}dirty"] = "load_clear"
     return values
+
+
+def ad_bins(svadu : bool, refused : bool) -> tuple[list[str], list[str]]:
+    """The bins of accessed and dirty : with SVADU, set by the processor, and where a write can be refused, refused"""
+    ends = (["updated"] if svadu else []) + (["update_refused"] if svadu and refused else [])
+    return ["set", "clear_fault"] + [f"clear_{e}" for e in ends], ["store_set", "store_clear_fault"] + [f"store_clear_{e}" for e in ends] + ["load_clear"]
 
 
 class Translation(AccessCoverPackage):
@@ -448,6 +471,8 @@ class Translation(AccessCoverPackage):
             return
 
         svadu = "SVADU" in EXTENSIONS
+        # The write of A and D can be refused by physical memory protection, and in a guest by the second stage
+        accessed, dirty = ad_bins(svadu, pmp_count() > 0)
         self.group(f"{GROUP}/access", {
             "translation": ["machine", "bare"] + schemes() + (["two_stage"] if g_schemes() else []),
             "mprv": ["fetch_unaffected"] + [f"as_{m.lower()}" for m in modes()],
@@ -464,8 +489,8 @@ class Translation(AccessCoverPackage):
                 "permission": [f"{kind}_{result}" for kind in ("fetch", "load", "store") for result in ("allowed", "denied")],
                 "privilege": PRIVILEGES,
                 "mxr": ["execute_only", "execute_only_mxr", "readable_mxr"],
-                "accessed": ["set", "clear_fault"] + (["clear_updated"] if svadu else []),
-                "dirty": ["store_set", "store_clear_fault"] + (["store_clear_updated"] if svadu else []) + ["load_clear"],
+                "accessed": accessed,
+                "dirty": dirty,
                 "global": ["not_global", "global"],
                 "fault": [f for f in PAGE_FAULTS if f != "non_canonical" or scheme != "sv32"],
                 "fault_level": [f"level_{i}" for i in range(levels)],
@@ -481,8 +506,7 @@ class Translation(AccessCoverPackage):
             # The sizes of a page and the levels of the largest scheme : those of the others are among them
             largest = max(schemes(), key=lambda s: SCHEMES[s][0])
             sizes, levels = PAGE_SIZES[largest], SCHEMES[largest][0]
-            accessed = ["set", "clear_fault"] + (["clear_updated"] if svadu else [])
-            dirty = ["store_set", "store_clear_fault"] + (["store_clear_updated"] if svadu else []) + ["load_clear"]
+            accessed, dirty = ad_bins(svadu, True)
             permissions = [f"{kind}_{result}" for kind in GUEST_ACCESSES for result in ("allowed", "denied")]
             mxr = ["execute_only", "execute_only_vsmxr", "execute_only_mxr"]
             self.group(f"{GROUP}/two_stage", {
@@ -509,6 +533,7 @@ class Translation(AccessCoverPackage):
                 "guest_fault": GUEST_PAGE_FAULTS,
                 "guest_fault_level": [f"level_{i}" for i in range(levels)],
                 "guest_fault_of": ["address", "vs_page_table"],
+                "execute_read_pmp": ["rx", "r_only", "x_only"] if pmp_count() > 0 else [],
             })
             self.group(f"{GROUP}/cross/two_stage", {
                 GUEST_CROSS: [f"{kind}_{vs}_{g}" for kind in ACCESSES for vs in ["bare"] + sizes for g in ["bare"] + sizes],
@@ -551,8 +576,11 @@ class Translation(AccessCoverPackage):
                 values["fetch"] = ("second_page_fault" if access.fault else "two_pages") if access.part == "second_half" else \
                                   "one_page" if access.part == "whole" and not access.fault else None
 
-            # What the leaf says of the access, as far as the translation looked : each check is made only if those before it passed
-            if walk.leaf and (fault is None or fault in AT_LEAF):
+            # What the leaf says of the access, as far as the translation looked : each check is made only if those before it
+            # passed. A write of A and D which was refused (an access fault) comes after them all
+            at_leaf = walk.leaf and (fault is None or fault in AT_LEAF or walk.update == "refused")
+            if at_leaf:
+                fault = fault if fault in AT_LEAF else None
                 passed = AT_LEAF if fault is None else AT_LEAF[:AT_LEAF.index(fault)]
                 user = "user_page" if pte & 0x10 else "supervisor_page"
 
@@ -571,22 +599,22 @@ class Translation(AccessCoverPackage):
                         values["privilege"] = "user_page_fetch_from_s" if kind == "fetch" else "user_page_from_s_sum" if access.sum else "user_page_from_s"
 
                 if "misaligned_superpage" in passed:
-                    values["accessed"] = "set" if pte & 0x40 else "clear_fault" if fault == "accessed" else "clear_updated"
+                    values["accessed"] = "set" if pte & 0x40 else "clear_fault" if fault == "accessed" else f"clear_{updated(walk)}"
 
                 if "accessed" in passed:
                     if kind == "store":
-                        values["dirty"] = "store_set" if pte & 0x80 else "store_clear_fault" if fault == "dirty" else "store_clear_updated"
+                        values["dirty"] = "store_set" if pte & 0x80 else "store_clear_fault" if fault == "dirty" else f"store_clear_{updated(walk)}"
                     elif not pte & 0x80:
                         values["dirty"] = "load_clear"
 
-            if fault is None:
+            if walk.fault is None:
                 values["page_size"] = PAGE_SIZES[walk.scheme][walk.level]
                 values["global"] = "global" if pte & 0x20 else "not_global"
 
             self.hit(f"{GROUP}/{walk.scheme}", **values)
 
             # The size of the page is that of the leaf : a fault found before a leaf has none
-            if walk.leaf and (fault is None or fault in AT_LEAF) and access.fault in (None, "page_fault", "access_fault"):
+            if at_leaf and access.fault in (None, "page_fault", "access_fault"):
                 self.hit(f"{GROUP}/cross/{walk.scheme}",
                          **{CROSS: f"{kind}_{access.privilege}_{PAGE_SIZES[walk.scheme][walk.level]}_{access.fault or 'translated'}"})
 
@@ -594,7 +622,6 @@ class Translation(AccessCoverPackage):
     def sample_guest(self, access) -> None:
         """An access with virtualisation on : both stages of its translation"""
         guest, kind = access.guest, "execute_read" if access.execute else access.kind
-        svadu = "SVADU" in EXTENSIONS
         values = {
             "made_by": access.made_by,
             "access": kind,
@@ -605,9 +632,9 @@ class Translation(AccessCoverPackage):
 
         # The first stage, as far as it went : its leaf, or the reason for its page fault
         vs = guest.vs
-        if vs is not None and vs.leaf and (vs.fault is None or vs.fault in AT_LEAF or vs.fault == "second_stage"):
+        if vs is not None and vs.leaf and (vs.fault is None or vs.fault in AT_LEAF or vs.update == "refused"):
             fault = vs.fault if vs.fault in AT_LEAF else None
-            values.update(leaf_values("vs_", kind, vs.pte, fault, AT_LEAF, svadu))
+            values.update(leaf_values("vs_", kind, vs, fault, AT_LEAF))
             passed = AT_LEAF if fault is None else AT_LEAF[:AT_LEAF.index(fault)]
             if access.kind == "load" and vs.pte & 0x8 and not vs.pte & 0x2 and not access.execute:
                 values["vs_mxr"] = "execute_only_mxr" if access.mstatus_mxr else "execute_only_vsmxr" if access.mxr else "execute_only"
@@ -624,14 +651,20 @@ class Translation(AccessCoverPackage):
 
         # The second stage of the address the first gave
         g = guest.g
-        if g is not None and g.leaf and (g.fault is None or g.fault in AT_G_LEAF):
-            values.update({k.replace("vs_", "g_", 1): v for k, v in leaf_values("vs_", kind, g.pte, g.fault, AT_G_LEAF, svadu).items()})
+        if g is not None and g.leaf and (g.fault is None or g.fault in AT_G_LEAF or g.update == "refused"):
+            g_fault = g.fault if g.fault in AT_G_LEAF else None
+            values.update(leaf_values("g_", kind, g, g_fault, AT_G_LEAF))
             values["g_user"] = "user_page" if g.pte & 0x10 else "supervisor_page"
             if g.fault != "supervisor_page" and access.kind == "load" and g.pte & 0x8 and not g.pte & 0x2 and not access.execute:
                 values["g_mxr"] = "execute_only_mxr" if access.mstatus_mxr else "execute_only_vsmxr" if access.mxr else "execute_only"
             if g.fault is None:
                 values["g_page_size"] = PAGE_SIZES[g.scheme][g.level]
                 values["gpa"] = "widened" if guest.gpa >> (G_SCHEMES[g.scheme][3] - 2) else "low"
+
+        # The load of hlvx needs physical memory protection to permit reading and executing : R and X of the entry which matched
+        pmp = access.pmp
+        if access.execute and pmp is not None and pmp.entry is not None and not pmp.partial and pmp.policy is None and (pmp.r or pmp.x):
+            values["execute_read_pmp"] = "rx" if pmp.r and pmp.x else "r_only" if pmp.r else "x_only"
 
         # A guest page fault : of which stage's address, and why
         failed = guest.failed

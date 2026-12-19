@@ -300,6 +300,29 @@ main:
     goto    0, 1
     ecall                               # VU, to VS
 
+    # VU, to VS, whose handler PMP refuses to fetch : pmp0 lets vs_unfetched be read and written,
+    # not executed, and pmp1 permits the rest. The fetch traps to M before any instruction of the
+    # handler, so the next instruction traced holds both traps : the call was taken to VS
+    la      t0, vs_unfetched
+    csrw    vstvec, t0
+    srli    t0, t0, 2
+    ori     t0, t0, 0x1ff
+    csrw    pmpaddr0, t0
+    li      t0, -1
+    csrw    pmpaddr1, t0
+    li      t0, 0x1f1b
+    csrw    pmpcfg0, t0
+    goto    0, 1
+    ecall
+    # Not reached : machine mode resumes in vs_unfetched, which comes back here
+unfetched_back:
+    li      t0, -1
+    csrw    pmpaddr0, t0
+    li      t0, 0x1f
+    csrw    pmpcfg0, t0
+    la      t0, vs_handler
+    csrw    vstvec, t0
+
     csrw    medeleg, x0
     csrw    hedeleg, x0
 
@@ -396,7 +419,8 @@ cache:
     # Trap handlers
     # ------------------------------------------------------------------
 
-    # Machine mode : step over the instruction. An environment call returns in machine mode
+    # Machine mode : step over the instruction. An environment call returns in machine mode, as does
+    # a fetch PMP refused (that of vs_unfetched)
     .globl  trap_handler
     .balign 4
 trap_handler:
@@ -404,10 +428,12 @@ trap_handler:
     addi    t6, t6, 4
     csrw    mepc, t6
     csrr    t5, mcause
+    li      t6, 1
+    beq     t5, t6, 2f
     andi    t5, t5, -4
     li      t6, 8
     bne     t5, t6, 1f
-    li      t5, 0x1800
+2:  li      t5, 0x1800
     csrs    mstatus, t5
     li      t5, MPV
     csrc    mstatus, t5
@@ -430,3 +456,11 @@ vs_handler:
     csrr    t6, vsepc
     addi    t6, t6, 4
     jr      t6
+
+    # A handler of VS on a page of its own, which PMP does not let be executed below M. Machine mode
+    # resumes after its first instruction, and goes back to the test
+    .balign 4096
+vs_unfetched:
+    nop
+    j       unfetched_back
+    .balign 4096

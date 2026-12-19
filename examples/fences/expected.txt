@@ -5,10 +5,15 @@ ISA/Svinval/memory_management_fence : covered : 100%
 ISA/Zifencei/instruction_fetch_fence : covered : 100%
 
 # --- sinval.vma : illegal in user mode, and in supervisor mode with mstatus.TVM set
-ISA/Svinval/memory_management_fence/sinval.vma : exception : illegal_instruction : 12
-ISA/Svinval/memory_management_fence/sfence.w.inval : exception : illegal_instruction : 1
-ISA/Svinval/memory_management_fence/sinval.vma : bracket : inside : 8
-ISA/Svinval/memory_management_fence/sinval.vma : bracket : outside : 16
+ISA/Svinval/memory_management_fence/sinval.vma : exception : illegal_instruction : 16
+ISA/Svinval/memory_management_fence/sfence.w.inval : exception : illegal_instruction : 3
+
+# --- The sequence of each sinval.vma which completed (machine and supervisor mode, two each) : a
+#     trapped one has none, and the fences around it are the nearest which completed
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : inside : 4
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : outside : 8
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : closed : 2
+ISA/Svinval/memory_management_fence/sinval.vma : bracket : opened : 2
 ISA/Svinval/memory_management_fence/sinval.vma : scope : address_in_address_space : 8
 
 # --- fence.i after a store changed an instruction, which was then executed new

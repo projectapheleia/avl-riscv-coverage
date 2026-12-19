@@ -36,7 +36,7 @@ Memory/PMP/pmp16 : absent
 
 # --- Whether an access is translated, and MPRV
 Memory/Translation/access : covered : 100%
-Memory/Translation/access : translation : sv39 : 46
+Memory/Translation/access : translation : sv39 : 48
 Memory/Translation/access : translation : sv48 : 8
 Memory/Translation/access : translation : sv57 : 10
 
@@ -57,8 +57,11 @@ Memory/Translation/sv39 : fault : dirty : 1
 Memory/Translation/sv39 : fault_level : level_1 : 2
 Memory/Translation/sv39 : fault_level : level_2 : 2
 
-# An access fault of the page, and one of the page table
-Memory/Translation/sv39 : result : access_fault : 2
+# An access fault of the page, one of the page table, and two of the store which sets A and D in it
+Memory/Translation/sv39 : result : access_fault : 4
+Memory/Translation/sv39 : accessed : clear_update_refused : 1
+Memory/Translation/sv39 : dirty : store_clear_update_refused : 1
+Memory/PMP/access : access : page_table_update : 4
 
 # SUM and MXR
 Memory/Translation/sv39 : privilege : user_page_from_s : 1

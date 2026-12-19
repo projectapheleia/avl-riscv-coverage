@@ -53,7 +53,8 @@ Coverage
    * - vs2_elements, vs1_elements, rs1_value
      - The sources which are values
      - min, min_plus_one, minus_one, zero, one, max_minus_one, max
-     - The extreme elements of each source, signed at SEW
+     - The extreme elements of each source, signed at SEW. The scalar of a .vx is sign extended
+       where a register is narrower than SEW (RV32, SEW 64), so its extremes are those at XLEN
    * - result_elements
      - logical, reverse; carry_less_multiply
      - min, min_plus_one, minus_one, zero, one, max_minus_one, max; zero, non_zero
@@ -79,7 +80,7 @@ Coverage
      - Illegal with a SEW the instruction does not allow, or an LMUL vwsll does not
 """
 
-from avl_riscv_coverage import COVERPACKAGES, ISA, VectorCoverPackage, extension_name, value_class, vector_type
+from avl_riscv_coverage import COVERPACKAGES, ISA, VectorCoverPackage, extension_name, value_class, vector_type, xlen
 
 EXTREMES = ["min", "min_plus_one", "minus_one", "zero", "one", "max_minus_one", "max"]
 COUNTS = ["zero", "one", "middle", "sew_minus_one", "sew"]
@@ -152,7 +153,8 @@ class BitManipulation(VectorCoverPackage):
             if shifts:
                 self.point(cg, "amount", AMOUNTS, configured(lambda t, vt: amount(t.src.get("rs1", None) if t.instr.operands["rs1"] else 0, top(vt))))
             else:
-                self.point(cg, "rs1_value", EXTREMES, configured(lambda t, vt: extreme(t.src.get("rs1", 0) if t.instr.operands["rs1"] else 0, min(vt.sew, 64))))
+                # A register narrower than SEW (RV32, SEW 64) is sign extended : its extremes are those at its own width, as for V
+                self.point(cg, "rs1_value", EXTREMES, configured(lambda t, vt: extreme(t.src.get("rs1", 0) if t.instr.operands["rs1"] else 0, min(vt.sew, xlen()))))
         immediate = next((n for n in enc.operands if n.startswith("zimm")), None)
         if immediate is not None:
             self.point(cg, "amount", AMOUNTS, configured(lambda t, vt: amount(t.instr.operands[immediate], top(vt))))

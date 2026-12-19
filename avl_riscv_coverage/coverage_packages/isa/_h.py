@@ -125,7 +125,8 @@ Return from a trap, to a mode with virtualisation on or off.
      - M_to_M, M_to_HS, M_to_U, M_to_VS, M_to_VU (mret); M_to_HS, M_to_U, M_to_VS, M_to_VU,
        HS_to_HS, HS_to_U, HS_to_VS, HS_to_VU, VS_to_VS, VS_to_VU (sret)
      - Each pair of the mode executed in and the mode returned to. Virtualisation is as
-       mstatus.MPV gave for mret and hstatus.SPV for sret; an sret in VS stays in the guest
+       mstatus.MPV gave for mret and hstatus.SPV for sret; an sret in VS stays in the guest. The
+       mode returned to is that of the next instruction, if no trap was taken before it
    * - exception
      - All
      - none, illegal_instruction; sret : virtual_instruction
@@ -304,7 +305,7 @@ class TrapReturn(Hypervisor):
 
         self.mode(cg)
         self.point(cg, "transition", transitions,
-                   lambda t: None if not t.committed or world(t) is None or world(t.next) is None else f"{world(t)}_to_{world(t.next)}")
+                   lambda t: None if not t.committed or world(t) is None or world(t.next) is None or t.next.traps else f"{world(t)}_to_{world(t.next)}")
         self.exception(cg, ["illegal_instruction"] + (["virtual_instruction"] if mnemonic == "sret" else []))
 
 
@@ -323,10 +324,10 @@ class EnvironmentCall(Hypervisor):
 
     def build(self, mnemonic, enc, cg):
         def taken_to(t):
-            # The trap is held by the first instruction of its handler
+            # The trap is the first held by the next instruction : a later one (the fetch of the handler) is another trap's
             if t.trap not in ECALL or t.next is None or not t.next.traps:
                 return None
-            return {"S": "HS"}.get(t.next.traps[-1][2], t.next.traps[-1][2])
+            return {"S": "HS"}.get(t.next.traps[0][2], t.next.traps[0][2])
 
         self.mode(cg)
         self.point(cg, "taken_to", ["M", "HS", "VS"], taken_to)

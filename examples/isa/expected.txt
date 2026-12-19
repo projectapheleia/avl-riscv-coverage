@@ -79,6 +79,10 @@ ISA/C/encoding/c.jr : encoding : reserved : 1
 ISA/C/encoding/c.mv : exception : illegal_instruction : 0
 ISA/C/control_transfer/c.beqz : taken : covered : 100%
 ISA/C/control_transfer/c.bnez : takenXdirection : taken, backwards : 1
+# A branch to itself has an offset of zero : neither backwards nor forwards
+ISA/C/control_transfer/c.bnez : takenXdirection : not_taken, self : 1
+ISA/C/control_transfer/c.beqz : direction : self : 0
+ISA/I/control_transfer/bne : takenXdirection : not_taken, self : 1
 ISA/C/breakpoint/c.ebreak : mode : covered : 100%
 
 # --- Privileged : to user mode and back, and every exception in both modes

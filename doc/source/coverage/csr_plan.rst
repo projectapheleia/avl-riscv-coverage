@@ -221,8 +221,9 @@ Limits
   and stval) is not logged. Those are covered when a handler reads them. Only the cause is covered from the trap itself.
 - **What hardware writes.** An interrupt made pending by a device, or a counter which counts, is seen when the CSR is
   read: the MTIP bit of mip has been 1 if a CSR instruction read it as 1.
-- **A read which discards the value.** A CSR instruction with ``rd`` of ``x0`` does not read, and the value it replaced is
-  not known: csrw samples the fields with the value written only.
+- **A read which discards the value.** csrrw and csrrwi with ``rd`` of ``x0`` do not read the CSR; the other CSR
+  instructions do, and are covered as a read, but with ``rd`` of ``x0`` the value read is not known. csrw samples the
+  fields with the value written only.
 - **Values of numbers.** An address, a counter or a scratch register is covered as zero and non_zero. The alignment of
   an exception program counter, and the mode of a trap vector, have their own coverpoints.
 - **PMP.** The configuration is covered for each entry - its permissions, its kind of region, its lock - and the

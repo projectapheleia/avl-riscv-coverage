@@ -118,6 +118,16 @@ g_root:
     hlvx.wu t1, (\page)
 .endm
 
+# pmp0 over the 4K page at \page, with the permissions \cfg (pmp1 permits all memory below it). pmp0 is
+# put back over bad with none
+.macro  pmp0 page, cfg
+    srli    t0, \page, 2
+    ori     t0, t0, 0x1ff
+    csrw    pmpaddr0, t0
+    li      t0, 0x1f18 | \cfg
+    csrw    pmpcfg0, t0
+.endm
+
 # A fetch of \page, from VS (\mpp 1) or VU (\mpp 0)
 .macro  fetch page, mpp
     li      t0, MPP
@@ -375,6 +385,47 @@ main:
     hsv.w   zero, (s2)
     li      t0, ADUE
     csrc    menvcfg, t0
+
+    #-----------------------------------------------------------------------------------------
+    # The store which sets A and D, refused. In the first stage by the second, whose leaves (also
+    # those of the tables of the first) are not writable : a guest page fault. In the second stage by
+    # PMP, which lets its table of level 0 be read and not written : an access fault. Neither entry
+    # is changed
+    #-----------------------------------------------------------------------------------------
+    li      t0, ADUE
+    csrs    menvcfg, t0
+    csrs    henvcfg, t0
+    vs      3, 0, (V|R|W|X|D)
+    g       3, 0, (V|R|X|U|A|D)
+    hlv.w   t1, (s2)                            # A cannot be set : a guest page fault
+    vs      3, 0, (V|R|W|X|A)
+    g       3, 0, (V|R|X|U|A|D)
+    hsv.w   zero, (s2)                          # D cannot be set : a guest page fault
+    li      t0, ADUE
+    csrc    henvcfg, t0
+
+    vs      0, 0, LEAF
+    la      t1, g_tables
+    pmp0    t1, 1                               # R : the table of level 0 of the second stage
+    g       3, 0, (V|R|W|X|U|D)
+    hlv.w   t1, (s2)                            # A cannot be set : an access fault
+    g       3, 0, (V|R|W|X|U|A)
+    hsv.w   zero, (s2)                          # D cannot be set : an access fault
+    pmp0    s3, 0
+    li      t0, ADUE
+    csrc    menvcfg, t0
+
+    #-----------------------------------------------------------------------------------------
+    # hlvx needs PMP to permit both reading and executing : an entry over good with R alone, then X
+    # alone, is an access fault once both stages have translated it
+    #-----------------------------------------------------------------------------------------
+    vs      3, 0, LEAF
+    g       3, 0, G_LEAF
+    pmp0    s2, 1
+    hlvx.wu t1, (s2)
+    pmp0    s2, 4
+    hlvx.wu t1, (s2)
+    pmp0    s3, 0
 
     #-----------------------------------------------------------------------------------------
     # Page faults of the first stage : each reason, and an entry which is not valid at each level

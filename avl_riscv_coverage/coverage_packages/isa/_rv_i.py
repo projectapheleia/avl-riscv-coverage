@@ -115,8 +115,8 @@ registers which make a jump a call or a return.
        another register
    * - direction
      - jal, branches
-     - backwards, self, forwards (jal); backwards, forwards (branches)
-     - The sign of the offset
+     - backwards, self, forwards
+     - The sign of the offset. self : an offset of zero, to the instruction itself
    * - return_address_stack
      - jalr
      - none, pop, push, pop_push, push_same
@@ -384,7 +384,8 @@ class ControlTransfer(InstructionCoverPackage):
                 return "taken" if condition else "not_taken"
 
             cp_taken = self.point(cg, "taken", ["not_taken", "taken"], taken)
-            cp_direction = self.point(cg, "direction", ["backwards", "forwards"], lambda t: "backwards" if t.instr.operands["bimm12"] < 0 else "forwards")
+            cp_direction = self.point(cg, "direction", ["backwards", "self", "forwards"],
+                                      lambda t: relation(t.instr.operands["bimm12"], 0).replace("less", "backwards").replace("equal", "self").replace("greater", "forwards"))
             cg.add_covercross("takenXdirection", cp_taken, cp_direction)
 
             self.point(cg, "comparison", ["less", "equal", "greater"], compare)

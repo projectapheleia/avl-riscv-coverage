@@ -830,6 +830,10 @@ def prune_isa(base : str, extensions : Iterable[str]) -> int:
                         o.restrict(range(0, 32, 2))
         if enc.extension == "ZICBO":
             enc.extension = _cache_block_(enc)
+        # amocas.q, and amocas.d in RV32 : rd and rs2 name a pair, whose first register is even. An odd one is reserved
+        if enc.mnemonic == "amocas.q" or (enc.mnemonic == "amocas.d" and base == "RV32"):
+            for name in ("rd", "rs2"):
+                enc.operands[name].restrict(range(0, 32, 2))
 
         # RV32E / RV64E
         if "E" in exts:

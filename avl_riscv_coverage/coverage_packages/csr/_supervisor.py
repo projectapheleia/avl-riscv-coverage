@@ -51,7 +51,7 @@ SSTATUS = [
     enum("XS", 16, 15, STATE, "The state of the user mode extensions : a summary of what they keep, read-only."),
     bit("SUM", 18, "Supervisor mode may access memory which user mode can."),
     bit("MXR", 19, "Make executable readable : a load from a page which can only be executed succeeds."),
-    enum("UXL", 33, 32, {1: "32", 2: "64"}, "The width of user mode. RV64 only.", other="reserved"),
+    enum("UXL", 33, 32, {1: "32", 2: "64"}, "The width of user mode. RV64 only."),
     bit("SD", TOP, "The floating point or vector state is dirty : a summary of FS, VS and XS, read-only."),
 ]
 

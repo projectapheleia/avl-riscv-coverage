@@ -128,8 +128,10 @@ or from as many register groups. Each element is an access, and any can raise an
      - The address in rs1 is a multiple of the size of an element
    * - stride
      - Strided
-     - negative, zero, positive
-     - The stride in rs2 : zero accesses one address for every element
+     - negative, x0, zero, positive
+     - The stride in rs2. x0 : rs2 is x0, a stride of zero with which the elements may be
+       accessed fewer times than there are elements. zero : another register holding zero, with
+       which each element must be accessed
    * - index_elements
      - Indexed
      - zero, non_zero
@@ -835,7 +837,8 @@ class LoadStore(Vector):
             self.point(cg, "base", ["aligned", "misaligned"], self.configured(lambda t, vt: None if "rs1" not in t.src else "misaligned" if t.src["rs1"] % (vt.sew // 8) else "aligned"))
 
         if addressing == "s":
-            self.point(cg, "stride", ["negative", "zero", "positive"], lambda t: None if "rs2" not in t.src else sign(t.src["rs2"], XLEN))
+            self.point(cg, "stride", ["negative", "x0", "zero", "positive"],
+                       lambda t: "x0" if t.instr.operands["rs2"] == 0 else None if "rs2" not in t.src else sign(t.src["rs2"], XLEN))
         if indexed:
             self.each(cg, "index_elements", ["zero", "non_zero"], "vs2", lambda vt: eew, lambda v, w: "non_zero" if v else "zero")
         if first:

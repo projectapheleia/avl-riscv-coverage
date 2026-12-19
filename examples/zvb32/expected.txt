@@ -1,0 +1,17 @@
+# The directed test of Zvbb and Zvbc on RV32, on spike
+
+# --- Every covergroup, as on RV64
+ISA/Zvbb/logical : covered : 100%
+ISA/Zvbb/reverse : covered : 100%
+ISA/Zvbb/count : covered : 100%
+ISA/Zvbb/rotate : covered : 100%
+ISA/Zvbb/widening_shift : covered : 100%
+ISA/Zvbc/carry_less_multiply : covered : 100%
+
+# --- The scalar of the carry-less multiply is a register of 32 bits, sign extended to an element of
+# 64 : each extreme at 32 bits is one (all ones is minus_one, not a positive value of 64 bits)
+ISA/Zvbc/carry_less_multiply/vclmul.vx : rs1_value : min : 1
+ISA/Zvbc/carry_less_multiply/vclmul.vx : rs1_value : minus_one : 1
+ISA/Zvbc/carry_less_multiply/vclmul.vx : rs1_value : max : 1
+ISA/Zvbc/carry_less_multiply/vclmulh.vx : rs1_value : covered : 100%
+ISA/Zvbc/carry_less_multiply/vclmul.vv : sew : 64 : >=1

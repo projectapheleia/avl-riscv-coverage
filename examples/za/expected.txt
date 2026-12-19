@@ -17,6 +17,14 @@ ISA/Zacas/compare_and_swap/amocas.w : result : not_swapped : >=3
 # A quadword is a pair of registers : x0 names a pair of zeros
 ISA/Zacas/compare_and_swap/amocas.q : pair : covered : 100%
 ISA/Zacas/compare_and_swap/amocas.q : memory_value : absent
+# A pair is named by its even register : an odd one is reserved, so rd and rs2 have no bin for it, nor
+# has a case of the same register. amocas.d is one register in RV64, which may be odd
+ISA/Zacas/operands/amocas.q : rd : sp : >=0
+ISA/Zacas/operands/amocas.q : rd : ra : absent
+ISA/Zacas/operands/amocas.q : rs2 : gp : absent
+ISA/Zacas/same_registers/amocas.q : register : rd_rs1_sp : >=0
+ISA/Zacas/same_registers/amocas.q : register : rd_rs1_ra : absent
+ISA/Zacas/operands/amocas.d : rd : ra : >=0
 
 # --- Zalasr : acquire alone or with release
 ISA/Zalasr/load_acquire_store_release/ld.aq : ordering : aqrl : 1

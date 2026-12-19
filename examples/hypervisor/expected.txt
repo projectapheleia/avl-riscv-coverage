@@ -62,7 +62,11 @@ ISA/H/memory_management_fence/sfence.vma : exception : virtual_instruction : 2
 ISA/H/environment_call : covered : 100%
 ISA/H/environment_call/ecall : mode : M : 1
 ISA/H/environment_call/ecall : taken_to : HS : 3
-ISA/H/environment_call/ecall : taken_to : VS : 1
+# The second call to VS is followed by a trap to M, the fetch of its handler, before any instruction of
+# the handler : it is still taken to VS, and M counts only the calls handled there
+ISA/H/environment_call/ecall : taken_to : VS : 2
+ISA/H/environment_call/ecall : taken_to : M : 60
+CSR/Machine/mcause : cause : instruction_access_fault : 1
 
 # --- Every exception of a guest
 ISA/H/exceptions : covered : 100%
@@ -96,7 +100,7 @@ CSR/Hypervisor/hgatp : denied : privilege : 2
 # Supervisor mode is the hypervisor, HS : it has these CSRs
 CSR/Hypervisor/hstatus : mode : S : >=1
 # A trap taken to VS mode is a cause of vscause, and one to HS of scause
-CSR/Hypervisor/vscause : cause : ecall_from_u : 1
+CSR/Hypervisor/vscause : cause : ecall_from_u : 2
 CSR/Supervisor/scause : cause : ecall_from_vs : 1
 CSR/Supervisor/scause : cause : ecall_from_u : 2
 # The guest reaches vsepc at the address of sepc : not an access of sepc. HS wrote sepc four times

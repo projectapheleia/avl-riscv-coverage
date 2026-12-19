@@ -19,8 +19,11 @@
 
     .text
 
-# The instructions of Svinval, with each scope of sinval.vma, inside and outside their sequence,
-# and fence.i
+# The instructions of Svinval, with each scope of sinval.vma, and fence.i. sinval.vma is outside
+# the sequence (the fence before is sfence.inval.ir, or none), inside it (sfence.w.inval before,
+# sfence.inval.ir after), closed only (sfence.inval.ir on both sides, as after an earlier sequence)
+# and opened only (sfence.w.inval on both sides). The last sfence.inval.ir leaves the next block
+# outside again
 .macro  fences
     li      a0, 0x1000
     li      a1, 1
@@ -31,6 +34,12 @@
     sfence.w.inval
     sinval.vma zero, zero
     sinval.vma a0, a1
+    sfence.inval.ir
+    sinval.vma a0, zero
+    sfence.inval.ir
+    sfence.w.inval
+    sinval.vma zero, a1
+    sfence.w.inval
     sfence.inval.ir
     fence.i
 .endm

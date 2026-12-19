@@ -1,10 +1,11 @@
 # Machine mode -> supervisor mode -> machine mode. The modes come from the commit log
 
-# mret from M to S, sret from S to S
-ISA/Machine/trap_return/mret : mode : M : 1
+# mret from M to S twice, sret from S to S. An interrupt is taken as soon as the first mret returns to
+# S : the next instruction is the handler's, in M, so that mret has no transition (not M_to_M)
+ISA/Machine/trap_return/mret : mode : M : 2
 ISA/Machine/trap_return/mret : transition : M_to_S : 1
 ISA/Machine/trap_return/mret : transition : M_to_M : 0
-ISA/Machine/trap_return/mret : exception : none : 1
+ISA/Machine/trap_return/mret : exception : none : 2
 ISA/S/trap_return/sret : mode : S : 1
 ISA/S/trap_return/sret : transition : S_to_S : 1
 ISA/S/trap_return/sret : exception : illegal_instruction : 0
@@ -13,7 +14,7 @@ ISA/S/trap_return/sret : exception : illegal_instruction : 0
 ISA/S/memory_management_fence/sfence.vma : mode : S : 1
 ISA/S/memory_management_fence/sfence.vma : scope : all : 1
 
-# The ecall from S is the only trap
+# The ecall from S is the only exception (the other trap is the interrupt)
 ISA/I/environment/ecall : mode : S : 1
 ISA/I/environment/ecall : mode : M : 0
 ISA/Machine/exceptions : S : ecall : 1
@@ -25,7 +26,7 @@ ISA/S/instructions : supervisor_mode : sfence.vma : 1
 ISA/I/instructions : supervisor_mode : ecall : 1
 ISA/Zicsr/instructions : supervisor_mode : csrrs : 2
 ISA/Zicsr/instructions : supervisor_mode : csrrw : 1
-ISA/Machine/instructions : machine_mode : mret : 1
+ISA/Machine/instructions : machine_mode : mret : 2
 
 # mret cannot complete below M, so has no bin there, and no supervisor instruction can complete in U.
 # S implies U, in which nothing was executed

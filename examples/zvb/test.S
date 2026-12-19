@@ -108,10 +108,16 @@ amounts64:
     .endr
 .endm
 
-# A scalar source of each extreme at width 64, or of each amount at width 8
+# A scalar source of each extreme at width 64, or of each amount at width 8. In RV32 (the zvb32
+# example) a register is 32 bits and is sign extended to SEW : the extremes are those of 32 bits
+#if __riscv_xlen == 32
+#define EXTREMES 0x80000000, 0x80000001, -1, 0, 1, 0x7ffffffe, 0x7fffffff
+#else
+#define EXTREMES 0x8000000000000000, 0x8000000000000001, -1, 0, 1, 0x7ffffffffffffffe, 0x7fffffffffffffff
+#endif
 .macro  vx_values name, sew
     tables  \sew
-    .irp    x, 0x8000000000000000, 0x8000000000000001, -1, 0, 1, 0x7ffffffffffffffe, 0x7fffffffffffffff
+    .irp    x, EXTREMES
     li      t1, \x
     \name   v24, v8, t1
     .endr

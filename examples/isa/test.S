@@ -277,7 +277,11 @@ main:
     c.beqz  a0, 5f                  # Taken forwards
     c.nop
 5:  c.beqz  a5, 6f                  # Not taken
-6:
+6:  c.bnez  a0, 6b                  # To itself (an offset of zero) : a0 is zero, not taken
+    .option push
+    .option norvc
+7:  bne     a0, zero, 7b            # The same, of four bytes
+    .option pop
 
     #-----------------------------------------------------------------------------------------
     # User mode

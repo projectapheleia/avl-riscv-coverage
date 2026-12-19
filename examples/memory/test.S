@@ -13,7 +13,8 @@
 #      allowed and refused, alone and over an entry of lower priority
 #   2  The edges of a region, the sizes of a NAPOT region, supervisor mode
 #   3  Sv39 : each permission, privilege, size of page and reason for a page fault. Accessed and
-#      dirty bits, set by the processor with menvcfg.ADUE. Fetches, from supervisor and user mode
+#      dirty bits, set by the processor with menvcfg.ADUE, and refused by PMP where the page table
+#      may not be written. Fetches, from supervisor and user mode
 #   4  Sv48 and Sv57 : each size of page, and the faults which are theirs
 #   5  Every entry locked : it applies to machine mode
 
@@ -343,6 +344,15 @@ main:
     ori     t0, t0, 0x1ff
     pmp_addr 0, t0
     load    S_MODE                              # Access fault : the page table
+    li      t0, 1 << 61                         # ... and the store which sets A and D in it, with
+    csrs    menvcfg, t0                         # menvcfg.ADUE : the entry permits a read and not a write
+    pmp_cfg 0, NAPOT|PMP_R
+    map     1, V|R|W
+    load    S_MODE                              # Access fault : A cannot be set
+    map     1, V|R|W|A
+    store   S_MODE                              # Access fault : D cannot be set
+    li      t0, 1 << 61
+    csrc    menvcfg, t0
     pmp_cfg 0, 0
 
     # Fetches. The program is mapped to itself, as pages of supervisor mode

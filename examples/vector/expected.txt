@@ -12,11 +12,14 @@ ISA/V/configuration/vsetivli : outcome : vill : >=1
 ISA/V/configuration/vsetivli : request : keep : absent
 ISA/V/configuration/vsetvl : reserved_bits : set : >=1
 
-# --- Loads and stores : each group, a stride of zero, resumed part way, and every exception
+# --- Loads and stores : each group, a stride of zero (rs2 of x0, and a register holding zero), resumed
+#     part way, and every exception
 ISA/V/load_store : covered : 100%
 ISA/V/load_store/vle32.v : emul : mf8 : absent
 ISA/V/load_store/vle32.v : emul : mf2 : >=1
 ISA/V/load_store/vlse64.v : stride : zero : >=1
+ISA/V/load_store/vlse8.v : stride : x0 : 8
+ISA/V/segment_load_store/vssseg2e16.v : stride : x0 : 8
 ISA/V/load_store/vle16.v : vstart : non_zero : >=1
 ISA/V/load_store/vse64.v : exception : address_misaligned : >=1
 ISA/V/load_store/vse64.v : faulting_element : later : >=1
@@ -79,6 +82,11 @@ ISA/V/permutation/vslideup.vx : offset : vl_or_more : >=1
 
 # --- The vector CSRs are written by the instructions
 CSR/Unprivileged/vxsat : vxsat : 1 : >=1
+
+# vtype never holds a reserved width or group : asking for one (vsetvli above) sets vill instead
+CSR/Unprivileged/vtype : vill : 1 : >=1
+CSR/Unprivileged/vtype : vsew : reserved : absent
+CSR/Unprivileged/vtype : vlmul : reserved : absent
 
 # V has the upper half of a 64 bit product, which its embedded subsets do not
 ISA/V/integer_arithmetic/vmulh.vv : sew : 64 : >=1

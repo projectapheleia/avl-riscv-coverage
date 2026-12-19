@@ -102,7 +102,8 @@ written with the value memory held.
      - amocas.q; RV32 : amocas.d
      - registers, rd_zero, rs2_zero, both_zero
      - The value is twice the width of a register, held in a pair : rd and rs2 name the first,
-       an even register. x0 names a pair which reads as zero and is not written
+       an even register. x0 names a pair which reads as zero and is not written. An odd register
+       is reserved : the operands and same_registers coverage of rd and rs2 have only the even ones
    * - exception
      - All
      - none, address_misaligned, access_fault, page_fault

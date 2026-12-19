@@ -103,9 +103,9 @@ CSRS = [
     Csr("vl", 0xC20, "The number of elements a vector instruction works on. Written only by vsetvli, vsetivli and vsetvl.", V,
         [number("length", TOP, 0, "The length.")], requires="V", denied=VS_OFF),
     Csr("vtype", 0xC21, "The type of the vector elements. Written only by vsetvli, vsetivli and vsetvl.", V, [
-        enum("vlmul", 2, 0, {0: "1", 1: "2", 2: "4", 3: "8", 5: "1/8", 6: "1/4", 7: "1/2"}, "The registers in a group, or the fraction of one used.",
-             other="reserved"),
-        enum("vsew", 5, 3, {0: "8", 1: "16", 2: "32", 3: "64"}, "The width of an element.", other="reserved"),
+        enum("vlmul", 2, 0, {0: "1", 1: "2", 2: "4", 3: "8", 5: "1/8", 6: "1/4", 7: "1/2"}, "The registers in a group, or the fraction of one used. "
+             "A reserved value is never held : asking for one sets vill and clears the rest (ISA/V/configuration covers the asking)."),
+        enum("vsew", 5, 3, {0: "8", 1: "16", 2: "32", 3: "64"}, "The width of an element. A reserved value is never held, as for vlmul."),
         bit("vta", 6, "Tail agnostic : the elements past the length may be overwritten with ones."),
         bit("vma", 7, "Mask agnostic : the elements masked off may be overwritten with ones."),
         bit("vill", TOP, "The type is not one the processor has : a vector instruction is illegal."),
