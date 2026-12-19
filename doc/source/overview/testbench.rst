@@ -130,7 +130,9 @@ unknown, so is not covered, rather than taken to be zero :
 
 The bins these leave out of reach whatever the test are named in the exclusion file ``rvfi``
 (:doc:`exclusions`), which the report takes : ``avl-riscv-coverage-report coverage.json --exclude rvfi``.
-Those which need a CSR the monitor is not given depend on the testbench, and are left to it.
+Those which need a CSR the monitor is not given depend on the testbench : ``rvfi_no_csrs`` names them for a
+monitor given none, its default (``--exclude rvfi rvfi_no_csrs``). A testbench which gives some copies it without the
+lines of those.
 
 Instructions are traced in the order of ``rvfi_order``, which counts from 0 after reset. A load is traced at the address its base
 register and offset give, as a core may give the mask of the whole word for a narrower load

@@ -41,7 +41,7 @@ def main():
     parser.add_argument("--simulator", choices=list(SIMULATORS), default=None, help="Simulator which wrote the trace (default: told from the trace)")
     parser.add_argument("--output", default="output", help="Output directory for report")
     parser.add_argument("--exclude", nargs="*", action="extend", default=[], help="Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. "
-                        "A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit")
+                        "A file provided is given by its name : spike, qemu, rvfi or rvfi_no_csrs, the bins the trace of each cannot hit")
     parser.add_argument("--html", action="store_true", help="Generate the hierarchical HTML report (<output>/html/index.html)")
     parser.add_argument("--verbose", action="store_true", help="Verbose messages")
 

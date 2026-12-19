@@ -50,7 +50,7 @@ Apheleia Verification Library Documentation
                             Simulator which wrote the trace (default: told from the trace)
       --output OUTPUT       Output directory for report
       --exclude [EXCLUDE ...]
-                            Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit
+                            Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu, rvfi or rvfi_no_csrs, the bins the trace of each cannot hit
       --html                Generate the hierarchical HTML report (<output>/html/index.html)
       --verbose             Verbose messages
 

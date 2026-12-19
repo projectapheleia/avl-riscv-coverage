@@ -9,7 +9,7 @@
 # Requires a RISCV GNU toolchain, spike, Verilator and cocotb (in the virtual environment of the tool).
 #
 # Open output/rvfi/coverage.json for the coverage of the core, or make report for its html report, which leaves
-# out the bins no RVFI can hit (--exclude rvfi). The waveform of the simulation is dump.vcd.
+# out the bins no RVFI can hit, nor one whose monitor is given no CSRs (--exclude rvfi rvfi_no_csrs). The waveform of the simulation is dump.vcd.
 
 PICORV32_URL ?= https://github.com/YosysHQ/picorv32.git
 PICORV32_REV ?= ef203c2b0a3fb793280f5114941416c425c5b461
@@ -91,7 +91,7 @@ check: output/rvfi/coverage.json output/rvfi_nret2/coverage.json output/spike/co
 	python3 ../common/compare.py differences.txt output/spike/coverage.json output/rvfi_nret2/coverage.json
 
 report: output/rvfi/coverage.json
-	avl-riscv-coverage-report $< --output output/rvfi/html --title "PicoRV32 coverage" --exclude rvfi
+	avl-riscv-coverage-report $< --output output/rvfi/html --title "PicoRV32 coverage" --exclude rvfi rvfi_no_csrs
 
 clean::
 	rm -rf build output $(TEST).elf $(TEST).hex $(TEST).log coverage.json results.xml results_nret2.xml dump.vcd cocotb/__pycache__

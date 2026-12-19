@@ -45,7 +45,7 @@ options:
                         Simulator which wrote the trace (default: told from the trace)
   --output OUTPUT       Output directory for report
   --exclude [EXCLUDE ...]
-                        Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu or rvfi, the bins the trace of each cannot hit
+                        Exclusion files : bins left out of the coverage, written to <output>/coverage.excluded. A file provided is given by its name : spike, qemu, rvfi or rvfi_no_csrs, the bins the trace of each cannot hit
   --html                Generate the hierarchical HTML report (<output>/html/index.html)
   --verbose             Verbose messages
 ```
@@ -135,7 +135,7 @@ ISA/*/load_store/* : exception : access_fault
 
 ```sh
 avl-riscv-coverage --elf test.elf --trace test.log --exclude spike exclusions.txt --html
-avl-riscv-coverage-report coverage.json --exclude rvfi
+avl-riscv-coverage-report coverage.json --exclude rvfi rvfi_no_csrs
 ```
 
 See [exclusions](doc/source/overview/exclusions.rst), and the [exclusions](examples/exclusions) example.

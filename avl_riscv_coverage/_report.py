@@ -161,7 +161,7 @@ def main() -> None:
     parser.add_argument("--output", default="html", help="Output directory for the report")
     parser.add_argument("--title", default="Coverage", help="Title of the report")
     parser.add_argument("--exclude", nargs="*", action="extend", default=[], help="Exclusion files : bins left out of the coverage, with those of the coverage.excluded "
-                        "beside each file. A file provided is given by its name : spike, qemu or rvfi")
+                        "beside each file. A file provided is given by its name : spike, qemu, rvfi or rvfi_no_csrs")
     args = parser.parse_args()
 
     try:

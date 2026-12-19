@@ -38,6 +38,8 @@ cannot hit, whatever the test. Give the name (``--exclude spike``) in place of a
 - ``spike`` : what spike does not do, as it is usually run
 - ``qemu`` : what the log of QEMU does not give, and what QEMU does not do
 - ``rvfi`` : what the RVFI of a core does not give
+- ``rvfi_no_csrs`` : with ``rvfi``, what the trace of an RVFI cannot work out when its monitor is given
+  no CSRs (:any:`RvfiMonitor`), as it is by default
 
 An excluded bin which a test hits is reported as a warning : the exclusion is wrong, or the test does
 what it was thought it could not.

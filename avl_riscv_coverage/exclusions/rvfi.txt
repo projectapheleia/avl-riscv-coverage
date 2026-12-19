@@ -9,7 +9,7 @@
 # is given (csrs), so the bins which need the others are out of reach too : the fields of the CSRs, the
 # translation and protection of memory they set, the rounding mode and flags (frm, fflags), the modes
 # trap returns go to (mstatus). Which those are depends on the testbench, and they are not named here :
-# copy this file, and add them for yours.
+# rvfi_no_csrs names them for a monitor given no CSRs, its default.
 
 # RVFI says that an instruction trapped (rvfi_trap), not why : the exception it raised, and its trap
 # value, are not known. Whether it raised one is

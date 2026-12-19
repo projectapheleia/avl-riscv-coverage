@@ -1,0 +1,72 @@
+# The bins a test whose trace is the RVFI of a core cannot hit when its monitor is given no CSRs (the
+# default of RvfiMonitor), beside those of rvfi
+#
+#   avl-riscv-coverage-report coverage.json --exclude rvfi rvfi_no_csrs
+#
+# Each line is <covergroup> : <coverpoint> : <bin>, each of which can hold the wildcards * ? and [...].
+# The comment before a set of lines is the reason they are excluded (avl_riscv_coverage._exclusions).
+#
+# The trace knows a CSR only from its writes, which the RVFI of a core gives for the CSRs its monitor
+# is given (rvfi_csr_<name>_*). What a CSR instruction reads is known (rd), so the fields of each CSR
+# are still covered, from its reads : what is out of reach is what the trace works out from the CSRs it
+# holds. A testbench which gives its monitor some CSRs copies this file, without the lines of those.
+
+# The trace does not hold satp : the translation of an access below machine mode is not known, and the
+# access is not covered. Machine mode does not translate
+Memory/Translation/access : translation : bare
+Memory/Translation/access : translation : sv*
+Memory/Translation/sv*
+Memory/Translation/cross/*
+Memory/PMP/access : mode : S
+Memory/PMP/access : mode : U
+Memory/PMP/access : access : page_table
+
+# The trace does not hold mstatus : an access of machine mode is not seen to be translated as another
+# mode's (MPRV)
+Memory/Translation/access : mprv
+
+# The trace does not hold pmpcfg and pmpaddr : no PMP entry is known, so every access is taken to match
+# none
+Memory/PMP/access : rule : *_permitted
+Memory/PMP/access : rule : m_unlocked
+Memory/PMP/access : position
+Memory/PMP/access : napot_size
+Memory/PMP/pmp*
+Memory/PMP/smepmp
+
+# The trace does not hold fcsr, frm and fflags : the rounding mode an instruction takes from frm, and the
+# flags it raises, are not known. The rounding mode of its encoding is
+ISA/* : flags
+ISA/* : dynamic_rounding_mode
+ISA/V/floating_point/* : rounding_mode
+ISA/Zvfbf*/* : rounding_mode
+
+# The trace does not hold vxrm, vxsat, vl and vstart : the fixed point rounding mode and saturation, and a
+# vector access trimmed by vl or vstart. vxrm and vxsat hold their reset values (rnu, clear)
+ISA/V/fixed_point/* : rounding_mode : rdn
+ISA/V/fixed_point/* : rounding_mode : rne
+ISA/V/fixed_point/* : rounding_mode : rod
+ISA/V/fixed_point/* : saturated : yes
+ISA/V/*load_store/* : trimmed : yes
+
+# The trace does not hold hstatus : the virtual modes VS and VU, which a trap return enters from
+# hstatus.SPV, are not known, nor is a hypervisor load or store from U enabled (HU)
+ISA/H/* : mode : V[SU]
+ISA/H/* : accessed_as : V[SU]
+ISA/H/trap_return/* : transition : *V[SU]
+ISA/H/hypervisor_load_store/* : user_access : enabled
+
+# The trace does not hold menvcfg, senvcfg and henvcfg : the cache block instructions are taken to be
+# disabled, as they are from reset
+ISA/Zicbo*/* : enable : enabled
+ISA/Zicbo*/* : enable : disabled_by_[hs]envcfg
+ISA/Zicbo*/* : enable : flush*
+ISA/Zicbo*/* : enable : invalidate
+
+# The trace does not hold jvt and mstatus.TW : the table of a table jump, and the timeout of a wait on a
+# reservation
+ISA/Zcmt/table_jump/* : table_mode
+ISA/Zawrs/wait_on_reservation_set/* : timeout_wait : tw_set
+
+# The trace sees no CSR written : a CSR read after a write is no hazard it sees
+Hazards/csr/*
