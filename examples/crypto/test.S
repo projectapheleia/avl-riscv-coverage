@@ -20,7 +20,9 @@
 values:
     .dword  0, 1, -1
     .dword  0x8000000000000000, 0x7fffffffffffffff      # The extremes of a register
+    .dword  0x8000000000000001, 0x7ffffffffffffffe, -2  # One from each extreme, and from all ones
     .dword  0x0000000080000000, 0x000000007fffffff      # The extremes of a word
+    .dword  0x0000000080000001, 0x000000007ffffffe      # One from each extreme of a word
     .dword  0x00000000ffffffff, 0xffffffff00000000      # A word of ones; nothing but an upper half
     .dword  0xffffffff80000000, 0x0000000100000001      # A word with something above it
     .dword  0xffff, 0xff                                # A halfword and a byte of ones
@@ -28,6 +30,7 @@ values:
     .dword  0x0706050403020100                          # Every index of a table of bytes
     .dword  0x0123456789abcdef, 0xfedcba9876543210      # Every index of a table of nibbles; no byte is zero
     .dword  0x0100000000000000, 0xffffffffffffff7f      # The reverse of 1, and of the most positive value
+    .dword  0x0100000000000080, 0xfeffffffffffff7f      # The reverse of one from each extreme
 values_end:
 
 # An instruction with every way its registers can be the same

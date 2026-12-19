@@ -34,6 +34,8 @@ HARTS ?= 1
 # Simulator the test is run on : spike or qemu. The log of each has its own name, so a test can be
 # run on both
 SIM      ?= spike
+# The simulator run : qemu, or spike for any other SIM (a SIM set for cocotb, verilator, runs spike here)
+SIMULATOR := $(if $(filter qemu,$(SIM)),qemu,spike)
 XLEN     := $(if $(filter rv32%,$(MARCH)),32,64)
 QEMU     ?= qemu-system-riscv$(XLEN)
 # The cpu of QEMU is that of MARCH : the hypervisor and vector extensions if its base has them, and

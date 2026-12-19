@@ -44,11 +44,11 @@ ISA/Zfa/round_to_integer/fround.d : result_class : positive_subnormal : absent
 ISA/Zfa/round_to_integer/fround.s : rounding_mode : rmm : >=1
 ISA/Zfa/round_to_integer/fround.h : value : covered : 100%
 
-# --- The modular conversion : four values beyond a word, six which are not finite
+# --- The modular conversion : four values beyond a word, seven which are not finite
 ISA/Zfa/modular_convert : covered : 100%
 ISA/Zfa/modular_convert/fcvtmod.w.d : case : modular : 4
-ISA/Zfa/modular_convert/fcvtmod.w.d : case : non_finite : 7
-ISA/Zfa/modular_convert/fcvtmod.w.d : flags : NV : 10
+ISA/Zfa/modular_convert/fcvtmod.w.d : case : non_finite : 8
+ISA/Zfa/modular_convert/fcvtmod.w.d : flags : NV : 11
 
 # --- A double in two halves : RV32 only
 ISA/Zfa/move : covered : 100%

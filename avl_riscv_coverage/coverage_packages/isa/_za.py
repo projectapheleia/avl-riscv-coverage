@@ -50,7 +50,7 @@ Atomic read-modify-write of a byte or a halfword : as those of A, at the narrowe
      - The destination is also the address or the operand
    * - rs2_value, memory_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand and of the value in memory, at the width
        of the operation. The value written to rd is that of memory, sign extended
    * - comparison
@@ -96,7 +96,7 @@ written with the value memory held.
        instruction
    * - rs2_value, memory_value
      - All but those of a register pair
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the value stored and of that in memory
    * - pair
      - amocas.q; RV32 : amocas.d
@@ -131,7 +131,7 @@ A load with acquire ordering, or a store with release ordering, of each width.
        acquire : sequentially consistent
    * - value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The value loaded, or stored, at the width of the access
    * - registers
      - Loads

@@ -53,4 +53,4 @@ CSR/Unprivileged/jvt : MODE : reserved : 1
 Hazards/integer/read_after_write/other : list : computational : 12
 Hazards/integer/read_after_write/other : operands : list : 12
 # Both of the registers cm.mva01s writes are counted : a1 is read by the cm.mvsa01 before it
-Hazards/integer/registers : write_after_read : a1 : 32
+Hazards/integer/registers : write_after_read : a1 : 44

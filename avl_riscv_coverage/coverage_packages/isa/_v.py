@@ -186,12 +186,12 @@ move and extension.
      - The mask of the body
    * - vs2_elements, vs1_elements
      - Instructions with the operand
-     - min, minus_one, zero, one, max
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max
      - The extreme and special values among the elements worked on, at the width of the
        operand : twice SEW for the wide source of a .w form, a fraction of it for an extension
    * - rs1_value
      - Instructions with a scalar
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The scalar, at the width of an element
    * - carry_in
      - vadc vsbc vmadc vmsbc with a carry
@@ -246,11 +246,11 @@ multiplication, scaling shifts and narrowing clips.
      - The mask of the body
    * - vs2_elements, vs1_elements
      - Instructions with the operand
-     - min, minus_one, zero, one, max
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max
      - The extreme and special values among the elements worked on
    * - rs1_value
      - Instructions with a scalar
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The scalar, at the width of an element
    * - result_elements
      - All
@@ -309,7 +309,7 @@ rounding mode always that of frm.
        comparison writes a mask
    * - vs2_elements
      - Conversions from an integer
-     - min, minus_one, zero, one, max
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max
      - The extreme and special values among the integers converted
    * - result_elements
      - Conversions to an integer, comparisons
@@ -353,12 +353,12 @@ Reductions : the elements of a vector and a scalar, element 0 of vs1, reduced to
      - The number of elements reduced. With none, the result is the scalar
    * - scalar, result
      - All
-     - min, negative, minus_one, zero, one, positive, max; or the ten floating point classes
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max; or the ten floating point classes
      - The scalar the reduction starts from, and the result, at the width of the result. The
        result of an unordered sum has no signaling_nan : it may add zeros, which quiet one
    * - vs2_elements, vs2_classes
      - Integer; floating point
-     - min, minus_one, zero, one, max; the ten floating point classes
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max; the ten floating point classes
      - The elements reduced
    * - flags
      - Floating point
@@ -450,11 +450,11 @@ moves of whole registers.
        whether vl is zero : then nothing is written
    * - value, class
      - vmv.x.s; vfmv.f.s
-     - min, negative, minus_one, zero, one, positive, max; the floating point classes
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max; the floating point classes
      - The element moved to a scalar
    * - rs1_value, fs1_class
      - vmv.s.x vslide1up.vx vslide1down.vx; vfmv.s.f vfslide1up.vf vfslide1down.vf
-     - min, negative, minus_one, zero, one, positive, max; the floating point classes, and
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max; the floating point classes, and
        not_nan_boxed
      - The scalar moved in
    * - offset
@@ -551,7 +551,7 @@ FLOATING_POINT = [m for m in VECTOR if m.startswith(("vf", "vmf")) and m not in 
 FIXED_POINT = [m for m in VECTOR if re.match(r"vsaddu?\.|vssubu?\.|vaaddu?\.|vasubu?\.|vsmul\.|vssrl\.|vssra\.|vnclipu?\.", m)]
 INTEGER = [m for m in VECTOR if m not in CONFIGURATION + MEMORY + REDUCTION + MASK + PERMUTATION + FLOATING_POINT + FIXED_POINT]
 
-EXTREMES = ["min", "minus_one", "zero", "one", "max"]
+EXTREMES = ["min", "min_plus_one", "minus_one", "zero", "one", "max_minus_one", "max"]
 SIGNS = ["negative", "zero", "positive"]
 VXRM = ["rnu", "rne", "rdn", "rod"]
 

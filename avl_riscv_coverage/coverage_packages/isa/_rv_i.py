@@ -57,12 +57,12 @@ amount with upper bits set.
        Instructions*, *NOP Instruction*)
    * - rs1_value, rs2_value
      - Instructions with the operand
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of each source, at the width of the operation (32 bits for
        the W forms)
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result
    * - overflow
      - add addi addw addiw sub subw
@@ -177,7 +177,7 @@ can raise.
        are both seen to matter
    * - value
      - Stores
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The low bits of rs2 which are stored
    * - registers
      - All

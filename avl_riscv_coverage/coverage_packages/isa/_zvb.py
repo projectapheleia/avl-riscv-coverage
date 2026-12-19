@@ -52,11 +52,11 @@ Coverage
        LMUL of 8, and the carry-less multiply no fractional LMUL
    * - vs2_elements, vs1_elements, rs1_value
      - The sources which are values
-     - min, minus_one, zero, one, max
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max
      - The extreme elements of each source, signed at SEW
    * - result_elements
      - logical, reverse; carry_less_multiply
-     - min, minus_one, zero, one, max; zero, non_zero
+     - min, min_plus_one, minus_one, zero, one, max_minus_one, max; zero, non_zero
      - The extreme elements written. A carry-less product is zero or not : its extremes are
        not what the instruction singles out
    * - counts
@@ -81,7 +81,7 @@ Coverage
 
 from avl_riscv_coverage import COVERPACKAGES, ISA, VectorCoverPackage, extension_name, value_class, vector_type
 
-EXTREMES = ["min", "minus_one", "zero", "one", "max"]
+EXTREMES = ["min", "min_plus_one", "minus_one", "zero", "one", "max_minus_one", "max"]
 COUNTS = ["zero", "one", "middle", "sew_minus_one", "sew"]
 AMOUNTS = ["zero", "one", "middle", "top", "beyond"]
 

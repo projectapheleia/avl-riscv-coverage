@@ -96,11 +96,12 @@ class NamedCoverPackage(CoverPackage):
 # Values
 # ---------------------------------------------------------------------------
 
-SIGNED_CLASSES = ["min", "negative", "minus_one", "zero", "one", "positive", "max"]
-"""Classes of a signed value : the most negative and most positive values, -1, 0, 1 and the values between"""
+SIGNED_CLASSES = ["min", "min_plus_one", "negative", "minus_one", "zero", "one", "positive", "max_minus_one", "max"]
+"""Classes of a signed value : the most negative value and the one above it, -1, 0, 1, the most positive value and the
+one below it, and the values between"""
 
-UNSIGNED_CLASSES = ["zero", "one", "other", "max"]
-"""Classes of an unsigned value : 0, 1, all ones and the values between"""
+UNSIGNED_CLASSES = ["zero", "one", "other", "max_minus_one", "max"]
+"""Classes of an unsigned value : 0, 1, all ones and the value below it, and the values between"""
 
 FP_CLASSES = [
     "negative_infinity", "negative_normal", "negative_subnormal", "negative_zero",
@@ -155,17 +156,15 @@ def value_class(value : int | None, width : int, signed : bool = True) -> str | 
         return None
 
     if not signed:
-        value = zext(value, width)
-        return "zero" if value == 0 else "one" if value == 1 else "max" if value == (1 << width) - 1 else "other"
+        value, top = zext(value, width), (1 << width) - 1
+        return "zero" if value == 0 else "one" if value == 1 else "max" if value == top else "max_minus_one" if value == top - 1 else "other"
 
-    value = sext(value, width)
+    # -1, 0 and 1 first : at a width of 2 they are also the extremes
+    value, top = sext(value, width), (1 << (width - 1)) - 1
     if value in (-1, 0, 1):
         return ("minus_one", "zero", "one")[value + 1]
-    if value == -(1 << (width - 1)):
-        return "min"
-    if value == (1 << (width - 1)) - 1:
-        return "max"
-    return "negative" if value < 0 else "positive"
+    classes = {-top - 1: "min", -top: "min_plus_one", top - 1: "max_minus_one", top: "max"}
+    return classes.get(value, "negative" if value < 0 else "positive")
 
 
 # Order of the extensions in the hierarchy : the base, then the standard extensions in the order of

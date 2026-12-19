@@ -45,3 +45,4 @@ examples/regression/rank/
 
 # Personal skill output (reviews, reports) : never part of the repository
 users/
+examples/.results/

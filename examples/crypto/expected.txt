@@ -22,9 +22,9 @@ ISA/Zbkb/pack/pack : rs2_upper_bits : non_zero : >=1
 ISA/Zbkb/pack/packw : sign : set : >=1
 ISA/Zbkb/pack/pack : sign : absent
 ISA/Zbkb/bit_reverse : covered : 100%
-# Five values have a byte of 0x01, five one of 0x80, and five a bit between
-ISA/Zbkb/bit_reverse/brev8 : single_bit : lowest : 5
-ISA/Zbkb/bit_reverse/brev8 : single_bit : highest : 5
+# Eight values have a byte of 0x01, eight one of 0x80, and five a bit between
+ISA/Zbkb/bit_reverse/brev8 : single_bit : lowest : 8
+ISA/Zbkb/bit_reverse/brev8 : single_bit : highest : 8
 # zip and unzip are of RV32
 ISA/Zbkb/interleave/zip : absent
 
@@ -37,8 +37,8 @@ ISA/Zbkx/crossbar_permutation/xperm4 : index : out_of_range : absent
 ISA/Zkne/aes : covered : 100%
 ISA/Zknd/aes : covered : 100%
 ISA/Zkne/aes/aes64ks1i : absent
-# Twenty values with each round number, the registers the same, and ten rounds of the cipher
-ISA/Zknd/aes/aes64ks1i : round : no_rotation : 21
+# Twenty-seven values with each round number, the registers the same, and ten rounds of the cipher
+ISA/Zknd/aes/aes64ks1i : round : no_rotation : 28
 ISA/Zknd/aes/aes64ks1i : encoding : reserved : 1
 ISA/Zknd/aes/aes64ks1i : exception : illegal_instruction : 1
 ISA/Zknd/aes/aes64ks2 : exception : absent

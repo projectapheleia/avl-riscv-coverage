@@ -39,6 +39,8 @@ make sim
 make clean
 ```
 
+Each example prints `<example>: PASSED`, or `<example>: FAILED` and its output. Every example is run whatever the others do, and the run ends with the number run and passed and the names of any which failed, such as `41 examples run : 41 passed`; `make sim` fails if any did.
+
 The report is `output/html/index.html` in the example directory.
 
 ## Running on QEMU

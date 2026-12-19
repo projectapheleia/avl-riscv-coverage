@@ -52,7 +52,7 @@ register holds.
      - The destination is also the index or the base, or the index is its own base
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max (sh1add sh2add sh3add); zero, one,
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (sh1add sh2add sh3add); zero, one,
        other, max of the lower word (.uw)
      - The extreme and special values of the index, signed or as the unsigned word the
        instruction takes
@@ -63,7 +63,7 @@ register holds.
        case which tells add.uw from add
    * - rs2_value
      - All but slli.uw
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the base
    * - shifted_out
      - sh1add sh2add sh3add slli.uw
@@ -76,8 +76,8 @@ register holds.
      - The addition of the shifted index and the base wraps around the address space
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max (slli.uw : without minus_one and max,
-       which a shifted word cannot be)
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (slli.uw : without
+       min_plus_one, minus_one, max_minus_one and max, which a shifted word cannot be)
      - The extreme and special values of the address
 
 ``ISA/<extension>/logical_with_negate/<mnemonic>``
@@ -103,12 +103,12 @@ A bitwise operation with the second operand, or the result, inverted.
        constant : zero for andn, all ones for orn and xnor
    * - rs1_value, rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of each operand : all zeros and all ones are the identity
        and the annihilator of each operation
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result
 
 ``ISA/<extension>/count/<mnemonic>``
@@ -136,7 +136,7 @@ which are those an implementation built from a priority encoder or an adder tree
        not an exception, and of cpop for all ones
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand, at the width of the operation
    * - upper_bits
      - clzw ctzw cpopw
@@ -175,7 +175,7 @@ The lesser or greater of two values, signed or unsigned.
        different operands
    * - rs1_value, rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max (signed); zero, one, other, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (signed); zero, one, other, max_minus_one, max
        (unsigned)
      - The extreme and special values of each operand
    * - registers
@@ -243,12 +243,12 @@ Rotation left and right, by a register or an immediate.
      - The bits of rs2 above the rotate amount, which are ignored
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values rotated, at the width of the operation. One set bit, or
        one clear bit, shows where every bit goes
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result. The word instructions sign extend it :
        negative is a rotation which brought a set bit to bit 31
    * - registers
@@ -315,7 +315,7 @@ The order of the bytes of the register reversed : a change of endianness.
        the lowest (it moves to the top) or the highest (it moves to the bottom), and any other
    * - rs1_value, result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand and of the result
    * - registers
      - All
@@ -341,7 +341,7 @@ product reversed.
      - Purpose
    * - rs1_value, rs2_value
      - All
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
      - The extreme and special values of each operand, as a vector of bits : zero annihilates,
        one is the identity of clmul, and all ones gives the longest product
    * - top_bits
@@ -390,7 +390,7 @@ Clear, extract, invert or set one bit, chosen by a register or an immediate.
        nothing, and it is the result of bext
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand
    * - result
      - bext bexti
@@ -505,8 +505,9 @@ class AddressGeneration(BitManipulation):
 
             self.point(cg, "carry", ["no_carry", "carry"], carry)
 
-        # A shifted word is neither all ones nor the most positive value
-        classes = [c for c in SIGNED_CLASSES if not (shamt and c in ("minus_one", "max"))]
+        # A shifted word has 32 bits which can be set, none further apart than 31 : it is not all ones, nor
+        # the most positive value or the one below it, nor the most negative value plus one
+        classes = [c for c in SIGNED_CLASSES if not (shamt and c in ("minus_one", "max", "max_minus_one", "min_plus_one"))]
         self.point(cg, "result", classes, lambda t: value_class(t.dst.get("rd", None), XLEN))
 
 

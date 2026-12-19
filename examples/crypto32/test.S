@@ -15,12 +15,14 @@
 values:
     .word   0, 1, -1
     .word   0x80000000, 0x7fffffff                      # The extremes of a register
+    .word   0x80000001, 0x7ffffffe, -2                  # One from each extreme, and from all ones
     .word   0x0000ffff, 0xffff0000                      # Each half
     .word   0x55555555, 0xaaaaaaaa                      # The even bits, the odd bits
     .word   0xff, 0x8000, 0x80, 0x1000                  # A byte of ones; a byte with one bit
     .word   0x03020100                                  # Every index of a table of bytes
     .word   0x01234567, 0xfedcba98                      # Every index of a table of nibbles, and beyond it
     .word   0x01000000, 0xffffff7f                      # The reverse of 1, and of the most positive value
+    .word   0x01000080, 0xfeffff7f                      # The reverse of one from each extreme
 values_end:
 
 # An instruction with every way its registers can be the same

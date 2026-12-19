@@ -36,6 +36,7 @@ modular:
     .double 0.0, 1.0, -1.0, 100.0, -100.0               # Exact
     .double 1.5, -1.5, 0.25                             # A fraction is discarded
     .double 2147483647.0, -2147483648.0                 # The extremes of a word
+    .double 2147483646.0, -2147483647.0                 # One from each extreme of a word
     .double 2147483648.0                                # One beyond : the most negative word
     .double 4294967297.0                                # 2^32 + 1 : 1
     .double 8589934591.5                                # 2^33 - 0.5 : -1
@@ -45,6 +46,7 @@ modular:
     .dword  0x0000000000000001, 0x8000000000000001      # Subnormal
     .double -0.0
     .dword  0xffffffff00000000, 0x0000000100000000, 0x7fffffff00000000      # Upper halves of -1, 1 and the most positive word
+    .dword  0x8000000100000000, 0x7ffffffe00000000      # Upper halves of one from each extreme of a word
 modular_end:
 
 # One format with each pair : minimum, maximum and the quiet comparisons, then rounding

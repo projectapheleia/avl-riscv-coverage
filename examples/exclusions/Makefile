@@ -9,6 +9,6 @@
 #   output/coverage.excluded   The bins excluded, each with its reason
 #   output/html/index.html     The report : each covergroup lists the bins it excluded
 
-EXCLUDE = $(SIM) exclusions.txt
+EXCLUDE = $(SIMULATOR) exclusions.txt
 
 include ../common/common.mk

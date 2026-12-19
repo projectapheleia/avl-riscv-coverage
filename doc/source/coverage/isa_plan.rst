@@ -212,9 +212,9 @@ The same questions are asked of many instructions, and are always answered with 
    * - Coverpoint
      - Bins
    * - Signed value
-     - min, negative, minus_one, zero, one, positive, max - at the width of the operation
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max - at the width of the operation
    * - Unsigned value
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
    * - Floating point value
      - The ten classes of the classify instruction (negative_infinity ... quiet_nan). A single-precision source in a
        wider register can also be not_nan_boxed

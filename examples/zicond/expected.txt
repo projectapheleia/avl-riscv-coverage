@@ -1,14 +1,14 @@
-# The directed test of the Zicond coverage : seven values, each the value and the condition of both instructions
+# The directed test of the Zicond coverage : nine values, each the value and the condition of both instructions
 
 ISA/Zicond/instructions : any_mode : covered : 100%
 ISA/Zicond/conditional_zero : covered : 100%
 
-# One of the seven conditions is zero. czero.nez of a value in its own register leaves zero there, which is then a condition twice more
-ISA/Zicond/conditional_zero/czero.eqz : condition : zero : 7
-ISA/Zicond/conditional_zero/czero.nez : condition : zero : 9
+# One of the nine conditions is zero. czero.nez of a value in its own register leaves zero there, which is then a condition twice more
+ISA/Zicond/conditional_zero/czero.eqz : condition : zero : 9
+ISA/Zicond/conditional_zero/czero.nez : condition : zero : 11
 
 # A value of zero which is passed gives the result of one which is replaced
-ISA/Zicond/conditional_zero/czero.eqz : result : passed_zero : 6
+ISA/Zicond/conditional_zero/czero.eqz : result : passed_zero : 8
 ISA/Zicond/conditional_zero/czero.nez : result : passed_zero : 3
 
 # A value which is its own condition

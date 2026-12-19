@@ -18,8 +18,10 @@ scratch:
 values:
     .dword  0, 1, 1, -1, 5, -5, -2
     .dword  0x8000000000000000, 0x7fffffffffffffff, 1   # The extremes of a register
+    .dword  0x8000000000000001, 0x7ffffffffffffffe      # One from each extreme of a register
     .dword  0x0000000080000000, 0x000000007fffffff      # The extremes of a word
     .dword  0x8000, 0x7fff, 0x80, 0x7f                  # The extremes of a halfword and of a byte
+    .dword  0x8001, 0x7ffe, 0x81, 0x7e                  # One from each extreme of a halfword and of a byte
     .dword  0xffffffffffff0000                          # Nothing in the lower halfword
 values_end:
 

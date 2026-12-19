@@ -51,7 +51,7 @@ of rs2.
      - Purpose
    * - rs1_value, rs2_value
      - All
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
      - The extreme and special values of the part of each register which is packed : half of
        it for pack, a byte for packh, a halfword for packw
    * - rs1_upper_bits, rs2_upper_bits
@@ -98,7 +98,7 @@ The order of the bits of each byte reversed.
        highest, and the highest to the lowest
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand
    * - registers
      - All
@@ -128,7 +128,7 @@ The bits of the two halves of a register interleaved, and separated again.
        operand of zip, the even and odd bits of the operand of unzip
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand
    * - registers
      - All
@@ -160,7 +160,7 @@ nibbles or bytes of rs1, and an index beyond the table gives zero.
        index beyond the table : a nibble can index all sixteen
    * - rs1_value
      - All
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
      - The extreme and special values of the table
    * - registers
      - All
@@ -187,7 +187,7 @@ RV32 works on one byte of it at a time.
      - Purpose
    * - rs1_value, rs2_value
      - All
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
      - The extreme and special values of each source. All zeros and all ones are the ends of
        the S-box
    * - selected_byte
@@ -233,7 +233,7 @@ SHA-512 on a doubleword, which RV32 holds in two registers.
      - Purpose
    * - rs1_value, rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of each source, at the width the function works on. One
        set bit shows where each rotation and shift sends it
    * - upper_bits
@@ -273,7 +273,7 @@ permutations of the SM3 hash. All work on a word.
      - The byte of rs2 which the bs field selects
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the word
    * - upper_bits
      - All, on RV64

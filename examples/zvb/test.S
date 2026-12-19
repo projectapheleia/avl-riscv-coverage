@@ -5,8 +5,8 @@
 #
 # The tables are of 16 elements at each width, loaded with an LMUL of 8 :
 #
-#   values   min, -1, 0, 1, max, 2, 3, 4, 0x40..., 0xfe..., then others. Each is an extreme, and
-#            each count of leading and trailing zeros and of ones is reached by one of them
+#   values   min, -1, 0, 1, max, 2, min + 1, max - 1, 0x40..., 0xfe..., then others. Each is an extreme
+#            or one from it, and each count of leading and trailing zeros and of ones is reached by one of them
 #   amounts  0, 1, 3, SEW - 1, SEW + 1, 2 SEW - 1, 2 SEW + 1 : each class of a rotate amount
 #            (top SEW - 1) and of a widening shift amount (top 2 SEW - 1)
 #
@@ -20,13 +20,13 @@
     .data
     .balign 8
 values8:
-    .byte   0x80, 0xff, 0, 1, 0x7f, 2, 3, 4, 0x40, 0xfe, 0x55, 0x0f, 5, 6, 7, 8
+    .byte   0x80, 0xff, 0, 1, 0x7f, 2, 0x81, 0x7e, 0x40, 0xfe, 0x55, 0x0f, 5, 6, 7, 8
 values16:
-    .half   0x8000, 0xffff, 0, 1, 0x7fff, 2, 3, 4, 0x4000, 0xfffe, 0x5555, 0x0f0f, 5, 6, 7, 8
+    .half   0x8000, 0xffff, 0, 1, 0x7fff, 2, 0x8001, 0x7ffe, 0x4000, 0xfffe, 0x5555, 0x0f0f, 5, 6, 7, 8
 values32:
-    .word   0x80000000, 0xffffffff, 0, 1, 0x7fffffff, 2, 3, 4, 0x40000000, 0xfffffffe, 0x55555555, 0x0f0f0f0f, 5, 6, 7, 8
+    .word   0x80000000, 0xffffffff, 0, 1, 0x7fffffff, 2, 0x80000001, 0x7ffffffe, 0x40000000, 0xfffffffe, 0x55555555, 0x0f0f0f0f, 5, 6, 7, 8
 values64:
-    .dword  0x8000000000000000, -1, 0, 1, 0x7fffffffffffffff, 2, 3, 4
+    .dword  0x8000000000000000, -1, 0, 1, 0x7fffffffffffffff, 2, 0x8000000000000001, 0x7ffffffffffffffe
     .dword  0x4000000000000000, -2, 0x5555555555555555, 0x0f0f0f0f0f0f0f0f, 5, 6, 7, 8
 amounts8:
     .byte   0, 1, 3, 7, 9, 15, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -111,7 +111,7 @@ amounts64:
 # A scalar source of each extreme at width 64, or of each amount at width 8
 .macro  vx_values name, sew
     tables  \sew
-    .irp    x, 0x8000000000000000, -1, 0, 1, 0x7fffffffffffffff
+    .irp    x, 0x8000000000000000, 0x8000000000000001, -1, 0, 1, 0x7ffffffffffffffe, 0x7fffffffffffffff
     li      t1, \x
     \name   v24, v8, t1
     .endr

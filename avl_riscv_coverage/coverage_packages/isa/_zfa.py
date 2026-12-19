@@ -161,7 +161,7 @@ value out of range is not saturated - the result is its low 32 bits.
      - Each class of operand
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the word
    * - flags
      - All
@@ -188,7 +188,7 @@ a pair of integer registers into it.
      - Purpose
    * - result
      - fmvh.x.d
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The upper half of the value : its sign, exponent and the top of its fraction
    * - fs1_class
      - fmvh.x.d

@@ -27,6 +27,10 @@ In order to run the examples you will need to have installed:
     cd basic
     make sim
 
+Each example prints ``<example>: PASSED``, or ``<example>: FAILED`` and its output. Every example is run whatever the others do,
+and the run ends with the number run and passed and the names of any which failed (``41 examples run : 41 passed``);
+make sim fails if any did.
+
 The toolchain is found on the PATH under any of the usual prefixes (riscv64-unknown-elf-, riscv64-elf-, riscv-none-elf- ...) and spike as spike. To use others:
 
 .. code-block:: bash

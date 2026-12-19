@@ -34,23 +34,30 @@
     .balign 16
 
     # The integer values, at each width. In pairs, so that as elements of twice the width they are
-    # also 1, the most negative, the most positive, -1 and 0. Each table is 256 bytes
+    # also 1, the most negative, the most positive, -1 and 0. Each table is 256 bytes. The second
+    # sixteen values, which a group of more than one register reaches, are one from each extreme,
+    # alone and as elements of twice the width (1 and the most negative, -2 and the most positive).
+    # A table of 64 bits has them among its first sixteen : no group reaches beyond. Its seventh and
+    # eighth hold them as words, halves and bytes, the elements an extension of 64 bits reaches
 ints8:
-    .rept   16
+    .rept   8
     .byte   1, 0, 0, 0x80, -1, 0x7f, -1, -1, 0, 0, 0x7f, 0x80, 5, -5, -1, -1
+    .byte   0x81, 0x7e, 1, 0x80, -2, 0x7f, 0, 0, 0x7e, 0x81, 1, 0x80, -2, 0x7f, -1, -1
     .endr
 ints16:
-    .rept   8
+    .rept   4
     .half   1, 0, 0, 0x8000, -1, 0x7fff, -1, -1, 0, 0, 0x7fff, 0x8000, 5, -5, -1, -1
+    .half   0x8001, 0x7ffe, 1, 0x8000, -2, 0x7fff, 0, 0, 0x7ffe, 0x8001, 1, 0x8000, -2, 0x7fff, -1, -1
     .endr
 ints32:
-    .rept   4
+    .rept   2
     .word   1, 0, 0, 0x80000000, -1, 0x7fffffff, -1, -1, 0, 0, 0x7fffffff, 0x80000000, 5, -5, -1, -1
+    .word   0x80000001, 0x7ffffffe, 1, 0x80000000, -2, 0x7fffffff, 0, 0, 0x7ffffffe, 0x80000001, 1, 0x80000000, -2, 0x7fffffff, -1, -1
     .endr
 ints64:
     .rept   2
-    .dword  1, 0, 0, 0x8000000000000000, -1, 0x7fffffffffffffff, -1, -1
-    .dword  0, 0, 0x7fffffffffffffff, 0x8000000000000000, 5, -5, -1, -1
+    .dword  1, 0, 0, 0x8000000000000000, -1, 0x7fffffffffffffff, 0x7ffffffe80000001, 0x7ffe80017e81817e
+    .dword  0, 0, 0x7fffffffffffffff, 0x8000000000000000, 5, -5, 0x8000000000000001, 0x7ffffffffffffffe
     .endr
 
     # The floating point values : every class, the largest and smallest normal values, and values
@@ -616,6 +623,18 @@ overflow_cases:
     .endr
     li      t0, 0x200
     csrs    mstatus, t0
+
+    # The scalar of a widening sum, one from each extreme of twice the width, added to elements of zero
+    vsetivli t0, 4, e8, m1, ta, ma
+    vmv.v.i v16, 0
+    .irp    x, 0x8001, 0x7ffe
+    vsetivli t0, 1, e16, m1, ta, ma
+    li      t0, \x
+    vmv.s.x v24, t0
+    vsetivli t0, 4, e8, m1, ta, ma
+    vwredsum.vs v8, v16, v24
+    vwredsumu.vs v8, v16, v24
+    .endr
 
 #ifdef __riscv_zvfh
     # A half precision sum whose result is known : 1.5 + 1.0 is 2.5. The test fails if it is not,

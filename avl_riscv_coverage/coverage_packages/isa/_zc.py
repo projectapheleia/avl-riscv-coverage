@@ -94,15 +94,15 @@ Zmmul for c.mul.
      - The bits of the register above the part extended, which are discarded
    * - rs1_value
      - c.not c.mul
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand
    * - rs2_value
      - c.mul
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the multiplier
    * - result
      - c.not c.mul
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result
    * - registers
      - c.mul
@@ -174,7 +174,7 @@ Two registers moved at once, between the argument registers a0 and a1 and two sa
        same is not an instruction : the encoding is reserved
    * - a0_value, a1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values moved to or from each argument register
    * - exception
      - cm.mvsa01

@@ -49,7 +49,7 @@ CSR against the mode it is accessed from, and whether the access is legal.
        effects of a write, and are legal on a read-only CSR
    * - mask
      - csrrs csrrc
-     - zero, one, other, max
+     - zero, one, other, max_minus_one, max
      - The bit mask held in rs1
    * - privilege
      - All

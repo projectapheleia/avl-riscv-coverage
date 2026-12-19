@@ -29,8 +29,12 @@
 - `rvfi_no_csrs`, an exclusion file for the trace of an RVFI whose monitor is given no CSRs, its default, to give with `rvfi`: the translation and protection of memory (satp, pmpcfg, pmpaddr, mstatus.MPRV), the rounding mode and flags of floating point (frm, fflags), the fixed point rounding and saturation and the trimming of vector accesses (vxrm, vxsat, vl, vstart), the virtual modes (hstatus), the enables of the cache block instructions (menvcfg, senvcfg, henvcfg), the table jump (jvt), the timeout wait (mstatus.TW), and the CSR hazards. The fields of the CSRs are covered from what CSR instructions read, and are not excluded. The report of the rvfi example leaves these out too.
 - Example: exclusions, a test whose coverage is whole on spike and on QEMU only with the exclusions of its simulator and of its processor. The examples take exclusion files with `EXCLUDE`, and `common/check.py` checks a bin was excluded (`: excluded`). The report of the rvfi example (`make report`) leaves out the bins no RVFI can hit.
 
+### Changed
+- The classes of an integer value have the values one from each extreme: a signed value is min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one or max (`SIGNED_CLASSES`), an unsigned one zero, one, other, max_minus_one or max (`UNSIGNED_CLASSES`), and the extreme elements of a vector min, min_plus_one, minus_one, zero, one, max_minus_one or max. The result of slli.uw, a shifted word, has neither of the new bins; nor has the integer converted from a floating point format with fewer bits of significand than one less than the integer (all but a double converted to a word, and a quad), which cannot be odd at that size. The ISA coverage of the reference processor has 1,255 more bins.
+- Examples: the directed tests of the values (bitmanip, crypto, crypto32, zicond, zc, za, zfa, vector, zvfh, zvb) also make each value one from an extreme, so their coverage stays whole.
+
 ### Fixed
-- The examples run together (`make -j 8 sim`) no longer mix their output: each prints one line, `<example>: PASSED`, or if it fails `<example>: FAILED` and all its output (`examples/common/held.mk`). The runs within qemu_spike, regression and rvfi are held until each ends, when run in parallel.
+- The examples run together (`make -j 8 sim`) no longer mix their output: each prints one line, `<example>: PASSED`, or if it fails `<example>: FAILED` and all its output (`examples/common/held.mk`). The runs within qemu_spike, regression and rvfi are held until each ends, when run in parallel. Every example is run whatever the others do, and `make sim` ends with the number of examples run and passed, and the names of those which failed, failing if any did.
 
 ## [v1.0.0] - 2026-12-13
 

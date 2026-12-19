@@ -44,7 +44,7 @@ whether the product fits the result.
        recommends the sequence mulh, mul with rd different from both sources
    * - rs1_value, rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max (signed operand); zero, one, other,
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (signed operand); zero, one, other,
        max (unsigned operand)
      - The extreme and special values of each operand, signed or unsigned as the instruction
        treats it : mulhsu is signed x unsigned
@@ -54,7 +54,7 @@ whether the product fits the result.
      - Which signed operands are negative
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result
    * - product
      - mul mulw
@@ -84,12 +84,12 @@ not exceptions, and the signs which decide rounding.
      - The destination is also a source, or a value is divided by itself
    * - rs1_value, rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max (signed); zero, one, other, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (signed); zero, one, other, max_minus_one, max
        (unsigned)
      - The extreme and special values of the dividend and divisor
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max (signed); zero, one, other, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (signed); zero, one, other, max_minus_one, max
        (unsigned)
      - The extreme and special values of the quotient or remainder
    * - case

@@ -163,7 +163,7 @@ make a jump a call or a return.
      - Each outcome in each direction
    * - value
      - c.beqz c.bnez
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The register compared with zero
 
 ``ISA/C/computational/<mnemonic>``
@@ -190,12 +190,12 @@ Compressed arithmetic and logical instructions : the values of the sources and o
      - Both sources are the same register
    * - rs1_value, rs2_value
      - Instructions with the operand
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of each source. rs1 is the register which is also the
        destination
    * - result
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the result
 
 ``ISA/C/breakpoint/c.ebreak``

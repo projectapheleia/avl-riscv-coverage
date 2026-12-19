@@ -111,10 +111,12 @@ A floating point instruction : its rounding mode, the class of each operand and 
        one NaN gives the other operand, two give the canonical NaN
    * - result
      - fcvt to an integer
-     - min, negative, minus_one, zero, one, positive, max (signed); zero, one, other, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max (signed); zero, one, other, max_minus_one, max
        (unsigned)
      - *Conversion and Move Instructions* : the integer result. Its extremes are the results the
-       table of out-of-range conversions defines
+       table of out-of-range conversions defines. min_plus_one and max_minus_one, odd and of one bit
+       less than the integer, are only from a format with that many bits of significand : a double
+       converted to a word, and a quad
    * - result
      - feq flt fle
      - false, true
@@ -159,11 +161,14 @@ from avl_riscv_coverage import (
     FP_CLASSES,
     FP_PRECISIONS,
     ISA,
+    SIGNED_CLASSES,
+    UNSIGNED_CLASSES,
     FloatingPointCoverPackage,
     describe,
     extension_name,
     flen,
     modes,
+    value_class,
     xlen,
 )
 
@@ -280,8 +285,12 @@ class FloatingPoint(FloatingPointCoverPackage):
             self.special(cg, src_width, boxed=not inx)
 
         if op == "fcvt" and dst in INTEGER:
+            # A converted integer is a value of the source format. One from an extreme, odd and of width - 1
+            # bits, needs that many bits of significand : a double has them for a word, a quad for either
             width, signed = INTEGER[dst]
-            self.value(cg, "result", width, lambda t: t.dst.get("rd", None), signed)
+            near = SIGNIFICAND[src] >= width - 1
+            classes = [c for c in (SIGNED_CLASSES if signed else UNSIGNED_CLASSES) if near or c not in ("min_plus_one", "max_minus_one")]
+            self.point(cg, "result", classes, lambda t: value_class(t.dst.get("rd", None), width, signed))
 
         if op in ("feq", "flt", "fle"):
             self.point(cg, "result", ["false", "true"], lambda t: None if "rd" not in t.dst else "true" if t.dst["rd"] else "false")

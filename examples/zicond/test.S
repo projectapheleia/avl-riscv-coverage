@@ -9,6 +9,7 @@
 values:
     .dword  0, 1, -1, 5, -5
     .dword  0x8000000000000000, 0x7fffffffffffffff      # The extremes : only the top bit, all but the top bit
+    .dword  0x8000000000000001, 0x7ffffffffffffffe      # One from each extreme
 values_end:
 
     .text

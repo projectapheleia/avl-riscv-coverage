@@ -85,11 +85,11 @@ which of the two a min or max keeps.
        value of rs2 must be used
    * - rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the operand, at the width of the operation
    * - memory_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the value loaded from memory, which is written to rd
    * - comparison
      - amomin amomax amominu amomaxu

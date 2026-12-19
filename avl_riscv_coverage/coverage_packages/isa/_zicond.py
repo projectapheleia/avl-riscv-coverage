@@ -42,7 +42,7 @@ The condition, which is the whole of rs2 compared with zero, and what it did to 
      - rs2 : czero.eqz gives zero when it is zero, czero.nez when it is not
    * - rs2_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the condition. Every bit of it is tested : min has only
        the top bit set, one only the lowest
    * - result
@@ -52,7 +52,7 @@ The condition, which is the whole of rs2 compared with zero, and what it did to 
        result alone does not tell from zeroed - or passed
    * - rs1_value
      - All
-     - min, negative, minus_one, zero, one, positive, max
+     - min, min_plus_one, negative, minus_one, zero, one, positive, max_minus_one, max
      - The extreme and special values of the value
    * - registers
      - All
